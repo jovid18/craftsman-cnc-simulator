@@ -1,0 +1,95 @@
+import { useMemo, useRef, useState } from 'react';
+import { useConfirm } from '@/app/components/ConfirmDialog';
+import { DrawingTab } from '@/app/components/DrawingTab';
+import { Tabs } from '@/app/components/Tabs';
+import { GcodeTab } from './components/GcodeTab';
+import { PresetThumbnail } from './components/PresetThumbnail';
+import { ProgramStatus } from './components/ProgramStatus';
+import { ShapeTab } from './components/ShapeTab';
+import { type SimulationInput, SimulationTab } from './components/SimulationTab';
+import { TURNING_PRESETS, useTurning } from './use-turning';
+
+const TABS = [
+  ['drawing', '① 도면 입력'],
+  ['shape', '② 형상'],
+  ['nc', '③ G코드'],
+  ['simulation', '④ 가공 시뮬레이션'],
+] as const;
+type Tab = (typeof TABS)[number][0];
+
+const THUMBNAILS = TURNING_PRESETS.map((p, i) => <PresetThumbnail key={i} project={p} />);
+
+export function TurningScreen({ active }: { active: boolean }) {
+  const [tab, setTab] = useState<Tab>('drawing');
+  const turning = useTurning();
+  const { ask, dialog } = useConfirm();
+  const { drawing, project, texts, lines, geometry, notice } = turning;
+  const simulating = active && tab === 'simulation' && !drawing.hold;
+  const input = useMemo(() => ({ project, texts, lines, geometry }), [project, texts, geometry]);
+  // 시뮬레이션을 보고 있을 때만 새 프로그램으로 바꾼다. 표를 고칠 때마다 소재를 다시 깎지 않는다
+  const simulated = useRef<SimulationInput | null>(null);
+  if (simulating) simulated.current = input;
+
+  const mayDiscard = async (name: string) =>
+    !turning.dirty || (await ask(`${name} 열면 직접 고친 내용이 지워집니다. 열까요?`, '열기'));
+
+  const openFile = async (file: File) => {
+    if (await mayDiscard(`'${file.name}' 파일을`))
+      setTab((await turning.openFile(file)) === 'shape' ? 'shape' : 'drawing');
+  };
+  const openPreset = async (no: number) => {
+    if (!(await mayDiscard(`공개도면 ${no}번을`))) return;
+    turning.openPreset(no);
+    setTab('shape');
+  };
+  const status = (
+    <ProgramStatus turning={turning} onGoToDrawing={() => setTab('drawing')} onGoToShape={() => setTab('shape')} />
+  );
+  return (
+    <div className="turning" hidden={!active}>
+      <Tabs tabs={TABS} current={tab} onChange={setTab} />
+      <main>
+        <section hidden={tab !== 'drawing'}>
+          <DrawingTab
+            drawing={drawing}
+            accept=".pdf,.json,image/*"
+            hint="새 도면은 [도면 열기]를 누르거나 파일을 여기로 끌어다 놓으세요. CAD에서 만든 PDF와 저장한 좌표(.json)를 열 수 있습니다."
+            title={turning.title}
+            notice={
+              <>
+                {notice && <div className={`msg ${notice.level}`}>{notice.text}</div>}
+                {drawing.source?.kind === 'image' && (
+                  <div className="msg warn">
+                    사진이나 스캔한 그림에는 선과 치수 정보가 없어 자동으로 읽을 수 없습니다. 그림을 보면서 ② 형상에
+                    값을 넣거나, CAD에서 만든 도면 PDF를 여세요.
+                  </div>
+                )}
+              </>
+            }
+            presets={THUMBNAILS}
+            preset={project.no ?? 0}
+            onPreset={(no) => void openPreset(no)}
+            onFile={(file) => void openFile(file)}
+            onConfirm={() => {
+              drawing.confirm();
+              setTab('nc');
+            }}
+            onClose={turning.close}
+          />
+        </section>
+        <section hidden={tab !== 'shape'}>
+          <ShapeTab turning={turning} />
+        </section>
+        <section hidden={tab !== 'nc'}>
+          {status}
+          {!drawing.hold && <GcodeTab turning={turning} />}
+        </section>
+        <section hidden={tab !== 'simulation'}>
+          {status}
+          {simulated.current && !drawing.hold && <SimulationTab input={simulated.current} active={simulating} />}
+        </section>
+      </main>
+      {dialog}
+    </div>
+  );
+}

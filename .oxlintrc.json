@@ -1,0 +1,10 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "ignorePatterns": [
+    "src/app/services/drawing/drawing-reader.ts",
+    "src/app/services/drawing/glyphs.ts",
+    "src/app/services/milling/drawing-to-project.ts",
+    "src/app/services/milling/step-import.ts",
+    "src/app/services/turning/drawing-to-project.ts"
+  ]
+}
