@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CNC 선반 PG 생성기</title>
+<title>선반 시뮬레이터</title>
 <style>
 :root{
   --bg:#f3f5f8; --panel:#ffffff; --ink:#1b2230; --muted:#5f697b; --line:#dce1e9; --line2:#eef1f5;
@@ -26,16 +26,14 @@ header.top{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:12px
 .btn:hover,button:hover{border-color:#9fb0c8}
 header .btn,header button,header select{background:#22324d;border-color:#3a4c6b;color:#fff}
 header select{border:1px solid #3a4c6b;border-radius:7px;padding:5px 8px}
-button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
-header button.primary{background:#2f7bf5;border-color:#2f7bf5}
+button.primary,.btn.primary{background:#2f7bf5;border-color:#2f7bf5;color:#fff;font-weight:600}
 button.small{padding:2px 8px;font-size:12px}
 button:disabled{opacity:.45;cursor:default}
-main.layout{display:grid;grid-template-columns:minmax(430px,520px) 1fr;gap:14px;padding-block:14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));align-items:start}
+main.layout{display:grid;grid-template-columns:minmax(430px,520px) minmax(0,1fr);gap:14px;margin:0 18px 24px;padding:14px;background:#fff;border:1px solid var(--line);border-radius:0 12px 12px 12px;min-height:60vh;align-items:start}
 @media (max-width:1150px){main.layout{grid-template-columns:1fr}}
 .left{display:flex;flex-direction:column;gap:12px;min-width:0}
 main.layout.noleft{grid-template-columns:minmax(0,1fr)}
 main.layout.noleft>.left{display:none}
-header button#btnInput[aria-expanded="true"]{background:#2f7bf5;border-color:#2f7bf5}
 .right{min-width:0;position:sticky;top:72px}
 @media (max-width:1150px){.right{position:static}}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -73,12 +71,14 @@ table.ed tr.hl td{background:#fff8e1}
 .helper{display:flex;flex-wrap:wrap;gap:6px;align-items:end;background:#f6f8fc;border:1px dashed #cbd5e4;border-radius:8px;padding:8px;margin-bottom:8px}
 .helper .fld{width:70px}
 .helper .fld.w{width:86px}
-.tabs{display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap}
-.tabs button{border-radius:8px;padding:7px 14px;font-weight:600;background:#fff}
-.tabs button.on{background:#152238;color:#fff;border-color:#152238}
+nav.tabs{display:flex;gap:4px;padding:10px 18px 0;flex-wrap:wrap}
+nav.tabs button{border-radius:9px 9px 0 0;border-bottom:none;background:#e6eaf1;padding:7px 16px;font-weight:600;color:var(--muted)}
+nav.tabs button.on{background:#fff;color:var(--ink);box-shadow:0 -2px 0 var(--accent) inset}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.muted{color:var(--muted);font-size:12.5px;font-weight:400}
+.card h3{margin:0 0 8px;font-size:14px}
 .tabpane{display:none}
 .tabpane.on{display:block}
-.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
 .msgs{display:flex;flex-direction:column;gap:4px;margin-top:10px;max-height:220px;overflow:auto}
 .msg{font-size:12.5px;padding:5px 9px;border-radius:6px;border-left:3px solid}
 .msg.err{background:var(--err-soft);border-color:var(--err);color:#7d1418}
@@ -93,11 +93,8 @@ canvas{display:block;width:100%}
 .presetgrid button:hover{border-color:var(--accent);background:var(--accent-soft)}
 .presetgrid button.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
 .presetgrid svg{width:100%;height:66px;display:block}
-.imgbox{margin-bottom:10px;border:1px dashed #c7d0dd;border-radius:8px;padding:8px;background:#fafbfd}
+
 .imgbox img{max-width:100%;max-height:420px;display:block;margin:6px auto 0;border-radius:4px}
-.aihead{font-size:13px;margin-bottom:6px}.aihead .sub{color:var(--muted);font-size:12.5px}
-.airow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12.5px}
-.airow select{border:1px solid var(--line);border-radius:6px;padding:3px 6px}
 .aistatus{margin-top:6px;font-size:12.5px;display:flex;flex-direction:column;gap:4px}
 .aistatus:empty{display:none}
 #dwgView{max-width:100%;margin-top:8px;border:1px solid var(--line);border-radius:6px;background:#fff}
@@ -122,26 +119,35 @@ textarea.nc{width:100%;height:640px;border:0;resize:vertical;padding:10px 12px;f
 .notes td.c{font-family:var(--mono);white-space:pre;color:#0b3d91;width:1%}
 .notes td.n{color:var(--muted)}
 .notes td.ln{color:#aab2bf;width:1%;text-align:right;font-family:var(--mono)}
-.simbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
-.simbar .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
-.simbar label{font-size:12.5px;display:flex;align-items:center;gap:4px}
-.simbar select{border:1px solid var(--line);border-radius:6px;padding:4px 6px}
-.simgrid{display:grid;grid-template-columns:1fr 270px;gap:10px}
-@media (max-width:1400px){.simgrid{grid-template-columns:1fr}}
+.simopt{justify-content:space-between;margin-bottom:8px}.simopt label{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:4px}
+.simopt select,.simbar select{border:1px solid var(--line);border-radius:7px;background:#fff;padding:0 6px;height:30px}
+.simbar{display:grid;grid-template-columns:1fr auto 1fr;gap:10px 16px;align-items:center}
+.simbar button,.simbar select{height:34px}
+.simplay{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.simplay label{margin-left:8px;color:var(--muted);font-size:13px}.simplay label select{color:var(--ink)}
+#simPlay{min-width:92px}
+.simtools{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+#simStatus{font-variant-numeric:tabular-nums}#simStatus b{font-size:15px}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600}
+.k-rough{background:#ffecd1;color:#7a4300}.k-finish{background:#dcf6fd;color:#0b5a70}.k-groove{background:#e0f6e4;color:#1d6b3a}.k-thread{background:#f3e4fb;color:#6a2a8a}
+#simSeek{width:100%;margin:10px 0 8px;accent-color:var(--accent);cursor:pointer;display:block}
+.simgrid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px}
+.simside{display:flex;flex-direction:column;gap:12px;min-width:0}
+.nccard{flex:1 1 0;min-height:240px;display:flex;flex-direction:column}
+@media (max-width:1500px){.simbar{grid-template-columns:1fr auto}.simplay{grid-column:1/-1;justify-content:center;order:-1}}
+@media (max-width:1100px){.simgrid{grid-template-columns:1fr}.nccard{flex:none;height:420px}}
 #simCanvas{border-radius:10px;background:#0e1726;cursor:grab;touch-action:none}
-.listing{height:300px;overflow:auto;font:12.5px/1.5 var(--mono);background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px 0}
+.listing{flex:1 1 0;min-height:0;position:relative;overflow:auto;font:13px/1.45 var(--mono);background:#fbfcfe;border:1px solid var(--line);border-radius:8px;padding:8px 0}
+.listing div[data-l]{cursor:pointer}.listing div[data-l]:hover{background:var(--accent-soft)}
 .listing div{padding:0 8px;white-space:pre;display:flex;gap:8px}
 .listing div span.n{color:#b3bac6;min-width:24px;text-align:right}
 .listing div.cur{background:#ffe9a8}
-.stat{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:12.5px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px}
+.stat{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13px;margin:0}
 .stat dt{color:var(--muted)}
 .stat dd{margin:0;font-family:var(--mono);font-variant-numeric:tabular-nums}
 .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted);margin-top:6px}
 .legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px;border-radius:2px}
 .guide{font-size:12.5px;color:#334;margin:0;padding-left:18px}
 .guide li{margin:2px 0}
-.progress{height:6px;background:#e6eaf0;border-radius:4px;overflow:hidden;margin-top:6px}
-.progress>i{display:block;height:100%;width:0;background:var(--accent)}
 .kbd{font-family:var(--mono);background:#eef1f6;border-radius:4px;padding:0 4px;font-size:12px}
 .dwgrow{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:12px;align-items:start}
 @media (max-width:1000px){.dwgrow{grid-template-columns:1fr}}
@@ -157,7 +163,6 @@ textarea.nc{width:100%;height:640px;border:0;resize:vertical;padding:10px 12px;f
 .imgbox .msg{margin-bottom:6px}.steps{margin:6px 0 8px;padding-left:20px}
 .row{display:flex;gap:6px;align-items:center;margin-top:4px}
 .readbase #dwgView{margin-top:0}
-@media (max-width:1300px){.layout:not(.noleft) .dwgrow{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -165,36 +170,36 @@ textarea.nc{width:100%;height:640px;border:0;resize:vertical;padding:10px 12px;f
   <div class="brand">
     <div class="logo">⌀</div>
     <div>
-      <h1>CNC 선반 프로그램 생성기 · 가공 시뮬레이션</h1>
-      <p>컴퓨터응용선반기능사 · FANUC · 1차(척킹부) / 2차(외곽·홈·나사) 가공</p>
+      <h1>선반 시뮬레이터</h1>
+      <p>컴퓨터응용선반기능사 · CNC 선반 · FANUC G코드</p>
     </div>
   </div>
-  <div class="actions">
-    <button id="btnInput" aria-expanded="false" title="사용 방법 · 기본 조건 · 공구 · 1차/2차 좌표 입력창을 보이거나 숨깁니다">좌표 입력창 열기 ▸</button>
-    <button id="btnPrint">인쇄용 보기</button>
-    <button id="btnGo" class="primary">프로그램 보기 ▶</button>
-  </div>
 </header>
-
+<nav class="tabs">
+  <button data-tab="draw" class="on">① 도면 입력</button>
+  <button data-tab="shape">② 형상</button>
+  <button data-tab="nc">③ G코드</button>
+  <button data-tab="sim">④ 가공 시뮬레이션</button>
+</nav>
 <main class="layout noleft">
 <section class="left">
 
   <details class="panel" id="pGuide">
-    <summary>사용 방법 <span class="sub">도면 → 좌표 입력 → 프로그램 → 시뮬레이션</span></summary>
+    <summary>사용 방법 <span class="sub">좌표를 직접 넣을 때</span></summary>
     <div class="pb">
       <ol class="guide">
-        <li><b>① 기본 조건</b>: 소재(∅50×100), 제품 전체 길이, 척킹부(1차 가공) 길이, 주서(지시 없는 R·C)를 입력합니다.</li>
-        <li><b>③ 1차 가공</b>: 도면 왼쪽(척킹부)을 180° 돌려 물린 상태입니다. 왼쪽 끝 = 1차 원점(Z0). 홈은 <b>홈의 왼쪽 Z</b>를 입력합니다.</li>
-        <li><b>④ 2차 가공</b>: 도면 오른쪽 끝 = 원점(Z0). X0 Z0에서 시작하여 <b>왼쪽으로</b> 끝점 좌표(X=지름, Z)를 차례로 입력합니다. 모서리의 모따기(C)·라운드(R)는 해당 점에 지정하면 자동 계산됩니다.</li>
+        <li><b>기본 조건</b>: 소재(∅50×100), 제품 전체 길이, 척킹부(1차 가공) 길이, 주서(지시 없는 R·C)를 입력합니다.</li>
+        <li><b>1차 가공</b>: 도면 왼쪽(척킹부)을 180° 돌려 물린 상태입니다. 왼쪽 끝 = 1차 원점(Z0). 홈은 <b>홈의 왼쪽 Z</b>를 입력합니다.</li>
+        <li><b>2차 가공</b>: 도면 오른쪽 끝 = 원점(Z0). X0 Z0에서 시작하여 <b>왼쪽으로</b> 끝점 좌표(X=지름, Z)를 차례로 입력합니다. 모서리의 모따기(C)·라운드(R)는 해당 점에 지정하면 자동 계산됩니다.</li>
         <li>볼록 원호 = <span class="kbd">G03</span>, 오목 원호 = <span class="kbd">G02</span>. 오목하게 파인 원호(R22 등)는 G71에서 자동으로 직선 처리하고 정삭(T03) 후 별도로 가공합니다.</li>
         <li>홈(나사 도피홈 포함)은 형상에 넣지 말고 <b>홈 목록</b>에, 나사는 <b>나사 목록</b>에 입력합니다.</li>
-        <li>‘가공 시뮬레이션’ 탭에서 공구 경로와 소재 제거를 확인합니다. NC 프로그램을 직접 고치면 수정한 프로그램으로 시뮬레이션됩니다.</li>
+        <li>‘가공 시뮬레이션’ 탭에서 공구 경로와 소재 제거를 확인합니다. G코드를 직접 고치면 수정한 G코드로 시뮬레이션됩니다.</li>
       </ol>
     </div>
   </details>
 
   <details class="panel" open>
-    <summary>① 기본 조건 <span class="sub">소재 · 길이 · 주서</span></summary>
+    <summary>기본 조건 <span class="sub">소재 · 길이 · 주서</span></summary>
     <div class="pb">
       <div class="grid3">
         <label class="fld">소재 지름 ∅<input data-s="stockD" type="number" step="any"></label>
@@ -216,7 +221,7 @@ textarea.nc{width:100%;height:640px;border:0;resize:vertical;padding:10px 12px;f
   </details>
 
   <details class="panel">
-    <summary>② 공구 · 절삭 조건 <span class="sub">T01 황삭 · T03 정삭 · T05 홈 · T07 나사</span></summary>
+    <summary>공구 · 절삭 조건 <span class="sub">T01 황삭 · T03 정삭 · T05 홈 · T07 나사</span></summary>
     <div class="pb">
       <div class="toolrow" style="color:var(--muted);font-size:12px"><span>공정</span><span>공구번호</span><span>속도 제어</span><span>S</span><span>F</span></div>
       <div id="toolRows"></div>
@@ -242,7 +247,7 @@ textarea.nc{width:100%;height:640px;border:0;resize:vertical;padding:10px 12px;f
   </details>
 
   <details class="panel" open>
-    <summary>③ 1차 가공 <span class="sub">척킹부 · 도면 왼쪽을 돌려 물림</span></summary>
+    <summary>1차 가공 <span class="sub">척킹부 · 도면 왼쪽을 돌려 물림</span></summary>
     <div class="pb">
       <div class="helper">
         <label class="fld">외경 ∅<input id="h1D" type="number" step="any"></label>
@@ -260,7 +265,7 @@ textarea.nc{width:100%;height:640px;border:0;resize:vertical;padding:10px 12px;f
   </details>
 
   <details class="panel" open>
-    <summary>④ 2차 가공 <span class="sub">외곽 형상 · 홈 · 나사 (원점 = 도면 오른쪽 끝)</span></summary>
+    <summary>2차 가공 <span class="sub">외곽 형상 · 홈 · 나사 (원점 = 도면 오른쪽 끝)</span></summary>
     <div class="pb">
       <div class="helper">
         <label class="fld">단 지름 ∅<input id="hD" type="number" step="any"></label>
@@ -283,29 +288,25 @@ textarea.nc{width:100%;height:640px;border:0;resize:vertical;padding:10px 12px;f
 </section>
 
 <section class="right">
-  <div class="tabs">
-    <button data-tab="draw" class="on">도면 확인</button>
-    <button data-tab="nc">NC 프로그램</button>
-    <button data-tab="sim">가공 시뮬레이션</button>
-  </div>
 
   <div class="tabpane on" id="tab-draw">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <div class="row"><label class="btn primary">도면 열기<input type="file" id="imgFile" accept="image/*,.pdf,application/pdf,.json,application/json" hidden></label>
+        <b id="dwgName"></b><span id="pdfPageWrap" hidden><select id="pdfPage" aria-label="쪽"></select></span>
+        <button id="btnPresets" hidden>공개도면 고르기</button><button id="imgClear" hidden>도면 닫기</button></div>
+      <span class="muted">새 도면은 [도면 열기]로 CAD에서 만든 PDF를 여세요. 저장한 좌표(.json)도 열 수 있습니다.</span>
+    </div>
+    <div id="dwgStatus" class="aistatus"></div>
+    <div id="presetBox"><b>공개도면</b> <span class="muted">번호를 누르면 형상과 G코드가 바로 만들어집니다. 도면 그림은 들어 있지 않으니 가지고 있는 도면과 비교하세요.</span><div class="presetgrid" id="presetGrid"></div></div>
+    <div id="dwgRow" class="imgbox" hidden>
+      <div class="dwgrow"><div class="readbase" id="readBase"><canvas id="dwgView" hidden></canvas><canvas id="readOv" hidden></canvas></div><div id="readBox" hidden></div></div>
+      <img id="imgView" alt="도면" hidden>
+    </div>
+  </div>
+
+  <div class="tabpane" id="tab-shape">
     <div class="card">
-      <div class="imgbox">
-        <div class="aihead">
-          <div><b>공개도면</b> <span class="sub">번호를 누르면 좌표와 프로그램이 바로 만들어집니다. 새 도면은 [도면 열기]로 CAD에서 만든 PDF를 여세요.</span></div>
-        </div>
-        <div class="airow">
-          <label class="btn">도면 열기 (PDF)<input type="file" id="imgFile" accept="image/*,.pdf,application/pdf,.json,application/json" hidden></label>
-          <label id="pdfPageWrap" hidden>쪽 <select id="pdfPage"></select></label>
-          <button id="btnPresets">공개도면 접기</button>
-          <button id="imgClear" class="small">도면 닫기</button>
-        </div>
-        <div class="presetgrid" id="presetGrid"></div>
-        <div id="dwgStatus" class="aistatus"></div>
-        <div class="dwgrow"><div class="readbase" id="readBase"><canvas id="dwgView" hidden></canvas><canvas id="readOv" hidden></canvas></div><div id="readBox" hidden></div></div>
-        <img id="imgView" alt="" hidden>
-      </div>
+      <h3>형상 <span class="muted" id="shapeName"></span></h3>
       <canvas id="pvCanvas" height="540"></canvas>
       <div class="legend">
         <span><i style="background:#1b2230"></i>완성 형상</span>
@@ -319,7 +320,7 @@ textarea.nc{width:100%;height:640px;border:0;resize:vertical;padding:10px 12px;f
   <div class="tabpane" id="tab-nc">
     <div class="card" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px;padding:8px 12px">
       <span style="font-size:12.5px;color:var(--muted)"><b style="color:var(--ink)">1·2차 연속 프로그램 (<span id="joinNo">O3000</span>.nc)</b> – 1차 가공이 <span class="kbd">M00</span>에서 멈추면 소재를 돌려 물리고 2차 원점 설정 후 시작 버튼을 누르면 2차 가공이 이어집니다.</span>
-      <span><button class="small" id="btnJoinCopy">연속 프로그램 복사</button> <button class="small primary" id="btnJoinDl">연속 프로그램 .nc 저장</button></span>
+      <span><button class="small" id="btnPrint">인쇄용 보기</button> <button class="small" id="btnJoinCopy">연속 프로그램 복사</button> <button class="small primary" id="btnJoinDl">연속 프로그램 .nc 저장</button></span>
     </div>
     <div class="ncwrap">
       <div class="nccol">
@@ -338,36 +339,38 @@ textarea.nc{width:100%;height:640px;border:0;resize:vertical;padding:10px 12px;f
   </div>
 
   <div class="tabpane" id="tab-sim">
-    <div class="card">
-      <div class="simbar">
-        <select id="simOp"><option value="1">1차 가공 (척킹부)</option><option value="2" selected>2차 가공</option></select>
-        <span class="sep"></span>
-        <button id="simReset" title="처음으로">⏮ 처음</button>
-        <button id="simPlay" class="primary">▶ 재생</button>
-        <button id="simStep" title="한 블록 실행">⏭ 한 블록</button>
-        <button id="simEnd" title="끝까지 즉시 실행">⏩ 끝까지</button>
-        <span class="sep"></span>
-        <label>배속 <select id="simSpeed"><option>1</option><option>5</option><option>10</option><option selected>20</option><option>50</option><option>100</option><option>300</option></select></label>
-        <label><input type="checkbox" id="simPath" checked> 공구 경로</label>
-        <label><input type="checkbox" id="simDesign" checked> 도면 형상</label>
-        <label><input type="checkbox" id="simStopM00" checked> M00 정지</label>
-        <label title="1차 가공이 M00으로 끝나면 소재를 돌려 물려 2차 가공을 이어서 실행"><input type="checkbox" id="simCont" checked> 1차→2차 이어서</label>
-        <button id="simFit" class="small" title="화면 맞춤 (더블클릭)">화면 맞춤</button>
-      </div>
-      <div class="simgrid">
-        <div>
-          <canvas id="simCanvas" height="520"></canvas>
-          <div class="progress"><i id="simProg"></i></div>
-          <div class="legend">
-            <span><i style="background:#f59f00"></i>급속 G00</span><span><i style="background:#4dabf7"></i>절삭 이송</span><span><i style="background:#da77f2"></i>나사 절삭</span>
-            <span><i style="background:#ff6b6b"></i>도면 형상</span><span>마우스 휠: 확대 · 드래그: 이동</span>
+    <div class="simgrid">
+      <div class="card">
+        <div class="row simopt">
+          <h3 style="margin:0">가공 시뮬레이션 <span class="muted">(드래그: 이동, 휠: 확대)</span></h3>
+          <div class="row"><label><input type="checkbox" id="simPath" checked> 공구경로</label>
+            <label><input type="checkbox" id="simDesign" checked> 도면 형상</label>
+            <label title="G코드의 M00(프로그램 정지)에서 재생을 멈춥니다"><input type="checkbox" id="simStopM00" checked> M00에서 멈춤</label>
+            <label title="1차 가공이 끝나면 소재를 돌려 물려 2차 가공을 이어서 재생합니다"><input type="checkbox" id="simCont" checked> 2차까지 이어서</label>
+            <button id="simFit" class="small" title="확대·이동을 처음 상태로">화면 맞춤</button>
+            <select id="simOp" aria-label="가공 단계"><option value="1" selected>1차 가공 (척킹부)</option><option value="2">2차 가공</option></select></div>
+        </div>
+        <canvas id="simCanvas" height="520"></canvas>
+        <input type="range" id="simSeek" min="0" max="1" step="any" value="0" aria-label="가공 위치">
+        <div class="simbar">
+          <div id="simStatus"></div>
+          <div class="simplay">
+            <button id="simReset" title="처음으로">⏮ 처음</button>
+            <button id="simPrev" title="G코드 한 줄 뒤로">◀ 한 줄</button>
+            <button id="simPlay" class="primary">▶ 재생</button>
+            <button id="simStep" title="G코드 한 줄 앞으로">한 줄 ▶</button>
+            <button id="simEnd" title="끝까지">끝 ⏭</button>
+            <label>속도 <select id="simSpeed"><option value="1">1배</option><option value="5">5배</option><option value="10">10배</option><option value="20" selected>20배</option><option value="50">50배</option><option value="100">100배</option><option value="300">300배</option></select></label>
           </div>
+          <div class="simtools"><span class="muted">공구별로 보기</span><span id="toolBtns" class="row"></span></div>
         </div>
-        <div>
-          <dl class="stat" id="simStat"></dl>
-          <div class="listing" id="simList"></div>
-          <div class="msgs" id="simMsgs"></div>
+        <div class="legend">
+          <span><i style="background:#f59f00"></i>급속 G00</span><span><i style="background:#4dabf7"></i>절삭 이송</span><span><i style="background:#da77f2"></i>나사 절삭</span><span><i style="background:#ff6b6b"></i>도면 형상</span>
         </div>
+      </div>
+      <div class="simside">
+        <div class="card"><h3>기계 상태</h3><dl class="stat" id="simStat"></dl><div class="msgs" id="simMsgs"></div></div>
+        <div class="card nccard"><h3>G코드 <span class="muted">줄을 누르면 그 위치로 갑니다</span></h3><div class="listing" id="simList"></div></div>
       </div>
     </div>
   </div>
@@ -1114,7 +1117,7 @@ function regen(){
   $('#nc2Title').textContent=`2차 가공 (O${String(PRJ.s.o2).padStart(4,'0')})`;
   if($('#joinNo')) $('#joinNo').textContent=onum4(PRJ.s.o3||'3000');
   $('#msgs').innerHTML=RES.msgs.filter(m=>!hold||m[0]!=='ok').map(m=>`<div class="msg ${m[0]}">${esc(m[1])}</div>`).join('');
-  drawPreview(); saveLocal();
+  $('#shapeName').textContent=PRJ.no?`공개도면 ${PRJ.no}번`:$('#dwgName').textContent; drawPreview(); saveLocal();
   if($('#tab-sim').classList.contains('on')&&!SIM.playing) simLoad();
   else SIM.dirty=true;
 }
@@ -1176,7 +1179,7 @@ function bindInputs(){
     a.push(Ln(D,nz(last.z,0),'C',PRJ.s.noteC)); renderSegs(2); scheduleRegen();
   };
 }
-function alertMsg(t){$('#msgs').insertAdjacentHTML('afterbegin',`<div class="msg err">${esc(t)}</div>`);switchTab('draw');}
+function alertMsg(t){$('#msgs').insertAdjacentHTML('afterbegin',`<div class="msg err">${esc(t)}</div>`);switchTab('shape');}
 
 /* =====================================================================
    8. 도면 확인 (완성 형상 미리보기)
@@ -1268,7 +1271,7 @@ function drawPreview(){
 /* =====================================================================
    9. 가공 시뮬레이션
 ===================================================================== */
-const SIM={op:2,run:null,mot:[],mi:0,t:0,pos:null,stock:null,env:null,playing:false,speed:20,stepLine:null,rt:[],rtSet:new Set(),done:0,dirty:true,view:null,lastLine:-1};
+const SIM={op:1,run:null,mot:[],mi:0,t:0,pos:null,stock:null,env:null,playing:false,speed:20,stepLine:null,rt:[],rtSet:new Set(),done:0,dirty:true,view:null,lastLine:-1};
 function toolMap(){const T=PRJ.s.tools,m={};[['rough','rough'],['finish','finish'],['groove','groove'],['thread','thread']].forEach(([k,t])=>m[T[k].t]=t);return m;}
 function simEnv(op){
   const s=PRJ.s, Lp=s.partL, L1=s.chuckL, R=s.stockD/2;
@@ -1312,17 +1315,36 @@ function simLoad(){
   const text=$('#nc'+SIM.op).value;
   try{ SIM.run=runNC(text,SIM.env); }catch(e){ console.error(e); SIM.run={mot:[],warns:[{line:0,msg:'해석 오류: '+e.message}],total:0}; }
   SIM.mot=SIM.run.mot; SIM.mi=0; SIM.t=0; SIM.done=0; SIM.pos={z:SIM.env.home.z,r:SIM.env.home.x/2}; SIM.rt=[]; SIM.rtSet=new Set(); SIM.stepLine=null; SIM.lastLine=-1;
-  SIM.stock=initialStock(SIM.op); SIM.dirty=false;
+  SIM.stock0=initialStock(SIM.op); SIM.stock=copyStock(SIM.stock0); SIM.dirty=false;
+  $('#simSeek').max=SIM.run.total||1; $('#simPlay').disabled=!SIM.mot.length;
   const lines=text.split(/\r?\n/);
   $('#simList').innerHTML=lines.map((l,i)=>`<div data-l="${i}"><span class="n">${i+1}</span>${esc(l)||' '}</div>`).join('');
   if(!SIM.view||SIM.view.op!==SIM.op) fitView();
+  const seen=new Set();
+  $('#toolBtns').innerHTML=SIM.mot.filter(m=>m.tool&&SIM.env.tools[m.tool]&&!seen.has(m.tool)&&seen.add(m.tool)).map(m=>`<button class="small" data-t="${m.tool}" title="${KIND[SIM.env.tools[m.tool]]} 시작 위치로">${pill(m.tool)} ${KIND[SIM.env.tools[m.tool]]}</button>`).join('');
   renderSimMsgs(); drawSim(); updateStat();
 }
+const KIND={rough:'황삭',finish:'정삭',groove:'홈',thread:'나사'}, pill=t=>`<span class="pill k-${SIM.env.tools[t]}">T${String(t).padStart(2,'0')}</span>`;
+const copyStock=S=>({...S,r:S.r.slice(),c:S.c.slice()});
+const doneIdx=()=>SIM.t>0?SIM.mi:SIM.mi-1;   // 지금 하고 있거나 방금 끝낸 동작
+// 동작 n개를 끝낸 위치로 간다. 뒤로 갈 때는 처음부터 다시 깎는다
+function seekSim(n){
+  if(SIM.dirty) simLoad(); pause(); SIM.stepLine=null;
+  if(n<SIM.mi||(n===SIM.mi&&SIM.t>0)) Object.assign(SIM,{mi:0,t:0,done:0,stock:copyStock(SIM.stock0),pos:{z:SIM.env.home.z,r:SIM.env.home.x/2},rt:[],rtSet:new Set()});
+  while(SIM.mi<n){const m=SIM.mot[SIM.mi]; if(m.kind!=='stop'){advanceIn(m,m.dur); SIM.done+=m.dur;} SIM.mi++; SIM.t=0;}
+  renderSimMsgs(); drawSim(); updateStat();
+}
+// G코드 i행까지 끝낸 동작 수. G70은 앞의 형상 줄을 다시 실행하므로 줄 번호가 되돌아갈 수 있다
+function lineEnd(i){const k=SIM.mot.findLastIndex(m=>m.line===i); if(k>=0) return k+1; const n=SIM.mot.findIndex(m=>m.line>i); return n<0?SIM.mot.length:n;}
+const lineStop=k=>{const l=SIM.mot[k].line; while(k<SIM.mot.length&&SIM.mot[k].line===l) k++; return k;};   // 같은 줄이 끝나는 곳
+function simPrev(){let k=doneIdx(); if(k<0) return; const l=SIM.mot[k].line; while(k>0&&SIM.mot[k-1].line===l) k--; seekSim(k);}
+const simHeight=()=>{$('#simCanvas').dataset.h=Math.max(320,innerHeight-(innerWidth>1500?345:390));};
 function fitView(){
-  const cv=$('#simCanvas'), w=cv.clientWidth||900, h=+cv.getAttribute('height'), s=PRJ.s, R=s.stockD/2;
+  simHeight();
+  const cv=$('#simCanvas'), w=cv.clientWidth||900, h=+cv.dataset.h, s=PRJ.s, R=s.stockD/2;
   const zL=-(s.stockL+6), zR=40, rT=R+36, rB=-R-8;
   const sc=Math.min((w-20)/(zR-zL),(h-20)/(rT-rB));
-  SIM.view={op:SIM.op,sc,ox:10+(w-20-(zR-zL)*sc)/2-zL*sc,oy:10+rT*sc};
+  SIM.view={op:SIM.op,sc,sc0:sc,ox:10+(w-20-(zR-zL)*sc)/2-zL*sc,oy:10+rT*sc};
 }
 function rtWarn(line,msg){const k=line+'|'+msg; if(SIM.rtSet.has(k)) return; SIM.rtSet.add(k); SIM.rt.push({line,msg}); renderSimMsgs();}
 function renderSimMsgs(){
@@ -1373,7 +1395,7 @@ function simAdvance(dt){
   if(SIM.mi>=SIM.mot.length){pause(); SIM.stepLine=null;}
 }
 let rafId=0,lastTs=0;
-function play(){ if(SIM.dirty) simLoad(); if(SIM.mi>=SIM.mot.length) return; SIM.playing=true; $('#simPlay').textContent='⏸ 일시정지'; lastTs=performance.now(); cancelAnimationFrame(rafId); rafId=requestAnimationFrame(frame); }
+function play(){ if(SIM.dirty||SIM.mi>=SIM.mot.length) simLoad(); if(!SIM.mot.length) return; SIM.playing=true; $('#simPlay').textContent='⏸ 정지'; lastTs=performance.now(); cancelAnimationFrame(rafId); rafId=requestAnimationFrame(frame); }
 function pause(){ SIM.playing=false; $('#simPlay').textContent='▶ 재생'; cancelAnimationFrame(rafId); }
 function frame(ts){
   if(!SIM.playing) return;
@@ -1391,33 +1413,33 @@ function continueToOp2(){
   setTimeout(()=>{ if(SIM.playing||SIM.op!==1) return; $('#simOp').value='2'; SIM.view=null; simLoad(); play(); },1500);
 }
 function simToEnd(){ if(SIM.dirty) simLoad(); pause(); const keep=$('#simStopM00').checked; $('#simStopM00').checked=false; SIM.stepLine=null; let g=0; while(SIM.mi<SIM.mot.length&&g++<100000) simAdvance(1e9); $('#simStopM00').checked=keep; pause(); drawSim(); updateStat(); }
-function simStep(){ if(SIM.dirty) simLoad(); if(SIM.mi>=SIM.mot.length) return; let k=SIM.mi; while(k<SIM.mot.length&&SIM.mot[k].kind==='stop') k++; if(k>=SIM.mot.length){SIM.mi=k;return;} if(SIM.t===0) SIM.mi=k; SIM.stepLine=SIM.mot[SIM.mi].line; play(); }
+function simStep(){ if(SIM.dirty) simLoad(); if(SIM.mi>=SIM.mot.length) return;
+  if(SIM.playing||SIM.mot[SIM.mi].kind==='stop'){seekSim(lineStop(SIM.mi));return;}   // 움직이는 중에 또 누르면 그 줄을 바로 끝낸다
+  SIM.stepLine=SIM.mot[SIM.mi].line; play(); }
 const fmtT=s=>{s=Math.max(0,s);const m=Math.floor(s/60);return `${m}분 ${(s-m*60).toFixed(1).padStart(4,'0')}초`;};
 function updateStat(){
-  const m=SIM.mot[Math.min(SIM.mi,SIM.mot.length-1)]; const p=SIM.pos||{z:0,r:0};
-  const cur=SIM.mi<SIM.mot.length?m:null;
+  const m=SIM.mot[doneIdx()], end=SIM.mi>=SIM.mot.length, p=SIM.pos||{z:0,r:0};
+  const cur=end?null:m;
   const T=cur?cur.tool:0, type=SIM.env&&SIM.env.tools[T];
-  const nm={rough:'황삭',finish:'정삭',groove:'홈',thread:'나사'}[type]||'';
   let rpm='-';
   if(cur){ rpm=cur.css?Math.round(Math.min(cur.smax,1000*cur.S/(Math.PI*Math.max(Math.abs(p.r)*2,1))))+' rpm (G96 S'+fmt(cur.S)+')':(cur.S?fmt(cur.S)+' rpm':'-'); if(!cur.sp) rpm+=' · 정지'; }
-  const el=SIM.done+(cur?SIM.t:0);
-  $('#simStat').innerHTML=`<dt>위치</dt><dd>X${(p.r*2).toFixed(3)}  Z${p.z.toFixed(3)}</dd>
-    <dt>공구</dt><dd>${T?'T'+String(T).padStart(2,'0')+' '+nm:'-'}</dd>
-    <dt>이동</dt><dd>${cur?({rapid:'급속 G00',feed:'절삭 이송',thread:'나사 절삭',dwell:'드웰',stop:'정지'}[cur.kind]||''):'완료'}${cur&&cur.kind!=='rapid'&&cur.kind!=='stop'?' F'+fmt(cur.kind==='thread'?cur.lead:cur.F):''}</dd>
+  const el=SIM.done+SIM.t;
+  $('#simStatus').innerHTML=m?`${type?pill(T)+'&nbsp;'+KIND[type]+'&nbsp;&nbsp;':''}<b>X${(p.r*2).toFixed(3)}&ensp;Z${p.z.toFixed(3)}</b>${end?'&nbsp;&nbsp;가공 완료':''}`:'<span class="muted">재생을 누르면 가공을 시작합니다.</span>';
+  $('#simStat').innerHTML=`    <dt>이동</dt><dd>${!m?'대기':cur?({rapid:'급속 G00',feed:'절삭 이송',thread:'나사 절삭',dwell:'드웰',stop:'정지'}[cur.kind]||''):'가공 완료'}${cur&&cur.kind!=='rapid'&&cur.kind!=='stop'?' F'+fmt(cur.kind==='thread'?cur.lead:cur.F):''}</dd>
     <dt>주축</dt><dd>${rpm}</dd>
     <dt>절삭유</dt><dd>${cur&&cur.cool?'ON':'OFF'}</dd>
     <dt>시간</dt><dd>${fmtT(el)} / ${fmtT(SIM.run?SIM.run.total:0)}</dd>`;
-  $('#simProg').style.width=(SIM.run&&SIM.run.total?Math.min(100,el/SIM.run.total*100):0)+'%';
-  const line=cur?cur.line:-1;
+  $('#simSeek').value=el; $('#simPrev').disabled=!m; $('#simStep').disabled=end;
+  const line=m?m.line:-1;
   if(line!==SIM.lastLine){
     const box=$('#simList'); const o=box.querySelector('.cur'); if(o) o.classList.remove('cur');
-    const n=box.querySelector(`[data-l="${line}"]`); if(n){n.classList.add('cur'); const top=n.offsetTop-box.offsetTop; if(top<box.scrollTop+20||top>box.scrollTop+box.clientHeight-40) box.scrollTop=top-box.clientHeight/2;}
+    const n=box.querySelector(`[data-l="${line}"]`); if(n){n.classList.add('cur'); const top=n.offsetTop; box.scrollTop=top-box.clientHeight/2;}else box.scrollTop=0;
     SIM.lastLine=line;
   }
 }
 const COLS=['#9aa8ba','#ffb347','#5ee0ff','#8ce99a','#e599f7'];
 function drawSim(){
-  const cv=$('#simCanvas'); if(!cv.offsetParent) return;
+  const cv=$('#simCanvas'); if(!cv.offsetParent) return; simHeight();
   const {ctx,w,h}=setupCanvas(cv); if(!SIM.view) fitView();
   const {sc,ox,oy}=SIM.view, X=z=>ox+z*sc, Y=r=>oy-r*sc;
   ctx.fillStyle='#0e1726'; ctx.fillRect(0,0,w,h);
@@ -1476,7 +1498,7 @@ function drawSim(){
     ctx.globalAlpha=1; ctx.setLineDash([]);
   }
   // 공구
-  const cur=SIM.mot[Math.min(SIM.mi,SIM.mot.length-1)];
+  const cur=SIM.mot[Math.max(0,doneIdx())];
   const T=cur?cur.tool:0, type=env.tools[T];
   if(T&&SIM.pos) drawTool(ctx,type,SIM.pos,X,Y,sc,SIM.rt.length&&SIM.rt[SIM.rt.length-1].line===cur.line);
   // 정보
@@ -1496,14 +1518,17 @@ function drawTool(ctx,type,p,X,Y,sc,hit){
 function bindSim(){
   $('#simPlay').onclick=()=>SIM.playing?pause():play();
   $('#simReset').onclick=()=>simLoad();
-  $('#simStep').onclick=simStep;
+  $('#simStep').onclick=simStep; $('#simPrev').onclick=simPrev;
+  $('#simSeek').oninput=e=>{const v=+e.target.value; let s=0,n=0; while(n<SIM.mot.length&&s+SIM.mot[n].dur<=v+1e-6) s+=SIM.mot[n++].dur; seekSim(n);};
+  $('#simList').onclick=e=>{const d=e.target.closest('[data-l]'); if(d) seekSim(lineEnd(+d.dataset.l));};
+  $('#toolBtns').onclick=e=>{const b=e.target.closest('[data-t]'); if(b) seekSim(lineStop(SIM.mot.findIndex(m=>m.tool===+b.dataset.t)));};   // 그 공구가 시작점에 온 위치
   $('#simEnd').onclick=simToEnd;
   $('#simSpeed').onchange=e=>SIM.speed=+e.target.value;
   $('#simOp').onchange=()=>{SIM.view=null;simLoad();};
   $('#simFit').onclick=()=>{fitView();drawSim();};
   ['#simPath','#simDesign'].forEach(s=>$(s).onchange=drawSim);
   const cv=$('#simCanvas'); let drag=null;
-  cv.addEventListener('wheel',e=>{e.preventDefault(); if(!SIM.view) return; const r=cv.getBoundingClientRect(), mx=e.clientX-r.left, my=e.clientY-r.top, f=e.deltaY<0?1.2:1/1.2, v=SIM.view; v.ox=mx-(mx-v.ox)*f; v.oy=my-(my-v.oy)*f; v.sc*=f; drawSim();},{passive:false});
+  cv.addEventListener('wheel',e=>{e.preventDefault(); if(!SIM.view) return; const r=cv.getBoundingClientRect(), mx=e.clientX-r.left, my=e.clientY-r.top, v=SIM.view, f=Math.max(v.sc0*.5,Math.min(v.sc0*20,v.sc*Math.exp(-Math.max(-60,Math.min(60,e.deltaY))*.003)))/v.sc; v.ox=mx-(mx-v.ox)*f; v.oy=my-(my-v.oy)*f; v.sc*=f; drawSim();},{passive:false});
   cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,ox:SIM.view.ox,oy:SIM.view.oy}; cv.setPointerCapture(e.pointerId); cv.style.cursor='grabbing';});
   cv.addEventListener('pointermove',e=>{if(!drag) return; SIM.view.ox=drag.ox+e.clientX-drag.x; SIM.view.oy=drag.oy+e.clientY-drag.y; drawSim();});
   cv.addEventListener('pointerup',()=>{drag=null; cv.style.cursor='grab';});
@@ -1515,9 +1540,9 @@ function bindSim(){
 ===================================================================== */
 function switchTab(t){
   if(t==='sim'&&readHold()) t='draw';
-  $$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  $$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t)); $('main.layout').classList.toggle('noleft',t!=='shape');
   $$('.tabpane').forEach(p=>p.classList.toggle('on',p.id==='tab-'+t));
-  if(t==='draw') drawPreview();
+  if(t==='shape') drawPreview(); if(t==='draw') renderDwgView();
   if(t==='sim'){ if(SIM.dirty||!SIM.stock) simLoad(); else drawSim(); }
 }
 // 게시된 페이지(claude.ai)에서는 downloads 기능으로 저장 (.nc는 허용 확장자가 아니어서 .txt로 저장)
@@ -1568,14 +1593,13 @@ const DWG={kind:null,file:null,pdf:null,pages:0,page:1,img:null};
 const isPdf=f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name);
 function isDrawingFile(f){return isPdf(f)||/^image\//.test(f.type)||/\.(png|jpe?g|gif|bmp|webp)$/i.test(f.name);}
 function clearDrawing(){
-  showPresets(true,0);
   const im=$('#imgView'),cv=$('#dwgView'); im.hidden=true; im.removeAttribute('src'); cv.hidden=true;
   if(DWG.img&&DWG.img._url) URL.revokeObjectURL(DWG.img._url);
   Object.assign(DWG,{kind:null,file:null,pdf:null,pages:0,page:1,img:null});
-  $('#pdfPageWrap').hidden=true; dwgStatus(''); readReset();
+  $('#pdfPageWrap').hidden=true; $('#dwgName').textContent=''; dwgStatus(''); readReset(); showPresets(true,0);
 }
 async function showDrawing(f){
-  clearDrawing(); showPresets(false); DWG.file=f; switchTab('draw');
+  clearDrawing(); DWG.file=f; $('#dwgName').textContent=f.name; showPresets(false); switchTab('draw');
   if(isPdf(f)){
     DWG.kind='pdf';
     try{
@@ -1596,7 +1620,7 @@ async function showDrawing(f){
     const url=URL.createObjectURL(f), im=new Image(); im._url=url;
     await new Promise((res,rej)=>{im.onload=res; im.onerror=()=>rej(new Error('이미지를 열 수 없습니다.')); im.src=url;}).catch(e=>dwgStatus(esc(e.message),'err'));
     DWG.img=im; const v=$('#imgView'); v.src=url; v.hidden=false;
-    dwgStatus('사진이나 스캔한 그림에는 선과 치수 정보가 없어 자동으로 읽을 수 없습니다. 그림을 보면서 좌표 입력창에 값을 넣거나, CAD에서 만든 도면 PDF를 여세요.','warn');
+    dwgStatus('사진이나 스캔한 그림에는 선과 치수 정보가 없어 자동으로 읽을 수 없습니다. 그림을 보면서 ② 형상에 값을 넣거나, CAD에서 만든 도면 PDF를 여세요.','warn');
   }
 }
 async function renderPageCanvas(pageNo,targetW){
@@ -2163,17 +2187,15 @@ function presetSvg(p){   // 지금 작업을 잠시 바꿔 놓고 완성 형상�
   }finally{[PRJ,RES]=keep;}
 }
 // 번호판을 펴거나 접는다. n: 지금 열린 공개도면
-function showPresets(on,n){ $('#presetGrid').hidden=!on; $('#btnPresets').textContent=on?'공개도면 접기':'공개도면 고르기';
+function showPresets(on,n){ $('#presetBox').hidden=!on; $('#dwgRow').hidden=on; $('#btnPresets').hidden=$('#imgClear').hidden=!DWG.file; $('#btnPresets').textContent=on?'도면으로 돌아가기':'공개도면 고르기';
   if(n!==undefined) $$('#presetGrid button').forEach((b,i)=>b.classList.toggle('on',i+1===n)); }
 async function openPreset(n){
   if((TOUCHED||EDITED[1]||EDITED[2])&&!await askConfirm(`공개도면 ${n}번을 열면 직접 고친 내용이 지워집니다. 열까요?`,'열기','취소')) return;
-  clearDrawing(); showPresets(false,n); applyProject(normalizePrj(JSON.parse(JSON.stringify(PRESETS[n-1])))); switchTab('draw');
-  dwgStatus(`공개도면 ${n}번을 불러왔습니다. 도면 그림은 들어 있지 않으니 가지고 있는 도면과 비교하세요.`,'ok');
+  clearDrawing(); applyProject(normalizePrj({...JSON.parse(JSON.stringify(PRESETS[n-1])),no:n})); showPresets(true,n); switchTab('shape');
 }
 function startNew(){ applyProject(blankProject()); }
 function bindMisc(){
   $$('.tabs button').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
-  $('#btnGo').onclick=()=>switchTab('nc');
   [1,2].forEach(op=>{
     $('#nc'+op).addEventListener('input',()=>{EDITED[op]=true; $('#nc'+op+'Badge').classList.add('on'); renderNotes(op); SIM.dirty=true;});
   });
@@ -2185,29 +2207,26 @@ function bindMisc(){
     if(b.dataset.copy){const t=$('#nc'+b.dataset.copy).value; (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='복사됨 ✓';setTimeout(()=>b.textContent='복사',1200);}).catch(()=>{$('#nc'+b.dataset.copy).select();document.execCommand('copy');});}
     if(b.dataset.dl){const op=b.dataset.dl; download(onum4(op==='1'?PRJ.s.o1:PRJ.s.o2)+'.nc',$('#nc'+op).value.replace(/\r?\n/g,'\r\n')+'\r\n');}
   });
-  $('#btnInput').onclick=e=>{ const m=$('main.layout'), show=m.classList.contains('noleft'); m.classList.toggle('noleft',!show);
-    e.currentTarget.setAttribute('aria-expanded',show); e.currentTarget.textContent=show?'좌표 입력창 닫기 ◂':'좌표 입력창 열기 ▸';
-    requestAnimationFrame(()=>window.dispatchEvent(new Event('resize'))); };
   // 도면 열기: PDF → 자동 읽기 / .json(저장된 좌표) → 좌표 불러오기
   readBind(); ['input','change'].forEach(t=>$('section.left').addEventListener(t,()=>{TOUCHED=true;}));
   $('#presetGrid').innerHTML=PRESETS.map((p,i)=>`<button data-n="${i+1}">${presetSvg(p)}${i+1}번</button>`).join('');
-  $('#presetGrid').onclick=e=>{const b=e.target.closest('button'); if(b) openPreset(+b.dataset.n);}; $('#btnPresets').onclick=()=>showPresets($('#presetGrid').hidden);
+  $('#presetGrid').onclick=e=>{const b=e.target.closest('button'); if(b) openPreset(+b.dataset.n);}; $('#btnPresets').onclick=()=>showPresets($('#presetBox').hidden); showPresets(true,PRJ.no||0);
   $('#imgFile').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return;
     if(isDrawingFile(f)){ openDrawingFile(f); return; }
-    const rd=new FileReader(); rd.onload=()=>{try{const p=normalizePrj(JSON.parse(rd.result)); showPresets(false,0); readReset(); PRJ=p; EDITED[1]=EDITED[2]=false; $$('.badge').forEach(b=>b.classList.remove('on')); SIM.view=null; SIM.dirty=true; renderAll(); regen(); dwgStatus(`'${esc(f.name)}' 좌표를 불러왔습니다. <b>NC 프로그램</b>·<b>가공 시뮬레이션</b> 탭에서 확인하세요.`,'ok');}catch(err){alertMsg('결과 파일(.json)을 읽을 수 없습니다: '+err.message);} }; rd.readAsText(f); };
+    const rd=new FileReader(); rd.onload=()=>{try{const p=normalizePrj(JSON.parse(rd.result)); clearDrawing(); PRJ=p; EDITED[1]=EDITED[2]=false; $$('.badge').forEach(b=>b.classList.remove('on')); SIM.view=null; SIM.dirty=true; renderAll(); regen(); dwgStatus(`'${esc(f.name)}' 좌표를 불러왔습니다. <b>G코드</b>·<b>가공 시뮬레이션</b> 탭에서 확인하세요.`,'ok');}catch(err){alertMsg('결과 파일(.json)을 읽을 수 없습니다: '+err.message);} }; rd.readAsText(f); };
   $('#imgClear').onclick=()=>{ if(readHold()){clearDrawing();startNew();}else clearDrawing(); };
   $('#pdfPage').onchange=e=>{ DWG.page=+e.target.value||1; renderDwgView(); readDrawing(); };
   $('#btnPrint').onclick=()=>{
     if(readHold()){switchTab('draw');return;}
     const tbl=op=>{const ed=EDITED[op]; const lines=ed?$('#nc'+op).value.split(/\r?\n/).map(l=>[l,'']):RES['op'+op]; return `<table>${lines.map((l,i)=>`<tr><td class="ln">${i+1}</td><td class="c">${esc(l[0])}</td><td>${esc(l[1])}</td></tr>`).join('')}</table>`;};
     const img=$('#pvCanvas').toDataURL('image/png');
-    const wdw=window.open('','_blank'); if(!wdw){ alertMsg('인쇄 창을 열 수 없습니다(팝업 차단). NC 프로그램 탭의 복사·저장을 이용하세요.'); return; }
+    const wdw=window.open('','_blank'); if(!wdw){ alertMsg('인쇄 창을 열 수 없습니다(팝업 차단). G코드 탭의 복사·저장을 이용하세요.'); return; }
     wdw.document.write(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>CNC 선반 프로그램</title><style>body{font:12px "Malgun Gothic",sans-serif;margin:18px;color:#111}h2{font-size:15px;margin:16px 0 6px}table{border-collapse:collapse;width:100%}td{border-bottom:1px solid #ddd;padding:2px 6px;vertical-align:top}td.c{font-family:Consolas,monospace;white-space:pre;width:1%}td.ln{color:#999;width:1%;text-align:right}img{max-width:100%;border:1px solid #ccc}.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media print{.cols{display:block}}</style></head><body><h2>완성 형상</h2><img src="${img}"><div class="cols"><div><h2>1차 가공 (O${String(PRJ.s.o1).padStart(4,'0')})</h2>${tbl(1)}</div><div><h2>2차 가공 (O${String(PRJ.s.o2).padStart(4,'0')})</h2>${tbl(2)}</div></div></body></html>`);
     wdw.document.close(); setTimeout(()=>wdw.print(),300);
   };
   $('#btnJoinCopy').onclick=e=>{if(readHold()){switchTab('draw');return;}const t=joinedProgram(),b=e.target; (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='복사됨 ✓';setTimeout(()=>b.textContent='연속 프로그램 복사',1200);}).catch(()=>{});};
   $('#btnJoinDl').onclick=()=>readHold()?switchTab('draw'):download(onum4(PRJ.s.o3||'3000')+'.nc',joinedProgram().replace(/\r?\n/g,'\r\n')+'\r\n');
-  window.addEventListener('resize',()=>{drawPreview(); if($('#tab-sim').classList.contains('on')) drawSim();});
+  window.addEventListener('resize',()=>{drawPreview(); if($('#tab-sim').classList.contains('on')){fitView();drawSim();}});
 }
 function normalizePrj(p){
   p.s=Object.assign(defaultSettings(),p.s||{}); p.s.tools=Object.assign(defaultSettings().tools,p.s.tools||{});

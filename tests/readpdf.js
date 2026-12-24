@@ -4,7 +4,7 @@ const fs=require('fs'),vm=require('vm'),path=require('path');const [,,kind,pdf,.
 const h=fs.readFileSync(process.env.HTML||path.join(__dirname,'..',(kind==='mill'?'밀링':'선반')+'_시뮬레이터.html'),'utf8');const sc=[...h.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 const mk=()=>new Proxy(function(){},{get:(t,p)=>p===Symbol.toPrimitive?()=>'':p===Symbol.iterator?function*(){}:p==='then'?undefined:p in t&&typeof p==='string'&&t.hasOwnProperty(p)?t[p]:(p==='length'?0:mk()),set:()=>true,apply:()=>mk(),construct:()=>mk()});
 const doc=new Proxy({},{get:(t,p)=>p==='querySelectorAll'?()=>[]:p==='currentScript'?null:p==='addEventListener'?()=>{}:mk()});
-const g=globalThis;g.window=g;g.self=g;g.document=doc;g.location={hash:'',href:'file:///x'};g.addEventListener=()=>{};Object.defineProperty(g,'localStorage',{value:{getItem:()=>null,setItem(){},removeItem(){}},configurable:true});g.requestAnimationFrame=()=>{};g.cancelAnimationFrame=()=>{};
+const g=globalThis;g.window=g;g.self=g;g.document=doc;g.location={hash:'',href:'file:///x'};g.innerWidth=1512;g.innerHeight=800;g.addEventListener=()=>{};Object.defineProperty(g,'localStorage',{value:{getItem:()=>null,setItem(){},removeItem(){}},configurable:true});g.requestAnimationFrame=()=>{};g.cancelAnimationFrame=()=>{};
 g.module=undefined;g.exports=undefined;const log=console.log;console.log=console.warn=console.error=()=>{};
 for(const s of sc){try{vm.runInThisContext(s)}catch(e){if(process.env.DEBUG)log('SCRIPT ERR',String(e.stack).slice(0,300))}}
 g.__a={log,kind,pages:pp.map(Number),data:new Uint8Array(fs.readFileSync(pdf))};
