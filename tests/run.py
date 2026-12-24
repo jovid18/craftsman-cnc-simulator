@@ -1,4 +1,4 @@
-"""시뮬레이터가 도면을 제대로 읽는지 채점한다. 사용법은 README.md 참고.
+"""React 앱(src)의 판독 코드가 도면을 제대로 읽는지 채점한다. 사용법은 README.md 참고.
 
   python3 tests/run.py                       연습 도면 전체를 채점하고 지난 결과(results.json)와 비교
   python3 tests/run.py mill                  밀링만 (lathe: 선반만)
@@ -11,12 +11,19 @@ import compare_lathe, compare_mill
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REAL = {'mill': '밀링_도면.pdf', 'lathe': '선반_도면.pdf'}
+READER = os.path.join(HERE, '.build', 'readpdf.js')
 RESULTS = os.path.join(HERE, 'results.json')
 ORDER = ['정답', '정답+확인요청', '틀림+확인요청', '못읽음', '경고없이틀림']   # 뒤로 갈수록 나쁘다
 
 
+def build_reader():
+    r = subprocess.run(['npm', 'run', '--silent', 'build:reader'], cwd=os.path.join(HERE, '..'), capture_output=True, text=True)
+    if r.returncode:
+        sys.exit(f'판독 코드를 묶지 못했습니다. npm ci 를 먼저 실행하세요.\n{(r.stdout + r.stderr)[-800:]}')
+
+
 def read(kind, pdf, pages=()):
-    r = subprocess.run(['node', os.path.join(HERE, 'readpdf.js'), kind, pdf, *map(str, pages)], capture_output=True, text=True)
+    r = subprocess.run(['node', READER, kind, pdf, *map(str, pages)], capture_output=True, text=True)
     out = [json.loads(l) for l in r.stdout.splitlines() if l.startswith('{')]
     if not out:
         sys.exit(f'{pdf} 을 읽는 도구가 실패했습니다.\n{r.stderr[-800:]}')
@@ -61,6 +68,7 @@ def check(kind, pdf):
 def main(args):
     if args[:1] in (['-h'], ['--help']):
         return print(__doc__)
+    build_reader()
     if args[:1] == ['--check']:
         return check(args[1], args[2])
     save = '--save' in args
