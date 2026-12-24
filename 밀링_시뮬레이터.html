@@ -36,7 +36,7 @@ main{padding:0 18px 24px}
 section.tab{background:#fff;border:1px solid var(--line);border-radius:0 12px 12px 12px;padding:14px;min-height:60vh}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
 .simgrid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px}
-@media (max-width:1100px){.grid2,.simgrid{grid-template-columns:1fr}}
+@media (max-width:1100px){.grid2,.simgrid{grid-template-columns:1fr}.nccard{flex:none;height:420px}}
 .card{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff;min-width:0}
 .card h3{margin:0 0 8px;font-size:14px}
 .muted{color:var(--muted);font-size:12.5px}
@@ -60,15 +60,32 @@ pre.nc .ln{display:block;padding:0 10px;white-space:pre}
 pre.nc .ln i{display:inline-block;width:44px;color:#9aa3b2;font-style:normal;user-select:none}
 pre.nc .ln.cur{background:#ffe9a8}
 pre.nc .ln.tc{color:#0b54c4;font-weight:700}
-.ncside{max-height:46vh}
+#cvSim,#cvSim2d{height:max(340px,calc(100vh - 300px))}
+.simside{display:flex;flex-direction:column;gap:12px;min-width:0}
+.nccard{flex:1 1 0;min-height:260px;display:flex;flex-direction:column}
+.ncside{flex:1 1 0;min-height:0;max-height:none;position:relative}
+.ncside .ln[data-i]{cursor:pointer}.ncside .ln[data-i]:hover{background:var(--accent-soft)}
+#checkBox{max-height:34vh;overflow:auto}#checkBox summary{cursor:pointer}
+.simbar{display:grid;grid-template-columns:1fr auto 1fr;gap:10px 16px;align-items:center}
+.simbar button,.simbar select{height:34px}.simbar select{border:1px solid var(--line);border-radius:7px;background:#fff;padding:0 6px}
+.simplay{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.simplay label{margin-left:8px;color:var(--muted);font-size:13px}.simplay label select{color:var(--ink)}
+#simPlay{min-width:92px}
+.simtools{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+#simStatus{font-variant-numeric:tabular-nums}#simStatus b{font-size:15px}
+@media (max-width:1500px){#cvSim,#cvSim2d{height:max(340px,calc(100vh - 345px))}.simbar{grid-template-columns:1fr auto}.simplay{grid-column:1/-1;justify-content:center;order:-1}}
+#simSeek{width:100%;margin:10px 0 8px;accent-color:var(--accent);cursor:pointer;display:block}
 .ctrl{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}
 .ctrl button.tool{font-weight:600}
-.prog{height:8px;background:#e8edf4;border-radius:99px;overflow:hidden;margin:6px 0}
-.prog>div{height:100%;background:var(--accent);width:0}
 .legend span{display:inline-flex;align-items:center;gap:4px;margin-right:12px;font-size:12px}
 .legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
 .dwgwrap{overflow:auto;max-height:78vh;border:1px solid var(--line);border-radius:8px;background:#eef1f5;text-align:center}
 .dwgwrap canvas,.dwgwrap img{max-width:100%;background:#fff}
+.presetgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin:8px 0}
+.presetgrid[hidden]{display:none}
+.presetgrid button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px 6px;font-weight:700}
+.presetgrid button:hover{border-color:var(--accent);background:var(--accent-soft)}
+.presetgrid button.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.presetgrid svg{width:100%;height:84px;display:block}
 .empty{padding:60px 20px;text-align:center;color:var(--muted)}
 ol.steps{margin:6px 0;padding-left:20px} ol.steps li{margin:3px 0}
 code{font-family:var(--mono);background:#f1f4f9;padding:0 4px;border-radius:4px}
@@ -79,9 +96,26 @@ code{font-family:var(--mono);background:#f1f4f9;padding:0 4px;border-radius:4px}
 .mbox h3{margin:0 0 4px}
 .setgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:10px 0}
 @media (max-width:760px){.setgrid{grid-template-columns:1fr}}
-table.settools td{white-space:nowrap} table.settools td input[type=number]{width:84px}
-table.xtools td,table.xtools th{padding:4px 3px} table.xtools td input[type=number]{width:58px!important}
-.setform select,.setform input[type=text]{padding:3px 6px;border:1px solid var(--line);border-radius:6px}
+table.settools td{white-space:nowrap}
+table.xtools td,table.xtools th{padding:4px 3px} table.xtools td input[type=number]{width:62px!important}
+.setform h4{margin:22px 0 8px;font-size:15px}
+.setform h5{margin:0 0 6px;font-size:13px;color:var(--accent)}
+.setform i,.setform small{font-style:normal;font-weight:400;font-size:12px;color:var(--muted)}
+.setform input:not([type=checkbox]),.setform select{height:32px;padding:3px 8px;border:1px solid #b9c3d2;border-radius:6px;background:#fff;font-size:14px}
+.setform input:not([type=checkbox]){width:84px;text-align:right;font-variant-numeric:tabular-nums}
+.setform input[type=text]:not([data-p]){width:120px}
+.setform input:focus,.setform select:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.setcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.setcard{border:1px solid var(--line);border-radius:9px;padding:12px 14px;max-width:420px}.setcard.wide{max-width:none}
+.sfld{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0;font-size:14px}
+.setcard.wide .sfld{max-width:390px}
+.sval{display:flex;align-items:center;gap:6px;white-space:nowrap}.sval i{width:20px}
+.setform .def{display:none;color:var(--warn)}.setform .diff .def{display:inline}
+.setform .diff input:not([type=checkbox]),.setform .diff select{border-color:#e07b00;background:var(--warn-soft)}
+table.settools{font-size:14px}table.settools td{padding:7px 6px}table.settools td .def{margin-left:6px}
+.tname{display:flex;align-items:center;gap:8px}.tname input{width:16px;height:16px;margin:0}
+.setmore{margin-top:14px}.setmore summary{cursor:pointer;font-weight:600;padding:6px 0}.setmore .setcard{margin-top:4px}
+.camsteps{font-size:14px;line-height:1.6}.camsteps>li{margin:0 0 12px}.camsteps ul{margin:0;padding-left:18px}
 .dwgrow{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:12px;align-items:start}
 @media (max-width:1000px){.dwgrow{grid-template-columns:1fr}}
 .readbase{position:relative;display:inline-block;max-width:100%;line-height:0}
@@ -112,10 +146,11 @@ table.xtools td,table.xtools th{padding:4px 3px} table.xtools td input[type=numb
 <main>
 <section class="tab" id="tab-dwg" hidden>
   <div class="row" style="justify-content:space-between;margin-bottom:8px">
-    <div class="row"><label class="btn primary" title="도면 PDF·이미지, 모델(.STEP/.STP), 형상 데이터(.json)">도면 열기<input id="fileIn" type="file" accept=".step,.stp,.sldprt,.pdf,.json,image/*" hidden></label><b id="dwgName">도면</b><span id="pdfPageWrap" hidden><select id="pdfPage"></select></span></div>
-    <span class="muted">CAD에서 만든 도면 PDF를 열면 선과 치수를 직접 읽습니다. 인터넷은 필요 없습니다. 모델(.STEP)과 형상(.json)도 열 수 있습니다.</span>
+    <div class="row"><label class="btn primary" title="도면 PDF·이미지, 모델(.STEP/.STP), 형상 데이터(.json)">도면 열기<input id="fileIn" type="file" accept=".step,.stp,.sldprt,.pdf,.json,image/*" hidden></label><b id="dwgName">도면</b><span id="pdfPageWrap" hidden><select id="pdfPage"></select></span><button id="btnPresets" hidden>공개도면 고르기</button></div>
+    <span class="muted">새 도면은 [도면 열기]로 CAD에서 만든 PDF를 여세요. 모델(.STEP)과 형상(.json)도 열 수 있습니다.</span>
   </div>
-  <div class="dwgrow"><div class="dwgwrap" id="dwgWrap"><div class="empty" id="dwgEmpty">[도면 열기]로 도면 PDF를 열면 여기에 표시되고, 형상과 G코드가 자동으로 만들어집니다.</div><div class="readbase" id="readBase"><canvas id="dwgCanvas" hidden></canvas><canvas id="readOv" hidden></canvas></div><img id="dwgImg" hidden alt="도면"></div><div id="readBox" class="card" hidden></div></div>
+  <div id="presetBox"><b>공개도면</b> <span class="muted">번호를 누르면 형상과 G코드가 바로 만들어집니다. 도면 그림은 들어 있지 않으니 가지고 있는 도면과 비교하세요.</span><div class="presetgrid" id="presetGrid"></div></div>
+  <div class="dwgrow" id="dwgRow" hidden><div class="dwgwrap" id="dwgWrap"><div class="empty" id="dwgEmpty">[도면 열기]로 도면 PDF를 열면 여기에 표시됩니다.</div><div class="readbase" id="readBase"><canvas id="dwgCanvas" hidden></canvas><canvas id="readOv" hidden></canvas></div><img id="dwgImg" hidden alt="도면"></div><div id="readBox" class="card" hidden></div></div>
 </section>
 
 <section class="tab" id="tab-model" hidden>
@@ -143,20 +178,23 @@ table.xtools td,table.xtools th{padding:4px 3px} table.xtools td input[type=numb
       </div>
       <canvas class="view" id="cvSim" height="560"></canvas>
       <canvas class="v2d" id="cvSim2d" height="560" hidden></canvas>
-      <div class="ctrl">
-        <button id="simReset" title="처음으로">⏮ 처음</button>
-        <button id="simPlay" class="primary">▶ 재생</button>
-        <button id="simEnd" title="끝까지">⏭ 끝</button>
-        <select id="simSpeed"><option value="10">느리게</option><option value="40" selected>보통</option><option value="150">빠르게</option><option value="600">매우 빠르게</option></select>
-        <span class="muted">공구별:</span><span id="toolBtns" class="row"></span>
+      <input type="range" id="simSeek" min="0" max="1" value="0" aria-label="가공 위치">
+      <div class="simbar">
+        <div id="simStatus"></div>
+        <div class="simplay">
+          <button id="simReset" title="처음으로">⏮ 처음</button>
+          <button id="simPrev" title="G코드 한 줄 뒤로">◀ 한 줄</button>
+          <button id="simPlay" class="primary">▶ 재생</button>
+          <button id="simNext" title="G코드 한 줄 앞으로">한 줄 ▶</button>
+          <button id="simEnd" title="끝까지">끝 ⏭</button>
+          <label>속도 <select id="simSpeed"><option value="10">느리게</option><option value="40" selected>보통</option><option value="150">빠르게</option><option value="600">매우 빠르게</option></select></label>
+        </div>
+        <div class="simtools"><span class="muted">공구별로 보기</span><span id="toolBtns" class="row"></span></div>
       </div>
-      <div class="prog"><div id="simProg"></div></div>
-      <div class="row muted" id="simStatus"></div>
-      <div class="legend" id="simLegend"><span><i style="background:#c9ced6"></i>소재</span><span><i style="background:var(--t1)"></i>T01 센터드릴</span><span><i style="background:var(--t3)"></i>T03 드릴</span><span><i style="background:var(--t5)"></i>T05 엔드밀</span><span><i style="background:#9aa3b2"></i>급속이송(G0)</span></div>
     </div>
-    <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+    <div class="simside">
       <div class="card"><h3>검사 결과</h3><div id="checkBox"></div></div>
-      <div class="card"><h3>현재 블록</h3><pre class="nc ncside" id="ncSide"></pre></div>
+      <div class="card nccard"><h3>G코드 <span class="muted">줄을 누르면 그 위치로 갑니다</span></h3><pre class="nc ncside" id="ncSide"></pre></div>
     </div>
   </div>
 </section>
@@ -179,22 +217,22 @@ table.xtools td,table.xtools th{padding:4px 3px} table.xtools td input[type=numb
 <section class="tab" id="tab-set" hidden>
   <div class="grid2">
     <div class="card">
-      <div class="row" style="justify-content:space-between"><h3 style="margin:0">엣지캠 가공 설정값 <span class="muted">(머시닝센터 엣지캠설정_2026)</span></h3><div class="row"><button id="btnSetReset" class="small">교재값으로</button><button id="btnGoSim" class="small primary" title="바뀐 설정으로 만든 G코드를 시뮬레이션">가공 시뮬레이션 ▶</button></div></div>
-      <div id="setTable" style="margin-top:8px"></div>
+      <div class="row" style="justify-content:space-between"><h3 style="margin:0">가공 설정</h3><div class="row"><button id="btnSetReset" class="small">교재값으로</button><button id="btnGoSim" class="small primary" title="바뀐 설정으로 만든 G코드를 시뮬레이션">가공 시뮬레이션 ▶</button></div></div>
+      <div id="setTable" class="setform"></div>
     </div>
     <div class="card">
       <h3>EdgeCAM 작업 순서 (교재)</h3>
-      <ol class="steps">
-        <li>새 밀링 파트 → 등각도 → <b>설정 › 자동스톡</b> (모델 길이·폭·높이 확인)</li>
-        <li><b>가공 원점</b>을 소재 왼쪽 아래 윗면으로 이동 (XY 왼쪽아래, Z 상단)</li>
-        <li><b>설정 › 점</b>으로 Ø8 드릴 구멍 중심에 드릴점 생성</li>
-        <li>가공모드(Ctrl+M) → 시퀀스 이름 <code>O____</code>, 포스트 <b>밀링_화낙_센트롤_공용150609.mcp</b>, 초기작업평면 평면도, 좌표계 절대좌표</li>
-        <li><b>홀가공</b>: 안전높이 20, 접근높이 10, 이송타입 분당이송 / 센터드릴 T01 Ø3 깊이 3 / 황삭 펙드릴 T03 Ø8 깊이 30 드릴시간 3 절입량 3 / 카운터보어 사용안함</li>
-        <li><b>황삭가공</b>: 황잔삭 해제, 하향가공, 피치 50%, 스톡선택 현재스톡 / T05 Ø10 / 안전높이 20, 절입량 4</li>
-        <li>황삭 수정: 가공방법 <b>동심원</b>, 황정삭피치 1 / 접근방법: 진입구간절삭이송 ✔, XY회피거리 10, 접근타입 드릴 → 시작점 = 드릴 점</li>
-        <li><b>NC데이터 출력</b> → 파트이름사용 ✔ → 프로그램번호 4자리</li>
+      <ol class="steps camsteps">
+        <li><b>새 밀링 파트</b><br>등각도 → 설정 › 자동스톡 (모델 길이·폭·높이 확인)</li>
+        <li><b>가공 원점</b><br>소재 왼쪽 아래 윗면으로 이동 (XY 왼쪽아래, Z 상단)</li>
+        <li><b>드릴 점</b><br>설정 › 점 → Ø8 드릴 구멍 중심에 생성</li>
+        <li><b>가공모드 (Ctrl+M)</b><ul><li>시퀀스 이름 <code>O____</code></li><li>포스트 <code>밀링_화낙_센트롤_공용150609.mcp</code></li><li>초기작업평면 평면도, 좌표계 절대좌표</li></ul></li>
+        <li><b>홀가공</b><ul><li>안전높이 20, 접근높이 10, 이송타입 분당이송</li><li>센터드릴 T01 Ø3: 깊이 3</li><li>황삭 펙드릴 T03 Ø8: 깊이 30, 드릴시간 3, 절입량 3</li><li>카운터보어 사용안함</li></ul></li>
+        <li><b>황삭가공</b><ul><li>황잔삭 해제, 하향가공, 피치 50%, 스톡선택 현재스톡</li><li>T05 Ø10, 안전높이 20, 절입량 4</li></ul></li>
+        <li><b>황삭 수정</b><ul><li>가공방법 동심원, 황정삭피치 1</li><li>접근방법: 진입구간절삭이송 ✔, XY회피거리 10</li><li>접근타입 드릴 → 시작점 = 드릴 점</li></ul></li>
+        <li><b>NC데이터 출력</b><br>파트이름사용 ✔ → 프로그램번호 4자리</li>
       </ol>
-      <p class="muted">이송속도 F100, 회전수 S1000(모든 공구), Z이송 100. 드릴 깊이 Z는 Ø8 드릴 끝각 118°를 보정해 <code>-(깊이 + 4×tan31°) = -32.403</code>으로 나옵니다.</p>
+      <p class="muted">모든 공구: 이송 F100, 회전수 S1000, Z이송 100<br>드릴 깊이는 끝각 118°를 보정해 <code>-(30 + 4×tan31°) = -32.403</code>으로 나옵니다.</p>
     </div>
   </div>
 </section>
@@ -9083,10 +9121,19 @@ function pdfToProject(D,no,srcName){
     return lp;}
   const SOL={conf:[]};
   function solveAll(lps){const x0=[],pri=[],V=[];const nv=(v,p,w,name)=>{x0.push(v);pri.push({p,w});V.push(name);return x0.length-1;};
-    const NX=[],NY=[];const node=(N,A,v,ax,tol=.09)=>{let b=null;for(const n of N){const d=Math.abs(n.d-v);if(d<tol&&(!b||d<Math.abs(b.d-v)))b=n;}if(b)return b;const q=A.at(v);b={d:v,i:nv(q.v,q.v,1,{ax,d:v,k:q.k}),dim:0};N.push(b);return b;};
+    const NX=[],NY=[];const node=(N,A,v,ax,tol=.09)=>{let b=null;for(const n of N){if(n.only)continue;const d=Math.abs(n.d-v);if(d<tol&&(!b||d<Math.abs(b.d-v)))b=n;}if(b)return b;const q=A.at(v);b={d:v,i:nv(q.v,q.v,1,{ax,d:v,k:q.k}),dim:0};N.push(b);return b;};
     const X=v=>node(NX,AX,v,'X'),Y=v=>node(NY,AY,v,'Y'),C=[];const add=(f,w,t,o)=>C.push({f,w,t,hard:!!t,...o});
+    // 치수 보조선이 실제로 그 점까지 닿아 있는지 (우연히 같은 높이인 점을 묶지 않게)
+    const thin=[];for(const i of items){if(i.f||i.w>=1.3)continue;for(let k=1;k<i.p.length;k++){const a=[(i.p[k-1][0]-X0)/PT,(Y1-i.p[k-1][1])/PT],b=[(i.p[k][0]-X0)/PT,(Y1-i.p[k][1])/PT];for(const ax of [0,1])if(Math.abs(a[ax]-b[ax])<.05&&Math.abs(a[1-ax]-b[1-ax])>.7)thin.push({ax,v:(a[ax]+b[ax])/2,a:Math.min(a[1-ax],b[1-ax]),b:Math.max(a[1-ax],b[1-ax])});}}
+    const reach=(ax,P,g=4)=>thin.some(t=>t.ax===ax&&Math.abs(t.v-P[ax])<.12&&t.a<P[1-ax]+g&&t.b>P[1-ax]-g);
+    // 그림에서만 같은 높이인 두 꼭짓점: 치수끼리 어긋나고 보조선이 서로 다른 꼭짓점에 닿으면 나눠서 각각 적힌 치수를 따른다
+    const apart=(E,ax)=>{const S=DR.solveAxis(E,0);if(!S.bad.length)return null;const vs=lps.flat().filter(q=>q.t==='L').flatMap(q=>[q.a,q.b]),flat=v=>lps.flat().some(q=>q.t==='L'?Math.abs(q.a[ax]-v)<.12&&Math.abs(q.b[ax]-v)<.12:Math.abs(q.c[ax]-v)<.12);
+      const at=(e,v)=>{const p=ax?(e.d.v-X0)/PT:(Y1-e.d.v)/PT,L=thin.filter(t=>t.ax===ax&&Math.abs(t.v-v)<.12&&t.a<p+1&&t.b>p-1);return vs.filter(q=>Math.abs(q[ax]-v)<.12&&L.some(t=>t.a<q[1-ax]+4&&t.b>q[1-ax]-4));};
+      const c=[];for(const e of E)for(const k of ['a','b']){const v=e[k],o=E.filter(q=>q!==e&&(Math.abs(q.a-v)<.12||Math.abs(q.b-v)<.12));if(!o.length||flat(v))continue;const T=DR.solveAxis(E.filter(q=>q!==e),0);if(T.bad.length||T.free.length>S.free.length||T.at(e[k==='a'?'b':'a']).k!==2)continue;
+        const m=at(e,v),w=o.map(q=>at(q,v));if(m.length&&m.every(q=>dist(q,m[0])<.3)&&w.every(l=>l.length&&l.every(q=>dist(q,m[0])>2)))c.push({e,k,P:m[0]});}
+      return c.length&&c.every(q=>Math.abs(q.e[q.k]-c[0].e[c[0].k])<.12)?c[0]:null;};
     const zx=X(0),zy=Y(0);add(x=>x[zx.i],30,'원점');add(x=>x[zy.i],30,'원점');zx.dim=zy.dim=1;
-    for(const [E,nd,D0] of [[eH,X,Wd],[eV,Y,Hd]])for(const e of E){const a=nd(e.a),b=nd(e.b);if(a===b)continue;a.dim=b.dim=1;if(/^\d-/.test(e.s))a.multi=b.multi=1;const full=Math.abs(e.a)<.3&&Math.abs(e.b-D0)<.3;const far=Math.abs(e.b-D0)<.3;add(x=>x[b.i]-x[a.i]-e.val,full?20:far?.7:1,'치수 '+e.s,{e,ax:E===eH?'X':'Y'});}
+    SOL.apart=[];for(const [E,nd,D0] of [[eH,X,Wd],[eV,Y,Hd]]){const sp=apart(E,E===eH?0:1);for(const e of E){let a=nd(e.a),b=nd(e.b);if(a===b)continue;if(sp&&sp.e===e){const N=E===eH?NX:NY,o=sp.k==='a'?a:b,z={...o,i:nv(x0[o.i],x0[o.i],1,V[o.i]),only:sp.P};N.push(z);if(sp.k==='a')a=z;else b=z;SOL.apart.push({s:e.s,P:sp.P});}a.dim=b.dim=1;if(/^\d-/.test(e.s))a.multi=b.multi=1;const full=Math.abs(e.a)<.3&&Math.abs(e.b-D0)<.3;const far=Math.abs(e.b-D0)<.3;add(x=>x[b.i]-x[a.i]-e.val,full?20:far?.7:1,'치수 '+e.s,{e,ax:E===eH?'X':'Y'});}}
     const els=[];lps.forEach((lp,li)=>lp.forEach((e,k)=>els.push({e,li,k,n:lp.length})));
     // R 지시: 가리키는 원호 → 나머지 개수는 그림이 닮은 원호
     const arcs=els.filter(q=>q.e.t==='A');
@@ -9097,9 +9144,6 @@ function pdfToProject(D,no,srcName){
     for(const h of tagD)if(h.q.R&&h.q.R.s===h.t.s)for(const z of arcs)if(!z.R&&z.e.r>h.q.e.r*.8&&z.e.r<h.q.e.r*1.25&&dist(z.e.c,h.q.e.c)<2&&onC(h.q.e,z.e)){z.R={r:h.t.r,s:h.t.s,n:1,like:1};z.same=h.q;}
     SOL.un=rTag.filter(t=>!tagD.some(h=>h.t===t)).map(t=>({s:t.s,p:t.p}));
     for(const h of tagD.filter(h=>h.t.n>1&&h.q.R&&h.q.R.s===h.t.s)){const c=arcs.filter(q=>!q.R&&(q.li===h.q.li&&Math.abs(q.e.r-h.q.e.r)<.13*h.t.r||Math.abs(q.e.r-h.q.e.r)<Math.min(.4,.07*h.t.r))).map(q=>({q,s:(q.e.d===h.q.e.d?0:1)+Math.abs(q.e.r-h.q.e.r)*25+.3*Math.abs(Math.abs(q.e.sw)-Math.abs(h.q.e.sw))})).sort((a,b)=>a.s-b.s).slice(0,h.t.n-1);for(const z of c)z.q.R={r:h.t.r,s:h.t.s,n:h.t.n,like:1};}
-    // 치수 보조선이 실제로 그 점까지 닿아 있는지 (우연히 같은 높이인 점을 묶지 않게)
-    const thin=[];for(const i of items){if(i.f||i.w>=1.3)continue;for(let k=1;k<i.p.length;k++){const a=[(i.p[k-1][0]-X0)/PT,(Y1-i.p[k-1][1])/PT],b=[(i.p[k][0]-X0)/PT,(Y1-i.p[k][1])/PT];for(const ax of [0,1])if(Math.abs(a[ax]-b[ax])<.05&&Math.abs(a[1-ax]-b[1-ax])>.7)thin.push({ax,v:(a[ax]+b[ax])/2,a:Math.min(a[1-ax],b[1-ax]),b:Math.max(a[1-ax],b[1-ax])});}}
-    const reach=(ax,P,g=4)=>thin.some(t=>t.ax===ax&&Math.abs(t.v-P[ax])<.12&&t.a<P[1-ax]+g&&t.b>P[1-ax]-g);
     const hvAt=(c)=>holesRaw.find(h=>Math.hypot(h.c[0]-c[0],h.c[1]-c[1])<.25);
     // 주서: 지시 없는 R
     const nt=texts.map(t=>t.s).join('').replace(/\s/g,''),nR=/지시(?:없는|되지않은)(?:라운드)?R(?:은|는)?R?(\d+(?:\.\d+)?)/.exec(nt);SOL.noteR=nR?+nR[1]:null;
@@ -9152,7 +9196,7 @@ function pdfToProject(D,no,srcName){
         // 꺾인 점에 치수가 닿아 있으면 그 좌표도 맞춘다 / 비스듬한 선은 그림에서 잰 자리를 약하게
         const cv=z=>z.k==='V'||z.k==='H';
         for(const [ax,N,A] of [[0,NX,AX],[1,NY,AY]]){const triv=(ax===0?[q,g].some(z=>z.k==='V'):[q,g].some(z=>z.k==='H'));if(triv&&!j.tan)continue;
-          let n=null;for(const z of N)if(z.dim&&(Math.abs(z.d-P[ax])<.09||Math.abs(z.d-P[ax])<.3&&!j.tan&&thin.some(t=>t.ax===ax&&Math.abs(t.v-z.d)<.05&&Math.min(Math.abs(t.a-P[1-ax]),Math.abs(t.b-P[1-ax]))<2.5))&&(!n||Math.abs(z.d-P[ax])<Math.abs(n.d-P[ax])))n=z;
+          let n=N.find(z=>z.only&&dist(z.only,P)<.3)||null;if(!n)for(const z of N)if(z.dim&&!z.only&&(Math.abs(z.d-P[ax])<.09||Math.abs(z.d-P[ax])<.3&&!j.tan&&thin.some(t=>t.ax===ax&&Math.abs(t.v-z.d)<.05&&Math.min(Math.abs(t.a-P[1-ax]),Math.abs(t.b-P[1-ax]))<2.5))&&(!n||Math.abs(z.d-P[ax])<Math.abs(n.d-P[ax])))n=z;
           if(n&&holesRaw.some(h=>Math.abs(h.c[ax]-n.d)<.03)&&Math.abs(n.d-P[ax])>.04)n=null;   // 구멍 중심선이 옆을 지나갈 뿐인 점
           // 접점의 좌표가 원호 중심과 같은 자리면 이미 같은 변수
           if(n&&!n.multi&&!reach(ax,[ax?P[0]:n.d,ax?n.d:P[1]]))n=null;if(j.tan){const A0=[q,g].filter(z=>z.k==='A');if(A0.some(z=>Math.abs(z.e.c[ax]-P[ax])<.09)||triv)continue;}
@@ -9325,6 +9369,7 @@ READ.run=function(){const D=READ.D=DR.fitScale(READ.D),srcName=DWG.name.replace(
   const P=(x,y)=>{const q=r.view.pt([x,y]);return {x:q[0],y:q[1]};},is=[];
   for(const c of r.sol.conf){const o=c.e?{x:(c.e.d.a+c.e.d.b)/2,y:c.e.d.v}:c.P?P(...c.P):{};if(c.e&&c.ax==='Y')Object.assign(o,{x:c.e.d.v,y:(c.e.d.a+c.e.d.b)/2});
     is.push({...o,msg:/^치수/.test(c.t)?`${c.t}: 다른 치수로 계산한 값과 ${signed(-c.r)}mm 어긋납니다. 도면의 치수끼리 맞지 않거나 숫자를 잘못 읽었습니다.`:`${c.t}: 여기는 치수대로 이으면 ${Math.abs(c.r).toFixed(2)}mm 어긋납니다.`});}
+  for(const a of r.sol.apart)is.push({...P(...a.P),msg:`치수 ${a.s}: 그림에서는 옆의 점과 같은 높이인데 적힌 치수로는 다릅니다. 적힌 치수를 따랐으니 도면과 비교해 보세요.`});
   for(const a of r.ask)is.push({...(a.x!=null?P(a.x,a.y):{}),msg:`${a.t}: 도면의 치수만으로는 정해지지 않아 그림에서 잰 ${a.v}(으)로 정했습니다.`});
   for(const u of r.sol.un)is.push({...P(...u.p),msg:`“${u.s}” 글자가 어디를 가리키는지 찾지 못했습니다.`});
   for(const w of r.warn)is.push({msg:w});
@@ -9334,14 +9379,14 @@ READ.run=function(){const D=READ.D=DR.fitScale(READ.D),srcName=DWG.name.replace(
   readDraw();readPanel();return true;};
 READ.done=()=>{saveLocal();rebuild();switchTab('model');};
 async function autoDrawing(){
+  const pdf=DWG.pdf,pg=DWG.page,stale=()=>pdf!==DWG.pdf||pg!==DWG.page;   // 읽는 사이 다른 도면이나 쪽을 골랐다
   readReset();clearProject('도면을 읽는 중입니다…');$('#dwgName').textContent=`${DWG.name} — 도면을 읽는 중…`;
-  await new Promise(r=>setTimeout(r,30));   // 안내를 먼저 그린다
-  const pdf=DWG.pdf,pg=DWG.page;
-  try{const page=await pdf.getPage(pg),D=await pdfItems(page);if(pdf!==DWG.pdf||pg!==DWG.page)return;/* 읽는 사이 다른 쪽을 골랐다 */const bad=drawingKind(D);READ.D=D;
+  await new Promise(r=>setTimeout(r,30));if(stale())return;   // 안내를 먼저 그린다
+  try{const page=await pdf.getPage(pg),D=await pdfItems(page);if(stale())return;const bad=drawingKind(D);READ.D=D;
     if(bad){READ.fail=bad;clearProject(bad);$('#dwgName').textContent=DWG.name;readPanel();readDraw();return;}
     const ok=READ.run();$('#dwgName').textContent=ok?`${DWG.name} — O${PRJ.prog}`:DWG.name;
     if(location.hash==='#autogen'&&!ok)genOut({ok:false,errors:['자동 해석: '+READ.fail]});}
-  catch(e){console.error(e);if(location.hash==='#autogen')genOut({ok:false,errors:['자동 해석: '+e.message]});clearProject(`도면을 읽지 못했습니다: ${esc(e.message)}`);$('#dwgName').textContent=DWG.name;}}
+  catch(e){if(stale())return;console.error(e);if(location.hash==='#autogen')genOut({ok:false,errors:['자동 해석: '+e.message]});clearProject(`도면을 읽지 못했습니다: ${esc(e.message)}`);$('#dwgName').textContent=DWG.name;}}
 // 여러 쪽 PDF: 이 프로그램이 읽을 도면이 있는 첫 쪽
 async function firstDrawing(){for(let p=1;p<=DWG.pdf.numPages;p++){const D=await pdfItems(await DWG.pdf.getPage(p));if(D.items.length>150&&!drawingKind(D))return p;}return 1;}
 
@@ -9385,7 +9430,8 @@ function renderChecks(){const c=RES.check,w=[...RES.warn,...RES.parsed.warn];con
   ms.push(c.over?`<div class="msg err">과절삭 ${(c.over*RES_MM*RES_MM).toFixed(1)} mm² — 형상 안쪽을 깎음</div>`:`<div class="msg ok">과절삭 없음 — 모델(형상) 안쪽을 침범하지 않음</div>`);
   const hs=PRJ.holes||[];ms.push(!hs.length?`<div class="msg warn">드릴 구멍 없음 — 센터드릴·드릴 공정 생략</div>`:c.holeOk?`<div class="msg ok">Ø${hs[0].d} 드릴 관통 확인</div>`:`<div class="msg warn">드릴 구멍이 관통되지 않음</div>`);
   w.forEach(x=>ms.push(`<div class="msg warn">${esc(x)}</div>`));
-  $('#checkBox').innerHTML=ms.join('')+`<div class="muted">높이맵 ${RES_MM}mm 격자로 끝까지 가공한 결과를 모델과 비교 (경계 0.5mm 제외)</div>`;}
+  const good=ms.filter(m=>m.startsWith('<div class="msg ok"')),bad=ms.filter(m=>!good.includes(m));
+  $('#checkBox').innerHTML=bad.join('')+`<details><summary class="msg ok">${bad.length?`나머지 ${good.length}개 정상`:`검사 ${good.length}개 모두 정상`}</summary>${good.join('')}<div class="muted">끝까지 가공한 결과를 ${RES_MM}mm 간격으로 형상과 비교했습니다. 경계 0.5mm는 뺍니다.</div></details>`;}
 function renderNC(){if(readHold()){$('#ncTitle').textContent='G코드 (도면 확인 필요)';const m=`<span class="msg warn" style="display:block;white-space:normal;margin:8px">${HOLD_MSG}</span>`;$('#ncText').innerHTML=$('#ncSide').innerHTML=m;$('#toolSummary').innerHTML=$('#ncExplain').innerHTML='';return;}
   const L=RES.lines;$('#ncTitle').textContent=`O${PRJ.prog}.nc  (${L.length}행)`;
   const html=L.map((l,i)=>`<span class="ln${/M06/.test(l)?' tc':''}" data-i="${i}"><i>${i+1}</i>${esc(l)}</span>`).join('');$('#ncText').innerHTML=html;$('#ncSide').innerHTML=html;
@@ -9411,23 +9457,30 @@ function initSim(){const S=makeStock(PRJ);SIM={S,mi:0,t:0,play:false,pos:{x:0,y:
   if(GLS.ok){GLS.setStock(S,colorBy(S));const arr=[];for(const m of RES.parsed.mot){const c=m.type==='rapid'?[0.55,0.58,0.63]:COLORS[colKey(m.tool)]||COLORS[5];
       const n=m.type==='arc'?Math.max(2,Math.ceil(m.len/0.5)):1;let a=posAt(m,0);for(let i=1;i<=n;i++){const b=posAt(m,i/n);arr.push(a.x,a.y,a.z+0.02,...c,b.x,b.y,b.z+0.02,...c);a=b;}}
     GLS.setLines(arr);GLS.setTool(null);GLS.toolPos=null;}
-  const tb=$('#toolBtns');tb.innerHTML=RES.blocks.map(b=>`<button class="tool small" data-tool="${b.tool}"><span class="pill ${pillCls(b.tool)}">T${String(b.tool).padStart(2,'0')}</span> ${b.name}</button>`).join('');
-  tb.querySelectorAll('button').forEach(b=>b.onclick=()=>runToToolEnd(+b.dataset.tool));
-  $('#simLegend').innerHTML='<span><i style="background:#c9ced6"></i>소재</span>'+RES.blocks.map(b=>`<span><i style="background:${colHex(colKey(b.tool))}"></i>T${String(b.tool).padStart(2,'0')} ${b.name}</span>`).join('')+'<span><i style="background:#9aa3b2"></i>급속이송(G0)</span>';
+  const tb=$('#toolBtns');tb.innerHTML=RES.blocks.map(b=>`<button class="tool small" data-tool="${b.tool}" title="${b.name} 시작 위치로"><span class="pill ${pillCls(b.tool)}">T${String(b.tool).padStart(2,'0')}</span> ${b.name}</button>`).join('');
+  tb.querySelectorAll('button').forEach(b=>b.onclick=()=>runToTool(+b.dataset.tool));
   updSimUI();redrawSim();}
-function simAdvance(budget){const mot=RES.parsed.mot;const S=SIM.S;
-  while(budget>0&&SIM.mi<mot.length){const m=mot[SIM.mi];if(!SIM.tool||SIM.tool.no!==m.tool){SIM.tool=TOOLS[m.tool];if(GLS.ok)GLS.setTool(SIM.tool);}
+function simTool(m){if(!SIM.tool||SIM.tool.no!==m.tool){SIM.tool=TOOLS[m.tool];if(GLS.ok)GLS.setTool(SIM.tool);}}
+function simFinish(m){cutMotion(SIM.S,m,SIM.t,1,TOOLS);SIM.mi++;SIM.t=0;SIM.pos=m.to;}   // 하던 동작을 끝낸다
+function simAdvance(budget){const mot=RES.parsed.mot;
+  while(budget>0&&SIM.mi<mot.length){const m=mot[SIM.mi];simTool(m);
     const k=m.type==='rapid'?6:1,rem=(1-SIM.t)*m.len/k;
-    if(budget>=rem){cutMotion(S,m,SIM.t,1,TOOLS);SIM.mi++;SIM.t=0;budget-=rem;SIM.pos=m.to;}
-    else{const t1=SIM.t+budget*k/m.len;cutMotion(S,m,SIM.t,t1,TOOLS);SIM.t=t1;SIM.pos=posAt(m,t1);budget=0;}}
+    if(budget>=rem){simFinish(m);budget-=rem;}
+    else{const t1=SIM.t+budget*k/m.len;cutMotion(SIM.S,m,SIM.t,t1,TOOLS);SIM.t=t1;SIM.pos=posAt(m,t1);budget=0;}}
   if(SIM.mi>=mot.length)SIM.play=false;}
-function runToToolEnd(no){const mot=RES.parsed.mot;let last=-1;mot.forEach((m,i)=>{if(m.tool===no)last=i;});if(last<0)return;
-  if(SIM.mi>last){initSim();}
-  while(SIM.mi<=last)simAdvance(1e9>0?mot[SIM.mi].len*6+1:0);SIM.play=false;updSimUI();redrawSim();}
-function updSimUI(){const mot=RES.parsed.mot,m=mot[Math.min(SIM.mi,mot.length-1)];$('#simProg').style.width=(SIM.mi/mot.length*100).toFixed(1)+'%';
+// 동작 n개를 끝낸 위치로 간다. 뒤로 갈 때는 처음부터 다시 깎는다
+function seekSim(n){const mot=RES.parsed.mot;if(n<SIM.mi||(n===SIM.mi&&SIM.t>0))initSim();
+  while(SIM.mi<n){simTool(mot[SIM.mi]);simFinish(mot[SIM.mi]);}SIM.play=false;updSimUI();redrawSim();}
+const simDone=()=>SIM.t>0?SIM.mi:SIM.mi-1;   // 지금 하고 있거나 방금 끝낸 동작
+const lineEnd=i=>{const n=RES.parsed.mot.findIndex(m=>m.line>i);return n<0?RES.parsed.mot.length:n;};   // i행까지 끝낸 동작 수
+function stepSim(d){const mot=RES.parsed.mot,c=simDone();
+  if(d>0){if(SIM.mi<mot.length)seekSim(lineEnd(mot[SIM.mi].line));}else if(c>=0)seekSim(lineEnd(mot[c].line-1));}
+function runToTool(no){const i=RES.parsed.mot.findIndex(m=>m.tool===no);if(i<0)return;seekSim(i);simTool(RES.parsed.mot[i]);updSimUI();redrawSim();}   // 공구를 갈아 끼운 직후
+function runToToolEnd(no){const last=RES.parsed.mot.findLastIndex(m=>m.tool===no);if(last>=0)seekSim(last+1);}
+function updSimUI(){const mot=RES.parsed.mot,m=mot[simDone()];$('#simSeek').max=mot.length;$('#simSeek').value=SIM.mi;$('#simPrev').disabled=!m;$('#simNext').disabled=SIM.mi>=mot.length;
   $('#simPlay').textContent=SIM.play?'⏸ 정지':'▶ 재생';
-  const t=SIM.tool;$('#simStatus').innerHTML=t?`<span class="pill ${pillCls(t.no)}">T${String(t.no).padStart(2,'0')}</span>&nbsp;${toolOf(t.no).name} Ø${t.d}&nbsp;&nbsp; X${num(SIM.pos.x)} Y${num(SIM.pos.y)} Z${num(SIM.pos.z)}&nbsp;&nbsp; ${SIM.mi>=mot.length?'<b>가공 완료</b>':''}`:'▶ 재생을 누르면 T01부터 가공을 시작합니다.';
-  const side=$('#ncSide');side.querySelectorAll('.cur').forEach(e=>e.classList.remove('cur'));if(m&&SIM.mi>0||SIM.t>0){const el=side.querySelector(`[data-i="${m.line}"]`);if(el){el.classList.add('cur');const top=el.offsetTop-side.clientHeight/2;side.scrollTop=top;}}}
+  const t=SIM.tool;$('#simStatus').innerHTML=t?`<span class="pill ${pillCls(t.no)}">T${String(t.no).padStart(2,'0')}</span>&nbsp;${toolOf(t.no).name} Ø${t.d}&nbsp;&nbsp;<b>X${num(SIM.pos.x)}&ensp;Y${num(SIM.pos.y)}&ensp;Z${num(SIM.pos.z)}</b>${SIM.mi>=mot.length?'&nbsp;&nbsp;가공 완료':''}`:'<span class="muted">재생을 누르면 가공을 시작합니다.</span>';
+  const side=$('#ncSide');side.querySelectorAll('.cur').forEach(e=>e.classList.remove('cur'));if(!m)side.scrollTop=0;else{const el=side.querySelector(`[data-i="${m.line}"]`);if(el){el.classList.add('cur');const top=el.offsetTop-side.clientHeight/2;side.scrollTop=top;}}}
 function redrawSim(){if(!SIM)return;const mode=$('#viewMode').value;$('#cvSim').hidden=mode!=='3d';$('#cvSim2d').hidden=mode!=='2d';
   if(mode==='3d'&&GLS&&GLS.ok){GLS.showLines=$('#chkPath').checked;GLS.update();GLS.toolPos=SIM.tool?SIM.pos:null;GLS.draw();}
   if(mode==='2d'){view2d($('#cvSim2d'),PRJ,{ext:[-20,-20,PRJ.stock.w+20,PRJ.stock.h+15],mot:$('#chkPath').checked?RES.parsed.mot:null,pos:SIM.tool?SIM.pos:null,posD:SIM.tool?SIM.tool.d:10});}
@@ -9449,23 +9502,31 @@ function drawModel(){if(!RES)return;view2d($('#cvModel2d'),PRJ,{});
 
 // --- 설정 탭 ---
 const TOOL_ROWS=[['t1','센터드릴','G81'],['t3','드릴','G83 펙'],['t5','엔드밀','외곽·포켓 황삭']];
-const PAR_ROWS=[['safe','안전높이 (G43 Z)'],['appr','접근높이 (R점)'],['t1.depth','센터드릴 깊이'],['t3.depth','드릴 깊이 (끝각 보정 전)'],['t3.q','펙 절입량 Q'],['t3.ang','드릴 끝각 (°)'],
-  ['pitch','엔드밀 피치 (%)'],['finPitch','황정삭피치 (마지막 바퀴)'],['stepDown','Z 절입량'],['lead','XY회피거리 (외곽 진입)'],['entryY','외곽 진입 Y (모델 기본값)']];
+const PAR_GROUPS=[['높이',[['safe','안전높이','mm'],['appr','접근높이 (R점)','mm']]],
+  ['구멍 가공',[['t1.depth','센터드릴 깊이','mm'],['t3.depth','드릴 깊이','mm','끝각을 보정하기 전 깊이'],['t3.q','펙 절입량 Q','mm','드릴이 한 번에 파는 깊이'],['t3.ang','드릴 끝각','°']]],
+  ['외곽·포켓',[['stepDown','Z 절입량','mm','한 번에 깎는 깊이'],['pitch','피치','%','옆으로 옮기는 폭 (엔드밀 지름의 %)'],['finPitch','황정삭피치','mm','마지막 바퀴에서 깎는 폭'],['lead','XY회피거리','mm','외곽으로 들어가기 전에 떨어져 있는 거리']]]];
+const PAR_ROWS=PAR_GROUPS.flatMap(g=>g[1]);
 const getK=(o,k)=>k.split('.').reduce((a,b)=>a[b],o);
 const setK=(o,k,v)=>{const p=k.split('.');const l=p.pop();p.reduce((a,b)=>a[b],o)[l]=v;};
 const FACE_OPTS=[['auto','자동 (R·원호 형상이 있는 면)'],['+Z','+Z 면'],['-Z','−Z 면'],['+Y','+Y 면'],['-Y','−Y 면'],['+X','+X 면'],['-X','−X 면']];
+// 이름 옆에 값과 단위. 교재값은 다르게 바꾼 칸에만 보인다 (markSet)
+const fldHTML=(n,unit,input,def,tip)=>`<label class="sfld"${tip?` title="${tip}"`:''}><span>${n}</span><span class="sval">${def==null?'':`<small class="def">교재 ${def}</small>`}${input}<i>${unit}</i></span></label>`;
+const parHTML=(S,[k,n,u,tip])=>fldHTML(n,u,`<input type="number" step="any" data-k="${k}" value="${getK(S,k)}">`,getK(DEF_SET,k),tip);
 function setFormHTML(S){
-  const tools=`<table class="settools"><tr><th>사용</th><th>공구</th><th>번호 T</th><th>직경 Ø</th><th>회전 S</th><th>이송 F</th></tr>${TOOL_ROWS.map(([k,n,c])=>
-    `<tr><td>${k==='t5'?'✔':`<input type="checkbox" data-k="${k}.use" ${S[k].use!==false?'checked':''}>`}</td><td><b>${n}</b> <span class="muted">${c}</span></td>${['no','d','S','F'].map(f=>`<td><input type="number" step="any" min="0" data-k="${k}.${f}" value="${S[k][f]}"></td>`).join('')}</tr>`).join('')}</table>
-    <div class="muted" style="margin-top:4px">교재: T01 센터드릴 Ø3 · T03 드릴 Ø8 · T05 엔드밀 Ø10, 모두 S1000 F100 (T20 터치센서는 프로그램에 없음)</div>`;
-  const ptab=rows=>`<table><tr><th>항목</th><th class="num">값</th><th class="num">교재</th></tr>${rows.map(([k,n])=>`<tr><td>${n}</td><td class="num"><input type="number" step="any" data-k="${k}" value="${getK(S,k)}"></td><td class="num muted">${getK(DEF_SET,k)}</td></tr>`).join('')}</table>`;
-  const half=Math.ceil(PAR_ROWS.length/2);
-  const model=`<div class="row" style="margin-top:10px;gap:14px"><b>모델 읽기</b>
-    <label>가공면 <select data-k="face">${FACE_OPTS.map(([v,n])=>`<option value="${v}"${S.face===v?' selected':''}>${n}</option>`).join('')}</select></label>
-    <label>회전 <select data-k="rot">${[0,90,180,270].map(v=>`<option value="${v}"${+S.rot===v?' selected':''}>${v}°</option>`).join('')}</select></label>
-    <label>프로그램 번호 O<input type="text" data-k="prog" value="${esc(S.prog||'')}" placeholder="파일 이름 숫자" style="width:110px"></label>
-    <label title="공구 번호를 가공할 순서대로 (예: 1,2,3,5,6,4). 비우면 공구 번호 순서(페이스 밀은 맨 먼저)">가공 순서 T<input type="text" data-k="order" value="${esc(S.order||'')}" placeholder="번호 순서 (비우면 자동)" style="width:150px"></label></div>`;
-  return `<h4 style="margin:12px 0 6px">공구</h4>${tools}${extraFormHTML(S)}${model}<h4 style="margin:14px 0 6px">가공 조건</h4><div class="setgrid" style="margin:0">${ptab(PAR_ROWS.slice(0,half))}${ptab(PAR_ROWS.slice(half))}</div>`;}
+  const tools=`<table class="settools"><tr><th>공구</th><th>공구 번호</th><th>지름 <i>mm</i></th><th>회전수 <i>rpm</i></th><th>이송 <i>mm/min</i></th></tr>${TOOL_ROWS.map(([k,n,c])=>
+    `<tr><td><label class="tname">${k==='t5'?'<input type="checkbox" checked disabled title="엔드밀은 항상 씁니다">':`<input type="checkbox" data-k="${k}.use" ${S[k].use!==false?'checked':''}>`}<b>${n}</b><small>${c}</small></label></td>${['no','d','S','F'].map(f=>`<td><input type="number" step="any" min="0" data-k="${k}.${f}" value="${S[k][f]}"><small class="def">교재 ${DEF_SET[k][f]}</small></td>`).join('')}</tr>`).join('')}</table>`;
+  const model=`<details class="setmore" data-d="model"${S.face!=='auto'||+S.rot||S.prog||MODEL?' open':''}><summary>모델(.STEP)을 열 때 쓰는 값</summary><div class="setcard">
+    ${fldHTML('가공면','',`<select data-k="face">${FACE_OPTS.map(([v,n])=>`<option value="${v}"${S.face===v?' selected':''}>${n}</option>`).join('')}</select>`)}
+    ${fldHTML('회전','',`<select data-k="rot">${[0,90,180,270].map(v=>`<option value="${v}"${+S.rot===v?' selected':''}>${v}°</option>`).join('')}</select>`)}
+    ${fldHTML('프로그램 번호','',`<input type="text" data-k="prog" value="${esc(S.prog||'')}" placeholder="파일 이름 숫자">`)}
+    ${parHTML(S,['entryY','외곽 진입 Y','mm'])}</div></details>`;
+  return `<div class="msg setstate"></div><h4>공구</h4>${tools}<h4>가공 조건</h4><div class="setcards">${PAR_GROUPS.map(([n,rows])=>`<div class="setcard"><h5>${n}</h5>${rows.map(r=>parHTML(S,r)).join('')}</div>`).join('')}</div>${extraFormHTML(S)}${model}`;}
+// 교재와 다른 칸을 표시하고 몇 개인지 알린다. 다시 그릴 때 접힌 칸의 상태(open)를 지킨다
+function markSet(root){let n=0;root.querySelectorAll('[data-k]').forEach(i=>{const k=i.dataset.k;if(/^extra\./.test(k)||k==='prog'||k==='order')return;const d=getK(DEF_SET,k),v=i.type==='checkbox'?i.checked:i.value,
+    x=i.type==='checkbox'?v!==(d!==false):i.type==='number'?+v!==+d:v!==String(d);(i.closest('.sfld')||i.closest('td')||i).classList.toggle('diff',x);n+=x;});
+  const ex=root.querySelectorAll('.xtools [data-act="xdel"]').length,b=root.querySelector('.setstate');if(!b)return;b.className='msg setstate '+(n||ex?'warn':'ok');
+  b.textContent=n||ex?[n&&`교재와 다른 값이 ${n}개 있습니다. 노란 칸입니다.`,ex&&`추가한 공구가 ${ex}개 있습니다.`].filter(Boolean).join(' '):'모두 교재값입니다. 공개도면은 그대로 쓰면 됩니다.';}
+function fillSet(root,html){const o={};root.querySelectorAll('details').forEach(d=>o[d.dataset.d]=d.open);root.innerHTML=html;root.querySelectorAll('details').forEach(d=>{if(o[d.dataset.d]!=null)d.open=o[d.dataset.d];});markSet(root);root.oninput=()=>markSet(root);}
 // 추가 공구 표 (산업기사 수기 프로그램용) — 행 추가·삭제는 data-act 버튼 (bindSetForm)
 function extraFormHTML(S){const xs=S.extra||[],inp=(k,v,w)=>`<input type="number" step="any" min="0" data-k="${k}" value="${v==null?'':v}"${w?` style="width:${w}px"`:''}>`;
   const opt=(e,i)=>({drill:`Q ${inp(`extra.${i}.q`,e.q,56)} 끝각 ${inp(`extra.${i}.ang`,e.ang,56)}°`,spot:`끝각 ${inp(`extra.${i}.ang`,e.ang,56)}°`,
@@ -9477,18 +9538,17 @@ function extraFormHTML(S){const xs=S.extra||[],inp=(k,v,w)=>`<input type="number
     <td>${e.type==='tap'?`<span class="muted" title="탭 이송 = 회전수 × 피치">F${num(e.S*e.pitch)}</span>`:inp(`extra.${i}.F`,e.F,64)}</td>
     <td>${e.type==='fin'||e.type==='pk'?'<span class="muted">형상 깊이</span>':e.type==='face'?`Z <input type="number" step="any" data-k="extra.${i}.z" value="${e.z==null?0:e.z}" style="width:56px" title="면삭 높이 (Z0 = 윗면)">`:inp(`extra.${i}.depth`,e.depth,56)}</td><td>${opt(e,i)}</td>
     <td><button class="small" data-act="xdel" data-i="${i}" title="이 공구 삭제">삭제</button></td></tr>`;}).join('');
-  return `<h4 style="margin:14px 0 6px">추가 공구 <span class="muted">(산업기사 수기 프로그램: 드릴 Ø6.8 · 탭 · 리머 · 카운터보어 · 정삭 엔드밀 · 페이스 밀)</span></h4>
-  ${xs.length?`<table class="settools xtools"><tr><th>사용</th><th>종류</th><th>번호 T</th><th>직경 Ø</th><th>회전 S</th><th>이송 F</th><th>깊이</th><th>추가 값</th><th></th></tr>${rows}</table>`:'<div class="muted">추가한 공구가 없습니다 (기본: T01·T03·T05).</div>'}
-  <div class="row" style="margin-top:6px"><select data-x="newType">${Object.entries(XTYPES).map(([k,X])=>`<option value="${k}">${X.name} (${X.cyc})</option>`).join('')}</select>
-    <button data-act="xadd" class="small">＋ 공구 추가</button>
-    <label class="muted">정삭 여유(황삭이 남길 옆면) <input type="number" step="any" min="0" data-k="finAllow" value="${S.finAllow}" style="width:64px"></label></div>
-  <div class="muted" style="margin-top:4px">구멍 공구(센터드릴·드릴·탭·리머·카운터보어)는 형상의 모든 드릴점을 가공합니다. 가공 순서 = 공구 번호 순서(페이스 밀은 맨 먼저 — 윗면 Z 높이를 지그재그로). 탭 이송 F는 S × 피치로 자동 계산.</div>`;}
+  return `<details class="setmore" data-d="extra"${xs.length||S.order?' open':''}><summary>공구 더 쓰기 <small>탭 · 리머 · 정삭 엔드밀 등 (산업기사)</small></summary><div class="setcard wide">
+  ${xs.length?`<table class="settools xtools"><tr><th>사용</th><th>종류</th><th>번호</th><th>지름</th><th>회전수</th><th>이송</th><th>깊이</th><th>추가 값</th><th></th></tr>${rows}</table>`:''}
+  <div class="row"><select data-x="newType">${Object.entries(XTYPES).map(([k,X])=>`<option value="${k}">${X.name} (${X.cyc})</option>`).join('')}</select><button data-act="xadd">＋ 공구 추가</button></div>
+  ${fldHTML('정삭 여유 (옆면에 남길 양)','mm',`<input type="number" step="any" min="0" data-k="finAllow" value="${S.finAllow}">`,DEF_SET.finAllow)}
+  ${fldHTML('가공 순서 (공구 번호)','',`<input type="text" data-k="order" value="${esc(S.order||'')}" placeholder="예: 1,2,3,5">`)}
+  <p class="muted">순서를 비우면 공구 번호 순서로 깎고, 페이스 밀은 맨 먼저 씁니다. 구멍 공구는 모든 구멍에 적용됩니다. 탭 이송은 회전수 × 피치로 계산합니다.</p></div></details>`;}
 // 공작물(소재) 크기 입력 — 지금 과제의 stock (원점: 소재 왼쪽 아래, Z0 = 윗면)
 function stockFormHTML(prj){
-  if(!prj)return `<h4 id="dlgStock" style="margin:14px 0 6px">공작물 크기</h4><div class="muted">① 도면 입력 탭에서 도면·형상·모델을 먼저 불러오면 크기를 바꿀 수 있습니다.</div>`;
+  if(!prj)return `<h4 id="dlgStock">공작물 크기</h4><div class="muted">① 도면 입력 탭에서 도면·형상·모델을 먼저 불러오면 크기를 바꿀 수 있습니다.</div>`;
   const s=prj.stock,o=prj.stockOrig;
-  return `<h4 id="dlgStock" style="margin:14px 0 6px">공작물 크기 <span class="muted">(원점: 소재 왼쪽 아래, Z0 = 윗면 — 형상 좌표는 그대로)</span></h4>
-  <div class="row">가로 X <input type="number" step="any" min="0" data-s="w" value="${s.w}" style="width:80px"> × 세로 Y <input type="number" step="any" min="0" data-s="h" value="${s.h}" style="width:80px"> × 두께 Z <input type="number" step="any" min="0" data-s="t" value="${s.t}" style="width:80px"> mm
+  return `<h4 id="dlgStock">공작물 크기</h4><div class="setcard">${[['w','가로 X'],['h','세로 Y'],['t','두께 Z']].map(([k,n])=>fldHTML(n,'mm',`<input type="number" step="any" min="0" data-s="${k}" value="${s[k]}">`)).join('')}
   ${o?`<button class="small" data-act="stock0" title="처음 불러온 크기로">원래 크기 (${o.w}×${o.h}×${o.t})</button>`:''}</div>`;}
 function readStock(root,cur){const s=Object.assign({},cur);root.querySelectorAll('[data-s]').forEach(i=>s[i.dataset.s]=+i.value);return s;}
 function checkStock(prj,s){if(!(s.w>0&&s.h>0&&s.t>0))return ['공작물 크기(가로·세로·두께)는 0보다 커야 합니다'];const e=[];
@@ -9525,7 +9585,7 @@ function checkSet(S){const e=[];const nos=toolList(S).filter(x=>x.t.use!==false)
   if(S.pitch>100)e.push('피치(%)는 100 이하');return e;}
 function saveSetDefault(){try{localStorage.setItem('mctcam.set.v2',JSON.stringify(SET));}catch(e){}}
 function openSetDialog(title,onOk,focus){const tmp=clone(SET);let stk=PRJ?clone(PRJ.stock):null;$('#dlgTitle').textContent=title||'';$('#dlgMsg').hidden=true;
-  const body=()=>{$('#dlgBody').innerHTML=(focus==='stock'?stockFormHTML(PRJ&&Object.assign({},PRJ,{stock:stk}))+setFormHTML(tmp):setFormHTML(tmp)+stockFormHTML(PRJ&&Object.assign({},PRJ,{stock:stk})));
+  const body=()=>{fillSet($('#dlgBody'),focus==='stock'?stockFormHTML(PRJ&&Object.assign({},PRJ,{stock:stk}))+setFormHTML(tmp):setFormHTML(tmp)+stockFormHTML(PRJ&&Object.assign({},PRJ,{stock:stk})));
     bindSetForm($('#dlgBody'),tmp,s=>{if(stk)stk=s;body();});};body();
   $('#dlgReset').onclick=()=>{readForm($('#dlgBody'),tmp);if(stk)stk=readStock($('#dlgBody'),stk);const d=clone(DEF_SET);for(const k in d)tmp[k]=d[k];body();};
   $('#dlgCancel').onclick=()=>{$('#setDlg').hidden=true;};
@@ -9536,9 +9596,9 @@ function openSetDialog(title,onOk,focus){const tmp=clone(SET);let stk=PRJ?clone(
   if(focus==='stock'){const h=$('#dlgStock');if(h){h.scrollIntoView({block:'start'});const i=$('#dlgBody [data-s="w"]');if(i)i.focus();}}}
 // 설정 탭: 같은 양식을 바로 적용 (+ 지금 과제의 진입 Y·프로그램 번호)
 function renderSet(){
-  $('#setTable').innerHTML=setFormHTML(SET)+`<table style="margin-top:6px"><tr><th>지금 과제</th><th class="num">값</th></tr>
-  ${PRJ&&PRJ.outer?`<tr><td>외곽 진입 Y (소재 왼쪽)</td><td class="num"><input data-p="entryY" type="number" step="any" value="${PRJ.outer.entryY}"></td></tr>`:''}
-  ${PRJ?`<tr><td>프로그램 번호 O</td><td class="num"><input data-p="prog" type="text" value="${PRJ.prog}"></td></tr>`:''}</table>${stockFormHTML(PRJ)}<div class="msg err" id="setMsg" hidden></div>`;
+  const st=stockFormHTML(PRJ),own=PRJ?`<h4>지금 도면</h4><div class="setcards"><div class="setcard"><h5>프로그램</h5>${fldHTML('프로그램 번호 O','',`<input data-p="prog" type="text" inputmode="numeric" value="${esc(PRJ.prog)}">`)}
+    ${PRJ.outer?fldHTML('외곽 진입 Y','mm',`<input data-p="entryY" type="number" step="any" value="${PRJ.outer.entryY}">`):''}</div>${st.replace('<h4 id="dlgStock">공작물 크기</h4><div class="setcard">','<div class="setcard"><h5>공작물 크기</h5>')}</div>`:'';
+  fillSet($('#setTable'),'<div class="msg setstate"></div>'+own+setFormHTML(SET).replace('<div class="msg setstate"></div>','')+'<div class="msg err" id="setMsg" hidden></div>');
   const apply=(tmp,stk)=>{const er=checkSet(tmp);if(PRJ&&stk)er.push(...checkStock(PRJ,stk));if(er.length){$('#setMsg').textContent=er.join(' / ');$('#setMsg').hidden=false;return;}
     const reimport=MODEL&&isModelPrj()&&(tmp.face!==SET.face||+tmp.rot!==+SET.rot);SET=mergeSet(tmp);if(stk)applyStock(stk);saveSetDefault();saveLocal();
     if(!PRJ){renderSet();return;}if(reimport)importModel();else{renderSet();rebuild();}};
@@ -9562,8 +9622,48 @@ const importModelSim=()=>importModel('sim');
 // --- 파일 ---
 function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
 const DWG={pdf:null,page:1,img:null,name:''};
+// 공개도면(머시닝센터) 1~29번: 도면의 치수로 계산해 확인한 형상
+const PRESETS=[
+{"name":"공개도면 1번","prog":"0001","source":"공개도면 1번","stock":{"w":70,"h":69,"t":21},"outer":{"depth":5,"entryY":52.5,"prims":[["L",[14,4],[56,4]],["L",[56,4],[56,4.7129]],["A",[53.999999814,4.71293367],[56,4.7129],[54.4211,6.6681],1],["A",[55.999972476,14.000027524],[54.4211,6.6681],[63.3319,15.5789],-1],["A",[65.287066005,15.999999783],[63.3319,15.5789],[65.2871,14],1],["L",[65.2871,14],[66,14]],["L",[66,14],[66,61]],["A",[60,61],[66,61],[60,67],1],["L",[60,67],[49,67]],["L",[49,67],[42,63]],["L",[42,63],[42,61]],["A",[35,61.000003742],[42,61],[28,61],-1],["L",[28,61],[28,67]],["L",[28,67],[10,67]],["L",[10,67],[3,62]],["L",[3,62],[3,43]],["L",[3,43],[6.5,43]],["A",[6.499996,35],[6.5,43],[6.5,27],-1],["L",[6.5,27],[3,27]],["L",[3,27],[3,14]],["L",[3,14],[4.7129,14]],["A",[4.712933698,16.000000151],[4.7129,14],[6.6681,15.5789],1],["A",[14.000027947,14.000027947],[6.6681,15.5789],[15.5789,6.6681],-1],["A",[16.000000243,4.712933624],[15.5789,6.6681],[14,4.7129],1],["L",[14,4.7129],[14,4]]],"extra":[]},"pockets":[{"depth":4,"prims":[["L",[52.5,50],[24.5,50]],["A",[24.499999959,44.000000041],[24.5,50],[18.5,44],1],["L",[18.5,44],[18.5,38]],["A",[24.499999134,37.999999134],[18.5,38],[24.5,32],1],["L",[24.5,32],[27.5,32]],["A",[27.5,30],[27.5,32],[29.5,30],-1],["L",[29.5,30],[29.5,14]],["A",[35,13.999996683],[29.5,14],[40.5,14],1],["L",[40.5,14],[40.5,30]],["A",[42.5,30],[40.5,30],[42.5,32],-1],["L",[42.5,32],[47.5,32]],["L",[47.5,32],[47.5,30]],["A",[53,29.999996683],[47.5,30],[58.5,30],1],["L",[58.5,30],[58.5,44]],["A",[52.500000001,44.000000001],[58.5,44],[52.5,50],1]]}],"holes":[{"x":35,"y":35,"d":8}],"notes":["1번 도면 — 적힌 치수 35개를 읽어 좌표를 계산한 형상","외곽 진입 Y52.5: 주 보스 왼쪽 변이 Y15에서 곧은 직선이 아니어서(공구 반지름 5 여유) 가장 긴 왼쪽 직선의 가운데","소재 70×69×21, 외곽 깊이 5, 포켓 깊이 4, 보스 고리 1개, 드릴 1개"]},
+{"name":"공개도면 2번","prog":"0002","source":"공개도면 2번","stock":{"w":69,"h":70,"t":22},"outer":{"depth":6,"entryY":15,"prims":[["L",[10,4],[24.5,4]],["A",[34.5,3.999995527],[24.5,4],[44.5,4],-1],["L",[44.5,4],[60,4]],["L",[60,4],[65,9]],["L",[65,9],[65,26]],["A",[65,32],[65,26],[59,32],-1],["L",[59,32],[59,38]],["A",[65,38],[59,38],[65,44],-1],["L",[65,44],[65,58]],["A",[56,58],[65,58],[56,67],1],["L",[56,67],[18.1093,67]],["L",[18.1093,67],[5,56]],["L",[5,56],[5,44]],["A",[4.999995757,35],[5,44],[5,26],-1],["L",[5,26],[5,9]],["L",[5,9],[10,4]]],"extra":[]},"pockets":[{"depth":5,"prims":[["A",[29.5,27],[29.5,30],[32.5,27],-1],["L",[32.5,27],[32.5,25.2887]],["A",[38.500000344,25.288653019],[32.5,25.2887],[41.5,20.0925],1],["L",[41.5,20.0925],[47,23.268]],["A",[43.999999929,28.464152464],[47,23.268],[50,28.4641],1],["L",[50,28.4641],[50,54]],["A",[44,53.999996536],[50,54],[38,54],1],["L",[38,54],[38,51]],["A",[33,51],[38,51],[33,46],-1],["L",[33,46],[26,46]],["A",[26,40],[26,46],[20,40],1],["L",[20,40],[20,36]],["A",[26,36],[20,36],[26,30],1],["L",[26,30],[29.5,30]]]}],"holes":[{"x":34.5,"y":35,"d":8}],"notes":["2번 도면 — 적힌 치수 33개를 읽어 좌표를 계산한 형상","소재 69×70×22, 외곽 깊이 6, 포켓 깊이 5, 보스 고리 1개, 드릴 1개","확인: 도면에서 끊긴 선(3.5mm, X26.0 Y30.0 부근)을 곧게 이었습니다"]},
+{"name":"공개도면 3번","prog":"0003","source":"공개도면 3번","stock":{"w":70,"h":69,"t":22},"outer":{"depth":5,"entryY":15,"prims":[["L",[41,25.4993],[41,0]],["L",[41,0],[70,0]],["L",[70,0],[70,5]],["L",[70,5],[53,5]],["A",[52.999996536,11],[53,5],[53,17],-1],["L",[53,17],[62,17]],["A",[61.999994445,23.000005555],[62,17],[68,23],1],["L",[68,23],[68,59.0001]],["A",[62.999995478,59.000095479],[68,59.0001],[62.9999,64.0001],1],["L",[62.9999,64.0001],[49.7961,64.0001]],["A",[49.796484288,69.50009746],[49.7961,64.0001],[47.6546,64.4343],-1],["A",[35.000068277,34.499182011],[47.6546,64.4343],[22.3453,64.4342],1],["A",[20.203652522,69.500096233],[22.3453,64.4342],[20.2037,64.0001],-1],["L",[20.2037,64.0001],[5.0809,64.0001]],["L",[5.0809,64.0001],[2.5,34.4998]],["L",[2.5,34.4998],[2.5,3.9999]],["L",[2.5,3.9999],[6.0359,3.9999]],["A",[6.035847614,5.999900911],[6.0359,3.9999],[7.7679,6.9999],1],["L",[7.7679,6.9999],[6.6133,8.9999]],["A",[11.80943544,11.999909805],[6.6133,8.9999],[11.8094,17.9999],-1],["L",[11.8094,17.9999],[19.1905,17.9999]],["A",[19.190547641,11.999900037],[19.1905,17.9999],[24.3867,8.9999],-1],["L",[24.3867,8.9999],[23.232,6.9999]],["A",[24.964051004,5.999900113],[23.232,6.9999],[24.9641,3.9999],1],["L",[24.9641,3.9999],[29,3.9999]],["L",[29,3.9999],[29,23.4993]],["L",[29,23.4993],[25,27.4994]],["L",[25,27.4994],[18.0001,27.4994]],["A",[18.000096258,34.4994],[18.0001,27.4994],[18.0001,41.4994],-1],["L",[18.0001,41.4994],[26.0001,41.4994]],["A",[26.000103299,43.499396703],[26.0001,41.4994],[28.0001,43.4993],1],["L",[28.0001,43.4993],[28.0001,51.4993]],["A",[35.0001,51.499296259],[28.0001,51.4993],[42.0001,51.4993],-1],["L",[42.0001,51.4993],[42.0001,43.4993]],["A",[44.000095897,43.499395899],[42.0001,43.4993],[44.0001,41.4994],1],["L",[44.0001,41.4994],[52.0001,41.4994]],["A",[52.000096258,34.4994],[52.0001,41.4994],[52.0001,27.4994],-1],["L",[52.0001,27.4994],[43,27.4994]],["A",[43.00000493,25.499395068],[43,27.4994],[41,25.4993],1]],"extra":[]},"pockets":[],"holes":[{"x":35,"y":34.5,"d":8}],"notes":["3번 도면 — 적힌 치수 33개를 읽어 좌표를 계산한 형상","소재 70×69×22, 외곽 깊이 5, 보스 고리 1개, 드릴 1개"]},
+{"name":"공개도면 4번","prog":"0004","source":"공개도면 4번","stock":{"w":69,"h":70,"t":23},"outer":{"depth":5,"entryY":35,"prims":[["L",[3.5,15],[3.5,0]],["L",[3.5,0],[19.5,0]],["L",[19.5,0],[22.9649,6.0015]],["A",[28.158367209,3.003150926],[22.9649,6.0015],[28.1584,9],-1],["L",[28.1584,9],[40.9944,9]],["A",[40.994514661,3.000089394],[40.9944,9],[46.1905,6.0002],-1],["L",[46.1905,6.0002],[48.5,2]],["L",[48.5,2],[65.5,2]],["L",[65.5,2],[65.5,20]],["L",[65.5,20],[60.5,25]],["L",[60.5,25],[45.6803,25]],["A",[34.499895969,34.999927838],[45.6803,25],[28.5,48.7477],-1],["L",[28.5,48.7477],[28.5,54.6895]],["L",[28.5,54.6895],[24.5,67]],["L",[24.5,67],[9.5,67]],["A",[9.5,61],[9.5,67],[3.5,61],1],["L",[3.5,61],[3.5,55]],["L",[3.5,55],[6.5,55]],["A",[6.5,49],[6.5,55],[12.5,49],-1],["L",[12.5,49],[12.5,21]],["A",[6.5,21],[12.5,21],[6.5,15],-1],["L",[6.5,15],[3.5,15]]],"extra":[[["L",[40.5,70],[40.5,45.3923]],["A",[34.499934798,35.00003267],[40.5,45.3923],[46.3321,37],-1],["L",[46.3321,37],[49.5,37]],["L",[49.5,37],[49.5,53]],["A",[55.5,52.999996536],[49.5,53],[61.5,53],-1],["L",[61.5,53],[61.5,37]],["L",[61.5,37],[64.5,37]],["L",[64.5,37],[64.5,70]],["L",[64.5,70],[40.5,70]]]]},"pockets":[],"holes":[{"x":34.5,"y":35,"d":8}],"notes":["4번 도면 — 적힌 치수 33개를 읽어 좌표를 계산한 형상","외곽 진입 Y35: 주 보스 왼쪽 변이 Y15에서 곧은 직선이 아니어서(공구 반지름 5 여유) 가장 긴 왼쪽 직선의 가운데","소재 69×70×23, 외곽 깊이 5, 보스 고리 2개, 드릴 1개"]},
+{"name":"공개도면 5번","prog":"0005","source":"공개도면 5번","stock":{"w":69,"h":70,"t":23},"outer":{"depth":4,"entryY":35.5,"prims":[["L",[66,13],[66,57.5154]],["L",[66,57.5154],[45,66]],["L",[45,66],[16,66]],["A",[16,63],[16,66],[13,63],1],["A",[7,63],[13,63],[7,57],-1],["A",[7,54],[7,57],[4,54],1],["L",[4,54],[4,17]],["A",[4,5],[4,17],[16,5],-1],["L",[16,5],[24,5]],["L",[24,5],[27,8]],["L",[27,8],[27,10]],["A",[35,9.999996],[27,10],[43,10],-1],["L",[43,10],[43,8]],["L",[43,8],[46,5]],["L",[46,5],[58,5]],["L",[58,5],[66,13]]],"extra":[]},"pockets":[{"depth":4,"prims":[["A",[21,29],[15,29],[21,23],1],["L",[21,23],[49,23]],["A",[49,29],[49,23],[55,29],1],["L",[55,29],[55.000002025,35]],["E",[34.999997598,35],[55.000002025,35],[34.999997598,47],[55.000002025,35],[40.999985793,46.447272895],1],["L",[40.999985793,46.447272895],[41,51]],["A",[35,51.000003464],[41,51],[29,51],1],["L",[29,51],[29.0000141,46.447273099]],["E",[34.999999829,35],[54.999999645,35],[34.999999829,47],[29.0000141,46.447273099],[15.000000012,35],1],["L",[15.000000012,35],[15,29]]]}],"holes":[{"x":35,"y":35,"d":8}],"notes":["왼쪽 위 R6의 중심은 도면에 치수가 없습니다. 도면 그림대로 X7 Y63으로 넣었습니다.","5번 도면 — 적힌 치수 26개를 읽어 좌표를 계산한 형상","외곽 진입 Y35.5: 주 보스 왼쪽 변이 Y15에서 곧은 직선이 아니어서(공구 반지름 5 여유) 가장 긴 왼쪽 직선의 가운데","소재 69×70×23, 외곽 깊이 4, 포켓 깊이 4, 보스 고리 1개, 드릴 1개"]},
+{"name":"공개도면 6번","prog":"0006","source":"공개도면 6번","stock":{"w":70,"h":69,"t":22},"outer":{"depth":6,"entryY":15,"prims":[["L",[0,30],[2,30]],["A",[2,24],[2,30],[8,24],-1],["L",[8,24],[8,8]],["A",[12.999999991,7.999999991],[8,8],[13,3],1],["L",[13,3],[25.0501,3]],["A",[25.050124823,5.000000274],[25.0501,3],[27.0401,5.2],1],["A",[34.99999986,5.999997785],[27.0401,5.2],[43,6],-1],["L",[43,6],[62,6]],["A",[61.999999984,8.000000016],[62,6],[64,8],1],["L",[64,8],[64,27]],["L",[64,27],[53.5405,27]],["A",[34.999991898,34.499966362],[53.5405,27],[46.8071,18.3571],-1],["A",[43.265005549,23.199988435],[46.8071,18.3571],[39.1325,18.85],-1],["A",[35,14.500006995],[39.1325,18.85],[30.8675,18.85],1],["A",[26.735053983,23.200044044],[30.8675,18.85],[23.1929,18.3572],-1],["A",[35.000035491,34.50005],[23.1929,18.3572],[23.1929,50.6429],-1],["A",[26.734994768,45.800016496],[23.1929,50.6429],[30.8675,50.15],-1],["A",[35,54.499993407],[30.8675,50.15],[39.1325,50.15],1],["A",[43.265002894,45.8000529],[39.1325,50.15],[46.8071,50.6429],-1],["A",[35.000021946,34.500008764],[46.8071,50.6429],[54.4872,39],-1],["L",[54.4872,39],[70,39]],["L",[70,39],[70,60.6196]],["L",[70,60.6196],[65,61.5012]],["L",[65,61.5012],[65,52]],["A",[59,51.999996536],[65,52],[53,52],-1],["L",[53,52],[53,63.5894]],["L",[53,63.5894],[45,65]],["L",[45,65],[25,65]],["L",[25,65],[17,63.5894]],["L",[17,63.5894],[17,52.5]],["A",[11,52.500003464],[17,52.5],[5,52.5],-1],["L",[5,52.5],[5,61.5013]],["L",[5,61.5013],[0,60.6197]],["L",[0,60.6197],[0,30]]],"extra":[]},"pockets":[],"holes":[{"x":35,"y":34.5,"d":8}],"notes":["6번 도면 — 적힌 치수 33개를 읽어 좌표를 계산한 형상","소재 70×69×22, 외곽 깊이 6, 보스 고리 1개, 드릴 1개"]},
+{"name":"공개도면 7번","prog":"0007","source":"공개도면 7번","stock":{"w":69,"h":70,"t":22},"outer":{"depth":5,"entryY":15,"prims":[["L",[26,65],[26,70]],["L",[26,70],[0,70]],["L",[0,70],[0,0]],["L",[0,0],[69,0]],["L",[69,0],[69,5]],["L",[69,5],[34.5,5]],["A",[34.499999444,34.999999444],[34.5,5],[4.5,35],-1],["L",[4.5,35],[4.5,47.9682]],["A",[12.500001909,47.968195667],[4.5,47.9682],[8.5,54.8964],-1],["L",[8.5,54.8964],[26,65]]],"extra":[[["L",[46.5,29],[34.5,29]],["A",[34.499996536,35],[34.5,29],[34.5,41],-1],["L",[34.5,41],[46.5,41]],["L",[46.5,41],[46.5,44]],["A",[34.5,35],[46.5,44],[34.5,20],1],["L",[34.5,20],[46.5,20]],["L",[46.5,20],[46.5,29]]],[["L",[58.5,53],[69,53]],["L",[69,53],[69,70]],["L",[69,70],[39,70]],["L",[39,70],[39,64.6606]],["A",[34.499983184,35.000023007],[39,64.6606],[58.5,53],-1]],[["L",[69,41],[64,41]],["A",[64.000000011,34.999999989],[64,41],[58,35],1],["L",[58,35],[58,23]],["A",[64,23],[58,23],[64,17],1],["L",[64,17],[69,17]],["L",[69,17],[69,41]]]]},"pockets":[],"holes":[{"x":34.5,"y":35,"d":8}],"notes":["7번 도면 — 적힌 치수 23개를 읽어 좌표를 계산한 형상","소재 69×70×22, 외곽 깊이 5, 보스 고리 4개, 드릴 1개"]},
+{"name":"공개도면 8번","prog":"0008","source":"공개도면 8번","stock":{"w":70,"h":69,"t":21},"outer":{"depth":6,"entryY":15,"prims":[["L",[59,23.5],[70,23.5]],["L",[70,23.5],[70,44.5]],["L",[70,44.5],[67,44.5]],["A",[67,50.5],[67,44.5],[61,50.5],-1],["L",[61,50.5],[61,61]],["A",[57,61.000002829],[61,61],[53,61],1],["L",[53,61],[53,53.5]],["A",[47,53.500480524],[53,53.5],[41,53.5],-1],["L",[41,53.5],[41,59]],["A",[34.999999979,58.999999979],[41,59],[35,65],1],["L",[35,65],[5,65]],["L",[5,65],[5,61]],["L",[5,61],[25,61]],["A",[25.000003464,55],[25,61],[25,49],-1],["L",[25,49],[5,49]],["L",[5,49],[5,10]],["A",[11,10],[5,10],[11,4],1],["L",[11,4],[15,4]],["L",[15,4],[15,5]],["A",[20.999999821,5.000000179],[15,5],[21,11],-1],["L",[21,11],[33.2679,11]],["A",[33.267982397,4.999999963],[33.2679,11],[36.2679,10.1962],-1],["L",[36.2679,10.1962],[47,4]],["L",[47,4],[65,4]],["L",[65,4],[65,7.5]],["L",[65,7.5],[59,7.5]],["A",[59,13.5],[59,7.5],[53,13.5],-1],["L",[53,13.5],[53,17.5]],["A",[59,17.5],[53,17.5],[59,23.5],-1]],"extra":[]},"pockets":[{"depth":5,"prims":[["L",[39.4993,44.5],[22.5269,44.5]],["A",[22.527334848,38.500143541],[22.5269,44.5],[18.2846,34.2578],1],["L",[18.2846,34.2578],[26.2849,26.2576]],["A",[30.527764263,30.499958664],[26.2849,26.2576],[30.5273,24.5],1],["L",[30.5273,24.5],[47.4994,24.5]],["A",[47.498922842,30.499873989],[47.4994,24.5],[51.7418,34.7421],1],["L",[51.7418,34.7421],[43.7416,42.7422]],["A",[39.49853875,38.500048631],[43.7416,42.7422],[39.4993,44.5],1]]}],"holes":[{"x":35,"y":34.5,"d":8}],"notes":["8번 도면 — 적힌 치수 32개를 읽어 좌표를 계산한 형상","소재 70×69×21, 외곽 깊이 6, 포켓 깊이 5, 보스 고리 1개, 드릴 1개","확인: 도면에서 끊긴 선(1.4mm, X30.6 Y44.5 부근)을 곧게 이었습니다"]},
+{"name":"공개도면 9번","prog":"0009","source":"공개도면 9번","stock":{"w":70,"h":69,"t":21},"outer":{"depth":4,"entryY":15,"prims":[["L",[56,34.5],[70,34.5]],["L",[70,34.5],[70,39.5]],["A",[39.999999892,39.499999946],[70,39.5],[58,63.5],1],["L",[58,63.5],[10,63.5]],["L",[10,63.5],[5,58.5]],["L",[5,58.5],[5,49.571]],["A",[10.000000049,49.571067832],[5,49.571],[6.4645,46.0355],1],["L",[6.4645,46.0355],[9.5147,42.9853]],["A",[13.050269624,46.52079812],[9.5147,42.9853],[14.954,41.8974],1],["A",[18.000013319,34.499981147],[14.954,41.8974],[11.755,29.5],-1],["L",[11.755,29.5],[5,29.5]],["L",[5,29.5],[5,9.5]],["A",[10.00000004,9.50000004],[5,9.5],[10,4.5],1],["L",[10,4.5],[26,4.5]],["L",[26,4.5],[26,6.8397]],["L",[26,6.8397],[20,10.3038]],["A",[23,15.5],[20,10.3038],[26,20.6962],-1],["L",[26,20.6962],[54.0526,4.5]],["L",[54.0526,4.5],[61,4.5]],["A",[61.000000044,7.499999956],[61,4.5],[64,7.5],1],["L",[64,7.5],[64,19.5]],["A",[61.000001014,19.500001014],[64,19.5],[61,22.5],1],["L",[61,22.5],[45,22.5]],["A",[45.000004727,28.500004727],[45,22.5],[39,28.5],-1],["L",[39,28.5],[39,36.5]],["A",[45.000000118,36.499999882],[39,36.5],[45,42.5],-1],["L",[45,42.5],[50,42.5]],["A",[49.999999886,36.499999886],[50,42.5],[56,36.5],-1],["L",[56,36.5],[56,34.5]]],"extra":[]},"pockets":[],"holes":[{"x":18,"y":34.5,"d":8}],"notes":["9번 도면 — 적힌 치수 31개를 읽어 좌표를 계산한 형상","소재 70×69×21, 외곽 깊이 4, 보스 고리 1개, 드릴 1개"]},
+{"name":"공개도면 10번","prog":"0010","source":"공개도면 10번","stock":{"w":70,"h":69,"t":22},"outer":{"depth":6,"entryY":40,"prims":[["L",[49,4.5],[0,4.5]],["L",[0,4.5],[0,0]],["L",[0,0],[67,0]],["L",[67,0],[67,11]],["A",[67,17],[67,11],[61,17],-1],["L",[61,17],[61,26]],["A",[67,26],[61,26],[67,32],-1],["L",[67,32],[67,42.5]],["L",[67,42.5],[57,42.5]],["A",[56.999996536,48.5],[57,42.5],[57,54.5],-1],["L",[57,54.5],[67,54.5]],["L",[67,54.5],[67,58]],["A",[62,58],[67,58],[62,63],1],["L",[62,63],[46,63]],["A",[45.999952404,68.999999967],[46,63],[40.8038,66],-1],["L",[40.8038,66],[30,66]],["L",[30,66],[8.1318,62.144]],["A",[8.999999802,57.219954191],[8.1318,62.144],[4,57.22],1],["L",[4,57.22],[4,22.5]],["A",[8.99999999,22.49999999],[4,22.5],[9,17.5],1],["L",[9,17.5],[29.8741,17.5]],["L",[29.8741,17.5],[29.3212,20.6359]],["A",[39.999961576,34.500028075],[29.3212,20.6359],[25.2234,43.8757],-1],["L",[25.2234,43.8757],[23.6486,52.807]],["A",[31.527049305,54.196153939],[23.6486,52.807],[39.4055,55.5853],-1],["L",[39.4055,55.5853],[40.6788,48.3641]],["A",[30.000016754,34.499988195],[40.6788,48.3641],[44.7912,25.1474],-1],["L",[44.7912,25.1474],[46.1396,17.5]],["L",[46.1396,17.5],[49,17.5]],["A",[49,11.5],[49,17.5],[55,11.5],-1],["L",[55,11.5],[55,10.5]],["A",[49,10.5],[55,10.5],[49,4.5],-1]],"extra":[]},"pockets":[],"holes":[{"x":35,"y":34.5,"d":8}],"notes":["10번 도면 — 적힌 치수 34개를 읽어 좌표를 계산한 형상","외곽 진입 Y40: 주 보스 왼쪽 변이 Y15에서 곧은 직선이 아니어서(공구 반지름 5 여유) 가장 긴 왼쪽 직선의 가운데","소재 70×69×22, 외곽 깊이 6, 보스 고리 1개, 드릴 1개"]},
+{"name":"공개도면 11번","prog":"0011","source":"공개도면 11번","stock":{"w":70,"h":69,"t":23},"outer":{"depth":6,"entryY":46.5,"prims":[["L",[3,58],[3,34.5]],["L",[3,34.5],[8.5543,3]],["L",[8.5543,3],[20,3]],["A",[35,-34.080992694],[20,3],[50,3],-1],["L",[50,3],[54,3]],["L",[54,3],[66,15]],["L",[66,15],[66,61]],["A",[61,61],[66,61],[61,66],1],["L",[61,66],[56,66]],["L",[56,66],[53,63]],["L",[53,63],[53,60]],["A",[45,59.999996],[53,60],[37,60],-1],["L",[37,60],[37,63]],["L",[37,63],[34,66]],["L",[34,66],[11,66]],["A",[2.999995667,66.000004333],[11,66],[3,58],-1]],"extra":[]},"pockets":[{"depth":4,"prims":[["L",[41,25],[54,25]],["A",[53.999996116,31.000003884],[54,25],[60,31],1],["L",[60,31],[60,35.515]],["A",[54.000002324,35.514819589],[60,35.515],[58.2425,39.7576],1],["L",[58.2425,39.7576],[55.7575,42.2426]],["A",[51.514717884,38.000098221],[55.7575,42.2426],[51.515,44.0001],1],["L",[51.515,44.0001],[35,44.0001]],["L",[35,44.0001],[26.7574,52.2427]],["A",[22.514819032,48.000000979],[26.7574,52.2427],[22.5148,54],1],["L",[22.5148,54],[16,54]],["A",[16.000093883,48.000000714],[16,54],[10.7112,45.1667],1],["A",[0.133437256,39.50005],[10.7112,45.1667],[10.7112,33.8334],-1],["A",[16.000041821,31.00000019],[10.7112,33.8334],[16,25],1],["L",[16,25],[29,25]],["A",[35,24.999996536],[29,25],[41,25],1]]}],"holes":[{"x":35,"y":34.5,"d":8}],"notes":["11번 도면 — 적힌 치수 31개를 읽어 좌표를 계산한 형상","외곽 진입 Y46.5: 주 보스 왼쪽 변이 Y15에서 곧은 직선이 아니어서(공구 반지름 5 여유) 가장 긴 왼쪽 직선의 가운데","소재 70×69×23, 외곽 깊이 6, 포켓 깊이 4, 보스 고리 1개, 드릴 1개"]},
+{"name":"공개도면 12번","prog":"0012","source":"공개도면 12번","stock":{"w":70,"h":69,"t":21},"outer":{"depth":6,"entryY":48.5,"prims":[["L",[33,56],[24,56]],["A",[18,55.999996536],[24,56],[12,56],-1],["L",[12,56],[12,64]],["L",[12,64],[6,64]],["L",[6,64],[6,32.735]],["A",[8.000000057,32.734999482],[6,32.735],[8.7,30.8615],1],["A",[15.000008466,14.000008466],[8.7,30.8615],[31.8615,7.7],-1],["A",[33.734999538,7.000000096],[31.8615,7.7],[33.735,5],1],["L",[33.735,5],[56.0455,5]],["A",[56.045558723,8.000000461],[56.0455,5],[58.5735,9.6154],1],["A",[67.000011264,14.9999997],[58.5735,9.6154],[67,25],-1],["L",[67,25],[67,57]],["L",[67,57],[60,64]],["L",[60,64],[39,64]],["L",[39,64],[39,62]],["A",[33,62],[39,62],[33,56],-1]],"extra":[]},"pockets":[{"depth":5,"prims":[["L",[42,51.9991],[42,31.2117]],["A",[47.999999175,31.211808729],[42,31.2117],[50.9999,26.0156],1],["L",[50.9999,26.0156],[54.9996,28.3247]],["A",[52.00006203,33.521047555],[54.9996,28.3247],[58,33.5205],1],["L",[58,33.5205],[58,54.308]],["A",[51.999997071,54.30800024],[58,54.308],[48.9999,59.5041],1],["L",[48.9999,59.5041],[45.0001,57.1948]],["A",[47.999945346,51.998621377],[45.0001,57.1948],[42,51.9991],1]]}],"holes":[{"x":50,"y":37,"d":8}],"notes":["12번 도면 — 적힌 치수 29개를 읽어 좌표를 계산한 형상","외곽 진입 Y48.5: 주 보스 왼쪽 변이 Y15에서 곧은 직선이 아니어서(공구 반지름 5 여유) 가장 긴 왼쪽 직선의 가운데","소재 70×69×21, 외곽 깊이 6, 포켓 깊이 5, 보스 고리 1개, 드릴 1개"]},
+{"name":"공개도면 13번","prog":"0013","source":"공개도면 13번","stock":{"w":70,"h":69,"t":22},"outer":{"depth":6,"entryY":27,"prims":[["L",[15,4],[18,4]],["L",[18,4],[18,8]],["A",[23.99999989,8.00000011],[18,8],[24,14],-1],["L",[24,14],[37.0718,14]],["A",[37.071882354,7.999999802],[37.0718,14],[40.0718,13.1962],-1],["L",[40.0718,13.1962],[56,4]],["L",[56,4],[62,4]],["L",[62,4],[62,40.8375]],["A",[67.999999746,40.837482496],[62,40.8375],[63.7838,45.1064],-1],["A",[55.000065055,53.99999317],[63.7838,45.1064],[67.3934,52.3705],1],["A",[65.41047292,52.631260049],[67.3934,52.3705],[65.9504,54.557],1],["A",[70.000013243,69.000013243],[65.9504,54.557],[55.557,64.9504],-1],["A",[53.631286074,64.410374933],[55.557,64.9504],[53.3705,66.3933],1],["A",[55.000021574,53.999968953],[53.3705,66.3933],[44.9497,61.4324],1],["A",[40.125570006,64.99999999],[44.9497,61.4324],[40.1255,59],-1],["L",[40.1255,59],[27.9615,59]],["A",[27.961399663,64.99999807],[27.9615,59],[23.3868,61.1176],-1],["A",[14.987503029,54.014696419],[23.3868,61.1176],[6.5882,46.9118],1],["A",[1.999999836,43.045481179],[6.5882,46.9118],[8,43.0455],-1],["L",[8,43.0455],[8,11]],["L",[8,11],[15,4]]],"extra":[]},"pockets":[{"depth":5,"prims":[["A",[31.928217679,30.500000318],[28.9283,25.3038],[31.9283,24.5],1],["L",[31.9283,24.5],[49,24.5]],["A",[49.00000041,30.49999959],[49,24.5],[55,30.5],1],["L",[55,30.5],[55,38.5]],["A",[49.000000018,38.500000018],[55,38.5],[49,44.5],1],["L",[49,44.5],[31.9282,44.5]],["A",[31.928116101,38.500005569],[31.9282,44.5],[28.9282,43.6962],1],["L",[28.9282,43.6962],[22,39.6962]],["A",[25.000001987,34.50005],[22,39.6962],[22,29.3039],1],["L",[22,29.3039],[28.9283,25.3038]]]}],"holes":[{"x":45,"y":34.5,"d":8}],"notes":["13번 도면 — 적힌 치수 31개를 읽어 좌표를 계산한 형상","외곽 진입 Y27: 주 보스 왼쪽 변이 Y15에서 곧은 직선이 아니어서(공구 반지름 5 여유) 가장 긴 왼쪽 직선의 가운데","소재 70×69×22, 외곽 깊이 6, 포켓 깊이 5, 보스 고리 1개, 드릴 1개"]},
+{"name":"공개도면 14번","prog":"0014","source":"공개도면 14번","stock":{"w":70,"h":69,"t":22},"outer":{"depth":6,"entryY":49,"prims":[["A",[52.999999973,44.583026977],[57.5,40.6144],[59,44.583],1],["L",[59,44.583],[59,63]],["L",[59,63],[11,63]],["A",[5,63],[11,63],[5,57],-1],["L",[5,57],[5,41]],["A",[4.999999418,33.999999931],[5,41],[7.9167,27.6366],-1],["A",[10.00000004,23.091287982],[7.9167,27.6366],[5,23.0913],1],["L",[5,23.0913],[5,16.6332]],["A",[2.251e-06,16.633203061],[5,16.6332],[4.1667,13.8694],-1],["A",[10.000083885,10.000083885],[4.1667,13.8694],[13.8694,4.1667],1],["A",[16.633203306,1.442e-06],[13.8694,4.1667],[16.6333,5],-1],["L",[16.6333,5],[60,5]],["L",[60,5],[65,10]],["L",[65,10],[65,24]],["A",[64.999981084,34.000000109],[65,24],[57.5,40.6144],-1]],"extra":[]},"pockets":[{"depth":4,"prims":[["L",[31.2426,16.2426],[35,20]],["L",[35,20],[45.2614,20]],["A",[45.261400109,25.999999516],[45.2614,20],[50.9703,27.8462],1],["A",[70.000029002,34.000012257],[50.9703,27.8462],[53.147,44.7692],-1],["A",[48.091119194,48.000000034],[53.147,44.7692],[48.0911,54],1],["L",[48.0911,54],[41,54]],["A",[40.999999969,48.000000031],[41,54],[35,48],1],["L",[35,48],[29,48]],["A",[29,40],[29,48],[21,40],1],["L",[21,40],[21,20.4853]],["A",[27.000000438,20.485282432],[21,20.4853],[31.2426,16.2426],1]]},{"depth":6,"prims":[["A",[35,33.999996],[43,34],[27,34],1],["A",[35,34.000004],[27,34],[43,34],1]]}],"holes":[{"x":35,"y":34,"d":8}],"notes":["14번 도면 — 적힌 치수 31개를 읽어 좌표를 계산한 형상","외곽 진입 Y49: 주 보스 왼쪽 변이 Y15에서 곧은 직선이 아니어서(공구 반지름 5 여유) 가장 긴 왼쪽 직선의 가운데","포켓 안의 더 깊은 단 (깊이 6)","소재 70×69×22, 외곽 깊이 6, 포켓 깊이 4,6, 보스 고리 1개, 드릴 1개"]},
+{"name":"공개도면 15번","prog":"0015","source":"공개도면 15번","stock":{"w":70,"h":69,"t":21},"outer":{"depth":6,"entryY":15,"prims":[["L",[26,61],[14,61]],["A",[14,51],[14,61],[4,51],1],["L",[4,51],[4,10]],["L",[4,10],[10,4]],["L",[10,4],[24,4]],["A",[24.000025,9],[24,4],[28.6154,7.0769],1],["A",[36,3.999940001],[28.6154,7.0769],[44,4],-1],["L",[44,4],[50,4]],["A",[55.99999985,4.000001822],[50,4],[56.7087,9.958],-1],["A",[57.062993977,12.937006023],[56.7087,9.958],[60.042,13.2913],1],["A",[65.999999017,13.999999405],[60.042,13.2913],[66,20],-1],["L",[66,20],[66,62]],["L",[66,62],[62,66]],["L",[62,66],[43,66]],["A",[26.412600703,90.997157611],[43,66],[26,61],-1]],"extra":[]},"pockets":[{"depth":5,"prims":[["L",[57,27],[57,46]],["A",[51.000002228,45.99991511],[57,46],[46.684,50.1679],1],["L",[46.684,50.1679],[34.9336,38]],["L",[34.9336,38],[25,38]],["A",[24.999995757,29],[25,38],[25,20],1],["L",[25,20],[50,20]],["A",[50,27],[50,20],[57,27],1]]}],"holes":[{"x":25,"y":29,"d":8}],"notes":["15번 도면 — 적힌 치수 33개를 읽어 좌표를 계산한 형상","소재 70×69×21, 외곽 깊이 6, 포켓 깊이 5, 보스 고리 1개, 드릴 1개"]},
+{"name":"공개도면 16번","prog":"0016","source":"공개도면 16번","stock":{"w":70,"h":69,"t":23},"outer":{"depth":7,"entryY":39,"prims":[["A",[11.999997802,59.500002198],[12,65.5],[6,59.5],1],["L",[6,59.5],[6,18.5]],["L",[6,18.5],[12,18.5]],["A",[11.999999916,12.499999916],[12,18.5],[18,12.5],-1],["L",[18,12.5],[18,3.5]],["L",[18,3.5],[60,3.5]],["A",[60,9.5],[60,3.5],[66,9.5],1],["L",[66,9.5],[66,57.5]],["L",[66,57.5],[58,65.5]],["L",[58,65.5],[12,65.5]]],"extra":[]},"pockets":[{"depth":5,"prims":[["L",[27,49.5],[27,43]],["A",[24,43],[27,43],[24,40],-1],["L",[24,40],[17,40]],["A",[16.999996683,34.5],[17,40],[17,29],1],["L",[17,29],[24,29]],["A",[24,26],[24,29],[27,26],-1],["L",[27,26],[27,17.5]],["A",[32.999999794,17.499999794],[27,17.5],[33,11.5],1],["L",[33,11.5],[52,11.5]],["A",[52.000003742,18.5],[52,11.5],[52,25.5],1],["L",[52,25.5],[46,25.5]],["A",[46.000000011,28.500000011],[46,25.5],[43,28.5],-1],["L",[43,28.5],[43,34.5]],["A",[46.00000045,34.49999955],[43,34.5],[46,37.5],-1],["L",[46,37.5],[52,37.5]],["A",[51.999953275,43.500001544],[52,37.5],[54.6122,48.9015],1],["L",[54.6122,48.9015],[38.483,56.7019]],["A",[34.999998183,49.499909353],[38.483,56.7019],[27,49.5],1]]}],"holes":[{"x":35,"y":34.5,"d":8}],"notes":["16번 도면 — 적힌 치수 32개를 읽어 좌표를 계산한 형상","외곽 진입 Y39: 주 보스 왼쪽 변이 Y15에서 곧은 직선이 아니어서(공구 반지름 5 여유) 가장 긴 왼쪽 직선의 가운데","소재 70×69×23, 외곽 깊이 7, 포켓 깊이 5, 보스 고리 1개, 드릴 1개"]},
+{"name":"공개도면 17번","prog":"0017","source":"공개도면 17번","stock":{"w":69,"h":70,"t":23},"outer":{"depth":7,"entryY":15,"prims":[["A",[10,60],[10,66],[4,60],1],["L",[4,60],[4,47]],["L",[4,47],[9,42]],["A",[9.000003742,35],[9,42],[9,28],-1],["L",[9,28],[4,23]],["L",[4,23],[4,8]],["L",[4,8],[8,4]],["L",[8,4],[60,4]],["A",[59.999998356,10.000001644],[60,4],[66,10],1],["L",[66,10],[66,54]],["L",[66,54],[60.9063,66]],["L",[60.9063,66],[10,66]]],"extra":[]},"pockets":[{"depth":5,"prims":[["A",[24.000147241,20.000141733],[19.5454,25.3997],[29.5762,15.7684],1],["A",[37.542135424,9.723246397],[29.5762,15.7684],[41.9291,18.7096],-1],["A",[45.000215783,24.999929809],[41.9291,18.7096],[46.2727,31.8833],1],["A",[46.999999752,35.816623415],[46.2727,31.8833],[43,35.8166],-1],["L",[43,35.8166],[43,45.6698]],["A",[37.500032162,49.99996905],[43,45.6698],[33.8932,55.9992],1],["A",[28.740511458,64.569486047],[33.8932,55.9992],[22.7167,56.5874],-1],["A",[18.499934376,51.000013498],[22.7167,56.5874],[17.5454,44.0654],1],["A",[16.999999989,40.102757079],[17.5454,44.0654],[21,40.1027],-1],["L",[21,40.1027],[21,28.4853]],["A",[16.999999919,28.485301898],[21,28.4853],[19.5454,25.3997],-1]]}],"holes":[{"x":34.5,"y":35,"d":8}],"notes":["17번 도면 — 적힌 치수 34개를 읽어 좌표를 계산한 형상","소재 69×70×23, 외곽 깊이 7, 포켓 깊이 5, 보스 고리 1개, 드릴 1개"]},
+{"name":"공개도면 18번","prog":"0018","source":"공개도면 18번","stock":{"w":70,"h":69,"t":21},"outer":{"depth":5,"entryY":15,"prims":[["L",[35,65.5],[12,65.5]],["A",[12,57.5],[12,65.5],[4,57.5],1],["L",[4,57.5],[4,9.5]],["L",[4,9.5],[10,3.5]],["L",[10,3.5],[49,3.5]],["L",[49,3.5],[66,9.6897]],["L",[66,9.6897],[66,61.5]],["L",[66,61.5],[62,65.5]],["L",[62,65.5],[57,65.5]],["A",[46,95.549958088],[57,65.5],[35,65.5],-1]],"extra":[]},"pockets":[{"depth":4,"prims":[["A",[34.9999922,34.499849454],[48.6694,28.3235],[49.6969,37.5],1],["L",[49.6969,37.5],[52,37.5]],["A",[52.000003464,43.5],[52,37.5],[52,49.5],1],["L",[52,49.5],[44.798,49.5]],["A",[44.797991887,51.500000114],[44.798,49.5],[42.8384,51.1],-1],["A",[35.000000344,49.500157399],[42.8384,51.1],[27,49.5],1],["L",[27,49.5],[27,41.3322]],["A",[25.000053129,29.500031795],[27,41.3322],[19.2809,40.0495],1],["A",[17.00016011,34.499885438],[19.2809,40.0495],[13.0112,30.0179],1],["A",[25.000020521,29.500034635],[13.0112,30.0179],[25.2172,17.502],1],["A",[25.253446437,15.502328832],[25.2172,17.502],[27.1901,16.0017],-1],["A",[33.000013408,17.499999634],[27.1901,16.0017],[33,11.5],1],["L",[33,11.5],[52,11.5]],["A",[52.000003742,18.5],[52,11.5],[52,25.5],1],["L",[52,25.5],[50.4919,25.5]],["A",[50.491993794,27.500000067],[50.4919,25.5],[48.6694,28.3235],-1]]}],"holes":[{"x":35,"y":34.5,"d":8}],"notes":["18번 도면 — 적힌 치수 36개를 읽어 좌표를 계산한 형상","소재 70×69×21, 외곽 깊이 5, 포켓 깊이 4, 보스 고리 1개, 드릴 1개"]},
+{"name":"공개도면 19번","prog":"0019","source":"공개도면 19번","stock":{"w":70,"h":69,"t":22},"outer":{"depth":5,"entryY":34.5,"prims":[["L",[19.417,65],[4,65]],["L",[4,65],[4,52.5]],["A",[3.999992819,46.499992819],[4,52.5],[10,46.5],-1],["L",[10,46.5],[10,22.5]],["A",[3.999988077,22.500011923],[10,22.5],[4,16.5],-1],["L",[4,16.5],[4,11]],["A",[11,11],[4,11],[11,4],1],["L",[11,4],[19.417,4]],["A",[19.417030821,7.000000232],[19.417,4],[22.3033,6.1818],1],["A",[30,3.999869865],[22.3033,6.1818],[37.6967,6.1818],-1],["A",[40.582969172,7.000000222],[37.6967,6.1818],[40.583,4],1],["L",[40.583,4],[59,4]],["L",[59,4],[66,11]],["L",[66,11],[66,58]],["A",[59,58],[66,58],[59,65],1],["L",[59,65],[40.583,65]],["A",[40.582969179,61.999999768],[40.583,65],[37.6967,62.8182],1],["A",[30,65.00012922],[37.6967,62.8182],[22.3033,62.8182],-1],["A",[19.417030889,61.999999857],[22.3033,62.8182],[19.417,65],1]],"extra":[]},"pockets":[{"depth":5,"prims":[["A",[47.999970512,19.499950303],[41.5,22.0981],[54.6339,21.734],1],["A",[92.542068305,34.5],[54.6339,21.734],[54.6339,47.266],-1],["A",[47.999970522,49.500049328],[54.6339,47.266],[41.5,46.9019],1],["L",[41.5,46.9019],[41.5,41.5]],["L",[41.5,41.5],[35.7279,41.5]],["L",[35.7279,41.5],[33.8891,43.3388]],["A",[30,39.449726537],[33.8891,43.3388],[26.1109,43.3388],1],["L",[26.1109,43.3388],[21.1612,38.3891]],["A",[25.050274045,34.5],[21.1612,38.3891],[21.1612,30.6109],1],["L",[21.1612,30.6109],[26.1109,25.6611]],["A",[30,29.550172703],[26.1109,25.6611],[33.8891,25.6611],1],["L",[33.8891,25.6611],[35.728,27.5]],["L",[35.728,27.5],[41.5,27.5]],["L",[41.5,27.5],[41.5,22.0981]]]}],"holes":[{"x":30,"y":34.5,"d":8}],"notes":["19번 도면 — 적힌 치수 31개를 읽어 좌표를 계산한 형상","외곽 진입 Y34.5: 주 보스 왼쪽 변이 Y15에서 곧은 직선이 아니어서(공구 반지름 5 여유) 가장 긴 왼쪽 직선의 가운데","소재 70×69×22, 외곽 깊이 5, 포켓 깊이 5, 보스 고리 1개, 드릴 1개"]},
+{"name":"공개도면 20번","prog":"0020","source":"공개도면 20번","stock":{"w":69,"h":70,"t":22},"outer":{"depth":6,"entryY":33.5,"prims":[["L",[3.5,53],[3.5,14]],["A",[13.5,14],[3.5,14],[13.5,4],1],["L",[13.5,4],[36.5,4]],["A",[36.499999986,7.000000014],[36.5,4],[39.5,7],1],["A",[45.500000014,6.999999986],[39.5,7],[45.5,13],-1],["L",[45.5,13],[62.4999,13]],["L",[62.4999,13],[66.4999,17]],["L",[66.4999,17],[66.4999,62]],["A",[61.499891668,61.999991668],[66.4999,62],[61.4999,67],1],["L",[61.4999,67],[24.367,67]],["L",[24.367,67],[11.5,61]],["A",[3.499999811,61.000000189],[11.5,61],[3.5,53],-1]],"extra":[]},"pockets":[{"depth":4,"prims":[["A",[53.500012811,31.000001842],[53.5,25],[58.4608,34.375],1],["A",[66.728779114,40],[58.4608,34.375],[58.4608,45.625],-1],["A",[53.500010599,48.999996988],[58.4608,45.625],[53.5,55],1],["L",[53.5,55],[41.9853,55]],["A",[41.985281456,48.999999801],[41.9853,55],[37.7426,53.2426],1],["L",[37.7426,53.2426],[29.5,45]],["L",[29.5,45],[18.9853,45]],["A",[18.985281134,39.000000579],[18.9853,45],[14.7426,43.2426],1],["L",[14.7426,43.2426],[11.2573,39.7574]],["A",[15.500000055,35.514818602],[11.2573,39.7574],[9.5,35.5147],1],["L",[9.5,35.5147],[9.5,31]],["A",[15.500000163,31.000000163],[9.5,31],[15.5,25],1],["L",[15.5,25],[17.5,25]],["A",[23.5,24.999996536],[17.5,25],[29.5,25],1],["L",[29.5,25],[39.5,25]],["A",[45.5,24.999996536],[39.5,25],[51.5,25],1],["L",[51.5,25],[53.5,25]]]}],"holes":[{"x":34.5,"y":35,"d":8}],"notes":["20번 도면 — 적힌 치수 33개를 읽어 좌표를 계산한 형상","외곽 진입 Y33.5: 주 보스 왼쪽 변이 Y15에서 곧은 직선이 아니어서(공구 반지름 5 여유) 가장 긴 왼쪽 직선의 가운데","소재 69×70×22, 외곽 깊이 6, 포켓 깊이 4, 보스 고리 1개, 드릴 1개"]},
+{"name":"공개도면 21번","prog":"0021","source":"공개도면 21번","stock":{"w":70,"h":69,"t":23},"outer":{"depth":5,"entryY":36,"prims":[["L",[5,60],[5,12]],["A",[5,5],[5,12],[12,5],-1],["L",[12,5],[45,5]],["L",[45,5],[65,12.2794]],["L",[65,12.2794],[65,60]],["A",[60,60],[65,60],[60,65],1],["L",[60,65],[41,65]],["L",[41,65],[41,60]],["A",[35,59.999996536],[41,60],[29,60],-1],["L",[29,60],[29,65]],["L",[29,65],[10,65]],["A",[10,60],[10,65],[5,60],1]],"extra":[]},"pockets":[{"depth":6,"prims":[["L",[13.9995,53.0002],[13.9995,45.0003]],["A",[31.991594157,44.464229134],[13.9995,45.0003],[17.0005,34.5008],1],["L",[17.0005,34.5008],[17.0005,20]],["A",[23.00047687,20.000188144],[17.0005,20],[28.6376,17.9453],1],["A",[42.73060724,12.808458023],[28.6376,17.9453],[49.149,26.3659],-1],["A",[53.000094401,34.500338128],[49.149,26.3659],[58.7319,41.4391],1],["L",[58.7319,41.4391],[48.8212,49.6261]],["A",[44.999939536,45.000305765],[48.8212,49.6261],[39.0208,45.5002],1],["L",[39.0208,45.5002],[27.9995,45.5002]],["A",[27.999490246,47.500190246],[27.9995,45.5002],[25.9995,47.5002],-1],["L",[25.9995,47.5002],[25.9995,53.0002]],["A",[19.9995,53.000203464],[25.9995,53.0002],[13.9995,53.0002],1]]}],"holes":[{"x":35,"y":34.5,"d":8}],"notes":["21번 도면 — 적힌 치수 35개를 읽어 좌표를 계산한 형상","외곽 진입 Y36: 주 보스 왼쪽 변이 Y15에서 곧은 직선이 아니어서(공구 반지름 5 여유) 가장 긴 왼쪽 직선의 가운데","소재 70×69×23, 외곽 깊이 5, 포켓 깊이 6, 보스 고리 1개, 드릴 1개"]},
+{"name":"공개도면 22번","prog":"0022","source":"공개도면 22번","stock":{"w":69,"h":70,"t":22},"outer":{"depth":4,"entryY":41.5,"prims":[["L",[45,51],[45,37.0208]],["L",[45,37.0208],[55.1525,26.8683]],["A",[49.142097085,20.857902915],[55.1525,26.8683],[43.1317,14.8475],-1],["L",[43.1317,14.8475],[27.9792,30]],["L",[27.9792,30],[17,30]],["A",[17,36],[17,30],[11,36],-1],["L",[11,36],[11,39]],["A",[17,39],[11,39],[17,45],-1],["A",[16.999996838,50],[17,45],[17,55],1],["A",[17.000000016,61.000000016],[17,55],[11,61],-1],["L",[11,61],[11,63]],["L",[11,63],[5,63]],["L",[5,63],[5,20]],["L",[5,20],[20,5]],["L",[20,5],[57,5]],["A",[57,13],[57,5],[65,13],1],["L",[65,13],[65,57]],["A",[57,57],[65,57],[57,65],1],["L",[57,65],[37,65]],["A",[37.000002829,61],[37,65],[37,57],1],["L",[37,57],[39,57]],["A",[39,51],[39,57],[45,51],-1]],"extra":[]},"pockets":[],"holes":[{"x":35,"y":35,"d":8}],"notes":["22번 도면 — 적힌 치수 30개를 읽어 좌표를 계산한 형상","외곽 진입 Y41.5: 주 보스 왼쪽 변이 Y15에서 곧은 직선이 아니어서(공구 반지름 5 여유) 가장 긴 왼쪽 직선의 가운데","소재 69×70×22, 외곽 깊이 4, 보스 고리 1개, 드릴 1개"]},
+{"name":"공개도면 23번","prog":"0023","source":"공개도면 23번","stock":{"w":69,"h":70,"t":22},"outer":{"depth":5,"entryY":36,"prims":[["A",[11,59],[11,65],[5,59],1],["L",[5,59],[5,13]],["A",[12.999999896,12.999999896],[5,13],[13,5],1],["L",[13,5],[57,5]],["L",[57,5],[65,13]],["L",[65,13],[65,42]],["L",[65,42],[42.9479,50.0263]],["A",[45.000000821,55.664463892],[42.9479,50.0263],[39,55.6645],-1],["L",[39,55.6645],[39,65]],["L",[39,65],[11,65]]],"extra":[]},"pockets":[{"depth":6,"prims":[["A",[31.928217976,38.999998572],[31.9283,45],[28.9283,44.1962],1],["L",[28.9283,44.1962],[22,40.1961]],["A",[25.000082655,35],[22,40.1961],[22,29.8039],1],["L",[22,29.8039],[28.9283,25.8038]],["A",[31.928217549,30.999999833],[28.9283,25.8038],[31.9283,25],1],["L",[31.9283,25],[47,25]],["A",[47,33],[47,25],[55,33],1],["L",[55,33],[55,37]],["A",[47,37],[55,37],[47,45],1],["L",[47,45],[31.9283,45]]]}],"holes":[{"x":45,"y":35,"d":8}],"notes":["23번 도면 — 적힌 치수 26개를 읽어 좌표를 계산한 형상","외곽 진입 Y36: 주 보스 왼쪽 변이 Y15에서 곧은 직선이 아니어서(공구 반지름 5 여유) 가장 긴 왼쪽 직선의 가운데","소재 69×70×22, 외곽 깊이 5, 포켓 깊이 6, 보스 고리 1개, 드릴 1개"]},
+{"name":"공개도면 24번","prog":"0024","source":"공개도면 24번","stock":{"w":70,"h":69,"t":23},"outer":{"depth":5,"entryY":15,"prims":[["L",[28,66],[11,66]],["L",[11,66],[4,59]],["L",[4,59],[4,10]],["A",[10,10],[4,10],[10,4],1],["L",[10,4],[28,4]],["L",[28,4],[28,15]],["A",[35,14.999996258],[28,15],[42,15],-1],["L",[42,15],[42,4]],["L",[42,4],[59,4]],["L",[59,4],[66,11]],["L",[66,11],[66,60]],["A",[60,60],[66,60],[60,66],1],["L",[60,66],[42,66]],["L",[42,66],[42,55]],["A",[35,54.999996258],[42,55],[28,55],-1],["L",[28,55],[28,66]]],"extra":[]},"pockets":[{"depth":5,"prims":[["A",[35.000001708,18.901571574],[42.6604,25.3295],[45,18.9016],-1],["L",[45,18.9016],[45,15]],["A",[52,14.999996258],[45,15],[59,15],1],["L",[59,15],[59,55]],["A",[52,54.999996258],[59,55],[45,55],1],["L",[45,55],[45,50.1206]],["A",[34.999999745,50.120539443],[45,50.1206],[42.6823,43.7188],-1],["L",[42.6823,43.7188],[40,40.5]],["L",[40,40.5],[30,40.5]],["L",[30,40.5],[27.3178,43.7188]],["A",[35.000000378,50.120659489],[27.3178,43.7188],[25,50.1206],-1],["L",[25,50.1206],[25,55]],["A",[18,54.999996258],[25,55],[11,55],1],["L",[11,55],[11,15]],["A",[18,14.999996258],[11,15],[25,15],1],["L",[25,15],[25,18.9016]],["A",[34.999997269,18.901571946],[25,18.9016],[27.3396,25.3295],-1],["L",[27.3396,25.3295],[30,28.5]],["L",[30,28.5],[40,28.5]],["L",[40,28.5],[42.6604,25.3295]]]}],"holes":[{"x":35,"y":34.5,"d":8}],"notes":["24번 도면 — 적힌 치수 26개를 읽어 좌표를 계산한 형상","소재 70×69×23, 외곽 깊이 5, 포켓 깊이 5, 보스 고리 1개, 드릴 1개"]},
+{"name":"공개도면 25번","prog":"0025","source":"공개도면 25번","stock":{"w":70,"h":69,"t":22},"outer":{"depth":4,"entryY":49,"prims":[["L",[52,4],[61,4]],["L",[61,4],[66,17.7374]],["L",[66,17.7374],[66,61]],["A",[61,61.000003162],[66,61],[56,61],1],["L",[56,61],[56,58.5]],["A",[49.999998738,58.500001262],[56,58.5],[50,52.5],-1],["L",[50,52.5],[48,52.5]],["A",[48.00000074,58.50000074],[48,52.5],[42,58.5],-1],["L",[42,58.5],[42,62]],["A",[37.999999355,61.999999355],[42,62],[38,66],1],["L",[38,66],[9,66]],["A",[9.000000741,61.999999259],[9,66],[5,62],1],["L",[5,62],[5,35.9999]],["A",[8.999997349,35.999897349],[5,35.9999],[9,31.9999],1],["L",[9,31.9999],[19,31.9999]],["A",[19.000003464,25.99995],[19,31.9999],[19,20],-1],["L",[19,20],[9,20]],["A",[8.999999954,16.000000046],[9,20],[5,16],1],["L",[5,16],[5,8]],["A",[9,8],[5,8],[9,4],1],["L",[9,4],[35,4]],["L",[35,4],[35,8]],["A",[41.000000015,7.999999985],[35,8],[41,14],-1],["L",[41,14],[46,14]],["A",[45.999999975,7.999999975],[46,14],[52,8],-1],["L",[52,8],[52,4]]],"extra":[]},"pockets":[{"depth":5,"prims":[["L",[15.9081,43.6924],[25.0005,34.6]],["A",[35.00000095,34.500030906],[25.0005,34.6],[42.1414,27.5],1],["L",[42.1414,27.5],[55,27.5]],["A",[55.000003742,34.5],[55,27.5],[55,41.5],1],["L",[55,41.5],[42.1414,41.5]],["A",[34.999972385,34.500001058],[42.1414,41.5],[34.9,44.4995],1],["L",[34.9,44.4995],[25.8076,53.5919]],["A",[20.857847354,48.642152646],[25.8076,53.5919],[15.9081,43.6924],1]]}],"holes":[{"x":35,"y":34.5,"d":8}],"notes":["25번 도면 — 적힌 치수 37개를 읽어 좌표를 계산한 형상","외곽 진입 Y49: 주 보스 왼쪽 변이 Y15에서 곧은 직선이 아니어서(공구 반지름 5 여유) 가장 긴 왼쪽 직선의 가운데","소재 70×69×22, 외곽 깊이 4, 포켓 깊이 5, 보스 고리 1개, 드릴 1개"]},
+{"name":"공개도면 26번","prog":"0026","source":"공개도면 26번","stock":{"w":70,"h":69,"t":21},"outer":{"depth":6,"entryY":15,"prims":[["L",[4,61],[4,9]],["L",[4,9],[9,4]],["L",[9,4],[61,4]],["A",[61.000000039,8.999999961],[61,4],[66,9],1],["L",[66,9],[66,61]],["A",[61.000000001,61.000000001],[66,61],[61,66],1],["L",[61,66],[9,66]],["L",[9,66],[4,61]]],"extra":[]},"pockets":[{"depth":5,"prims":[["A",[52,35],[44,29],[44,41],1],["L",[44,41],[41,41]],["L",[41,41],[41,54]],["A",[33.99999985,53.999974414],[41,54],[33.6321,60.9903],1],["L",[33.6321,60.9903],[14.6321,59.9903]],["A",[15.000022823,52.999975846],[14.6321,59.9903],[9.6381,48.5],1],["A",[4.276197837,44],[9.6381,48.5],[9.6381,39.5],-1],["A",[14.999993189,34.99998879],[9.6381,39.5],[10.8108,29.3919],1],["A",[6.621669167,23.783764775],[10.8108,29.3919],[12.8649,20.618],-1],["A",[20.000029411,16.999999816],[12.8649,20.618],[20,9],1],["L",[20,9],[35,9]],["A",[34.999999986,15.000000014],[35,9],[41,15],1],["L",[41,15],[41,29]],["L",[41,29],[44,29]]]}],"holes":[{"x":35,"y":35,"d":8}],"notes":["26번 도면 — 적힌 치수 30개를 읽어 좌표를 계산한 형상","소재 70×69×21, 외곽 깊이 6, 포켓 깊이 5, 보스 고리 1개, 드릴 1개"]},
+{"name":"공개도면 27번","prog":"0027","source":"공개도면 27번","stock":{"w":70,"h":69,"t":22},"outer":{"depth":6,"entryY":15,"prims":[["L",[58,66],[20,66]],["L",[20,66],[4,54.7967]],["L",[4,54.7967],[4,8]],["L",[4,8],[9,3]],["L",[9,3],[16,3]],["L",[16,3],[19,6]],["L",[19,6],[19,8]],["A",[25.000000277,8.000000695],[19,8],[28.3333,12.9889],-1],["A",[35,22.966631028],[28.3333,12.9889],[41.6667,12.9889],1],["A",[44.999999845,8.000000922],[41.6667,12.9889],[51,8],-1],["L",[51,8],[51,6]],["L",[51,6],[54,3]],["L",[54,3],[61,3]],["A",[61,8],[61,3],[66,8],1],["L",[66,8],[66,58]],["A",[57.99999845,57.99999845],[66,58],[58,66],1]],"extra":[]},"pockets":[{"depth":4,"prims":[["L",[41.999995011,45.813691937],[42,50.5001]],["A",[35,50.500103742],[42,50.5001],[28,50.5001],1],["L",[28,50.5001],[28,46.5]],["L",[28,46.5],[21,46.5]],["A",[20.999998221,39.500001779],[21,46.5],[14,39.5],1],["L",[14,39.5],[14,29.5]],["A",[20.999999922,29.499999922],[14,29.5],[21,22.5],1],["L",[21,22.5],[35,22.500033889]],["E",[35.000002569,34.500007135],[56.000002569,34.500007135],[35.000002569,46.499980381],[35,22.500033889],[41.999995011,45.813691937],1]]}],"holes":[{"x":35,"y":34.5,"d":8}],"notes":["2번 도면 — 적힌 치수 27개를 읽어 좌표를 계산한 형상","소재 70×69×22, 외곽 깊이 6, 포켓 깊이 4, 보스 고리 1개, 드릴 1개"]},
+{"name":"공개도면 28번","prog":"0028","source":"공개도면 28번","stock":{"w":69,"h":70,"t":23},"outer":{"depth":5,"entryY":35.5,"prims":[["L",[49.992,5],[57,5]],["L",[57,5],[65,13]],["L",[65,13],[65,60]],["A",[59.999999161,59.999999161],[65,60],[60,65],1],["L",[60,65],[40.5,65]],["L",[40.5,65],[40.5,60]],["A",[34.5,60.000003464],[40.5,60],[28.5,60],-1],["L",[28.5,60],[28.5,65]],["L",[28.5,65],[13,65]],["L",[13,65],[5,57]],["L",[5,57],[5,14.1651]],["A",[8.999998677,14.16515969],[5,14.1651],[7.4,10.4991],1],["A",[4.999884597,5.000062041],[7.4,10.4991],[10.499,7.4],-1],["A",[14.165059074,8.999997736],[10.499,7.4],[14.1651,5],1],["L",[14.1651,5],[19.0081,5]],["A",[19.00808986,12.000000015],[19.0081,5],[25.3871,9.1176],1],["A",[34.5,4.999947052],[25.3871,9.1176],[43.6129,9.1176],-1],["A",[49.991910525,12.000000611],[43.6129,9.1176],[49.992,5],1]],"extra":[]},"pockets":[{"depth":4,"prims":[["A",[16.500004243,35],[16.5,44],[16.5,26],1],["L",[16.5,26],[16.5,20]],["A",[22.499998957,20.000004355],[16.5,20],[27.2918,16.3891],1],["L",[27.2918,16.3891],[33.634,24.8054]],["A",[36.029940499,22.999999987],[33.634,24.8054],[36.0299,26],-1],["L",[36.0299,26],[52.5001,26]],["A",[52.499935262,35.000014761],[52.5001,26],[54.7501,43.7142],1],["A",[55.500102005,46.618939063],[54.7501,43.7142],[52.5001,46.619],-1],["L",[52.5001,46.619],[52.5001,50]],["A",[46.50005,50.000003464],[52.5001,50],[40.5,50],1],["L",[40.5,50],[40.5,44]],["L",[40.5,44],[16.5,44]]]}],"holes":[{"x":34.5,"y":35,"d":8}],"notes":["2번 도면 — 적힌 치수 31개를 읽어 좌표를 계산한 형상","외곽 진입 Y35.5: 주 보스 왼쪽 변이 Y15에서 곧은 직선이 아니어서(공구 반지름 5 여유) 가장 긴 왼쪽 직선의 가운데","소재 69×70×23, 외곽 깊이 5, 포켓 깊이 4, 보스 고리 1개, 드릴 1개"]},
+{"name":"공개도면 29번","prog":"0029","source":"공개도면 29번","stock":{"w":70,"h":69,"t":21},"outer":{"depth":4,"entryY":15,"prims":[["A",[3,66],[13,66],[3,56],-1],["L",[3,56],[3,8.0001]],["L",[3,8.0001],[8,3]],["L",[8,3],[16,3]],["L",[16,3],[19,6]],["L",[19,6],[19,8.0001]],["A",[25.000002459,8.000102667],[19,8.0001],[23.6364,13.8431],-1],["A",[35,-34.848462278],[23.6364,13.8431],[46.3636,13.8431],-1],["A",[44.999998617,8.00010352],[46.3636,13.8431],[51,8.0001],-1],["L",[51,8.0001],[51,6]],["L",[51,6],[54,3]],["L",[54,3],[61,3]],["A",[61,8],[61,3],[66,8],1],["L",[66,8],[66,53.876]],["L",[66,53.876],[40,66]],["L",[40,66],[13,66]]],"extra":[]},"pockets":[{"depth":4,"prims":[["L",[48,47],[43,47]],["L",[43,47],[43,50.0001]],["A",[35,50.000104],[43,50.0001],[27,50.0001],1],["L",[27,50.0001],[27,47]],["L",[27,47],[22,47]],["A",[22,39],[22,47],[14,39],1],["L",[14,39],[14.000015916,35]],["E",[35.000000122,35.000008031],[55.999984328,35.000008031],[35.000000122,46.999978038],[14.000015916,35],[35,23.000038025],1],["E",[35.000000122,35.000008031],[56.000015916,35.000008031],[35.000000122,46.999978038],[35,23.000038025],[56.000015916,35],1],["L",[56.000015916,35],[56,39]],["A",[48,39],[56,39],[48,47],1]]}],"holes":[{"x":35,"y":35,"d":8}],"notes":["29번 도면 — 적힌 치수 26개를 읽어 좌표를 계산한 형상","소재 70×69×21, 외곽 깊이 4, 포켓 깊이 4, 보스 고리 1개, 드릴 1개"]}
+];
+const presetSvg=p=>{const d=q=>'M'+samplePrims(q,10).map(([x,y])=>`${+x.toFixed(1)} ${+(p.stock.h-y).toFixed(1)}`).join('L')+'Z';
+  return `<svg viewBox="-1 -1 ${p.stock.w+2} ${p.stock.h+2}" stroke="#1b2230" stroke-width=".9" aria-hidden="true"><rect width="${p.stock.w}" height="${p.stock.h}" fill="#eef1f5" stroke="#9aa6b8"/><path d="${d(p.outer.prims)}" fill="#c9d6e8"/>${(p.pockets||[]).map(k=>`<path d="${d(k.prims)}" fill="#8fb8f5"/>`).join('')}${(p.holes||[]).map(h=>`<circle cx="${h.x}" cy="${p.stock.h-h.y}" r="${h.d/2}" fill="#fff" stroke="#d8452f"/>`).join('')}</svg>`;};
+// 번호판을 펴거나 접는다. n: 지금 열린 공개도면 (0 = PDF 등 다른 도면)
+function showPresets(on,n){$('#presetBox').hidden=!on;$('#dwgRow').hidden=on;if(n!==undefined){$('#btnPresets').hidden=!!n;$$('#presetGrid button').forEach((b,i)=>b.classList.toggle('on',i+1===n));}
+  $('#btnPresets').textContent=on?'도면으로 돌아가기':'공개도면 고르기';}
+function openPreset(n){const cv=$('#dwgCanvas'),t=cv.task;cv.task=null;if(t)t.cancel();Object.assign(DWG,{pdf:null,page:0,img:null,name:`공개도면 ${n}번`});MODEL=null;readReset();
+  cv.hidden=$('#dwgImg').hidden=$('#pdfPageWrap').hidden=true;PRJ=clone(PRESETS[n-1]);$('#dwgName').textContent=DWG.name;showPresets(true,n);
+  saveLocal();renderSet();rebuild();switchTab('model');}
 async function openFile(f){
-  readReset();
+  showPresets(false,0);readReset();
   if(/\.(step|stp)$/i.test(f.name)){
     try{MODEL={faces:stepTopo(parseSTEP(await f.text())),name:f.name};}catch(e){alertMsg('STEP 파일을 읽지 못했습니다: '+e.message);return;}
     clearProject(`${f.name} — 가공 설정 창에서 [이 설정으로 G코드 생성]을 누르세요. (이전 작업은 지웠습니다)`);$('#dwgName').textContent=f.name;
@@ -9573,7 +9673,8 @@ async function openFile(f){
   DWG.name=f.name;$('#dwgName').textContent=f.name;
   if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'){
     if(!window.pdfjsLib){alertMsg('PDF 보기 모듈이 없습니다.');return;}
-    DWG.pdf=await window.pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;DWG.img=null;DWG.page=await firstDrawing();
+    const pdf=await window.pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;if(DWG.name!==f.name)return;   // 여는 사이에 다른 도면을 골랐다
+    DWG.pdf=pdf;DWG.img=null;const pg=await firstDrawing().catch(e=>{if(DWG.pdf===pdf)throw e;});if(DWG.pdf!==pdf)return;DWG.page=pg;
     $('#pdfPage').innerHTML=Array.from({length:DWG.pdf.numPages},(_,i)=>`<option value="${i+1}">${i+1}쪽</option>`).join('');$('#pdfPageWrap').hidden=DWG.pdf.numPages<2;$('#pdfPage').value=DWG.page;
     autoDrawing();
   }else{DWG.pdf=null;DWG.img=URL.createObjectURL(f);readReset();clearProject('사진이나 스캔한 그림에는 선과 치수 정보가 없어 자동으로 읽을 수 없습니다. CAD에서 만든 도면 PDF나 모델(.STEP)을 여세요.');$('#dwgName').textContent=f.name;}
@@ -9593,7 +9694,7 @@ function clearProject(msg){
   const info=`<div class="msg warn">${msg||'① 도면 입력 탭에서 [도면 열기]로 도면 PDF / 모델(.STEP) / 형상 데이터(.json)를 여세요.'}</div>`;
   $('#checkBox').innerHTML=info;$('#featTable').innerHTML=info;
   ['#ncText','#ncSide','#toolSummary','#ncExplain','#toolBtns','#setTable'].forEach(s=>$(s).innerHTML='');
-  $('#ncTitle').textContent='G코드 (형상 없음)';$('#simStatus').textContent='형상 데이터가 없습니다.';$('#simProg').style.width='0';$('#simPlay').textContent='▶ 재생';
+  $('#ncTitle').textContent='G코드 (형상 없음)';$('#simStatus').textContent='형상 데이터가 없습니다.';$('#simSeek').value=0;$('#simPlay').textContent='▶ 재생';
   for(const g of [GLS,GLM]) if(g&&g.ok){g.S=null;g.lines=null;g.tool=null;g.toolPos=null;g.draw();}
   for(const id of ['#cvModel2d','#cvSim2d']){const c=$(id);c.getContext('2d').clearRect(0,0,c.width,c.height);}
   $('#lgOut').textContent='-';$('#lgPk').textContent='-';
@@ -9610,6 +9711,8 @@ function init(){
   if(window.__SET)SET=mergeSet(window.__SET);
   $$('#tabs button').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
   $('#fileIn').onchange=e=>{const f=e.target.files[0];if(f)openFile(f);e.target.value='';};
+  $('#presetGrid').innerHTML=PRESETS.map((p,i)=>`<button data-n="${i+1}">${presetSvg(p)}${i+1}번</button>`).join('');
+  $('#presetGrid').onclick=e=>{const b=e.target.closest('button');if(b)openPreset(+b.dataset.n);};$('#btnPresets').onclick=()=>{const on=$('#presetBox').hidden;showPresets(on);if(!on)renderDwg();};
   $('#pdfPage').onchange=e=>{DWG.page=+e.target.value;renderDwg();if(DWG.pdf)autoDrawing();};
   const need=f=>()=>{if(!RES){clearProject('먼저 ① 도면 입력 탭에서 도면이나 형상 데이터를 여세요.');return;}f();};
   const free=f=>need(()=>{if(readHold()){switchTab('dwg');return;}f();});readBind();
@@ -9623,10 +9726,13 @@ function init(){
   $('#simPlay').onclick=free(()=>{if(SIM.mi>=RES.parsed.mot.length)initSim();SIM.play=!SIM.play;SIM.last=performance.now();updSimUI();});
   $('#simReset').onclick=need(()=>initSim());
   $('#simEnd').onclick=free(()=>{const b=RES.blocks[RES.blocks.length-1];runToToolEnd(b.tool);});
+  $('#simPrev').onclick=free(()=>stepSim(-1));$('#simNext').onclick=free(()=>stepSim(1));
+  $('#simSeek').oninput=e=>{if(RES&&!readHold())seekSim(+e.target.value);else e.target.value=0;};
+  $('#ncSide').onclick=e=>{const l=e.target.closest('[data-i]');if(l&&RES&&!readHold())seekSim(lineEnd(+l.dataset.i));};
   $('#chkPath').onchange=redrawSim;$('#viewMode').onchange=redrawSim;
   $('#cvModel2d').addEventListener('mousemove',e=>{const cv=e.target;if(!cv._inv)return;const r=cv.getBoundingClientRect(),q=cv._inv(e.clientX-r.left,e.clientY-r.top);$('#mouseXY').textContent=`X${q[0].toFixed(2)} Y${q[1].toFixed(2)}`;});
   window.addEventListener('resize',()=>{redrawSim();if(!$('#tab-model').hidden)drawModel();});
-  if(window.__DWG){DWG.img=window.__DWG;DWG.name=window.__DWGNAME||'도면';$('#dwgName').textContent=DWG.name;}
+  if(window.__DWG){showPresets(false,0);DWG.img=window.__DWG;DWG.name=window.__DWGNAME||'도면';$('#dwgName').textContent=DWG.name;}
   if(PRJ){renderSet();rebuild();}else{clearProject();renderSet();if(!location.hash&&!window.__STEP)switchTab('dwg');}
   // 모델로_G코드.bat / gen.ps1 -Model 이 넣은 STEP: 설정 창을 먼저 띄우고 확인하면 생성 (#gen은 바로 생성)
   if(window.__STEP){try{MODEL={faces:stepTopo(parseSTEP(window.__STEP)),name:window.__STEPNAME||'model.step'};}

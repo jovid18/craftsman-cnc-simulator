@@ -989,7 +989,7 @@
 "mill/a_mirror_ud 17쪽": "정답+확인요청",
 "mill/a_mirror_ud 18쪽": "정답",
 "mill/a_mirror_ud 19쪽": "정답+확인요청",
-"mill/a_mirror_ud 1쪽": "틀림+확인요청",
+"mill/a_mirror_ud 1쪽": "정답+확인요청",
 "mill/a_mirror_ud 20쪽": "정답+확인요청",
 "mill/a_mirror_ud 21쪽": "정답",
 "mill/a_mirror_ud 22쪽": "정답",
@@ -1012,7 +1012,7 @@
 "mill/a_ns 17쪽": "정답",
 "mill/a_ns 18쪽": "정답",
 "mill/a_ns 19쪽": "정답+확인요청",
-"mill/a_ns 1쪽": "틀림+확인요청",
+"mill/a_ns 1쪽": "정답+확인요청",
 "mill/a_ns 20쪽": "정답+확인요청",
 "mill/a_ns 21쪽": "정답",
 "mill/a_ns 22쪽": "틀림+확인요청",
@@ -1051,7 +1051,7 @@
 "mill/a_stretch 17쪽": "정답",
 "mill/a_stretch 18쪽": "정답+확인요청",
 "mill/a_stretch 19쪽": "정답+확인요청",
-"mill/a_stretch 1쪽": "틀림+확인요청",
+"mill/a_stretch 1쪽": "정답+확인요청",
 "mill/a_stretch 20쪽": "정답+확인요청",
 "mill/a_stretch 21쪽": "정답",
 "mill/a_stretch 22쪽": "정답",
@@ -1348,6 +1348,7 @@
 "mill/real 17쪽": "정답+확인요청",
 "mill/real 18쪽": "정답+확인요청",
 "mill/real 19쪽": "정답",
+"mill/real 1쪽": "정답+확인요청",
 "mill/real 20쪽": "정답",
 "mill/real 21쪽": "정답+확인요청",
 "mill/real 22쪽": "정답+확인요청",
@@ -1363,5 +1364,6 @@
 "mill/real 4쪽": "정답",
 "mill/real 6쪽": "정답+확인요청",
 "mill/real 7쪽": "정답",
-"mill/real 8쪽": "정답+확인요청"
+"mill/real 8쪽": "정답+확인요청",
+"mill/real 9쪽": "정답+확인요청"
 }
