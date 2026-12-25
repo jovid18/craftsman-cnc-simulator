@@ -35,10 +35,7 @@ export function SettingsDialog({
       <h3>
         가공 설정 <span className="muted">{title}</span>
       </h3>
-      <div className="muted">
-        G코드를 만들기 전에 공구 번호와 설정값을 고르세요. 기본값은 교재(엣지캠설정_2026) 값입니다. 공작물 크기는 만든
-        뒤 ③ 엣지캠 설정에서 바꿀 수 있습니다.
-      </div>
+      <div className="muted">공구 번호와 설정값을 확인하세요.</div>
       <div className="setform">
         <SettingsState settings={draft} />
         <SettingsForm settings={draft} onChange={setDraft} modelOpen />

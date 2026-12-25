@@ -27,7 +27,7 @@ interface FormProps {
 export function SettingsState({ settings }: { settings: MillingSettings }) {
   const changed = countChanged(settings),
     extra = settings.extra.length;
-  if (!changed && !extra) return <div className="msg ok">모두 교재값입니다. 공개도면은 그대로 쓰면 됩니다.</div>;
+  if (!changed && !extra) return null;
   return (
     <div className="msg warn">
       {changed > 0 && `교재와 다른 값이 ${changed}개 있습니다. 노란 칸입니다. `}
