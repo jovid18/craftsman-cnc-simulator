@@ -1,7 +1,6 @@
 import type { DrawingPage, ReadFix, ReadIssue, ReadLabel, ReadPath, ReadResult } from '@/app/models/drawing';
 
-export const HOLD_MESSAGE =
-  '도면에서 확인할 곳이 남아 있어 G코드를 내보내지 않습니다. 도면 화면의 목록을 확인하고 [확인했습니다 → G코드 만들기]를 누르세요.';
+export const HOLD_MESSAGE = '① 도면 입력에서 확인할 곳을 먼저 확인하세요.';
 
 // 엔진이 예상하지 못한 모양에서 멈춘 경우는 알기 쉬운 말로
 export function describeReadError(e: unknown): string {

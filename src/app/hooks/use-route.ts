@@ -37,8 +37,10 @@ function firstRoute(): Route {
   });
 }
 
-function push(url: string) {
-  if (location.pathname !== url) history.pushState(null, '', url);
+function go(url: string, replace = false) {
+  if (location.pathname === url) return;
+  if (replace) history.replaceState(null, '', url);
+  else history.pushState(null, '', url);
 }
 
 export function useRoute() {
@@ -63,12 +65,12 @@ export function useRoute() {
     machine,
     tabs,
     openMachine: (next: Machine) => {
-      push(urlOf(next, tabs[next]));
+      go(urlOf(next, tabs[next]));
       setRoute({ machine: next, tabs });
     },
-    openTab: <M extends Machine>(of: M, next: Tabs[M]) => {
+    openTab: <M extends Machine>(of: M, next: Tabs[M], replace?: boolean) => {
       // 파일을 여는 사이 다른 기계로 갔으면 탭만 바꿔 둔다
-      if (fromUrl()?.machine === of) push(urlOf(of, next));
+      if (fromUrl()?.machine === of) go(urlOf(of, next), replace);
       setRoute((r) => ({ ...r, tabs: { ...r.tabs, [of]: next } }));
     },
   };

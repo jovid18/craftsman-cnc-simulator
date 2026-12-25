@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react';
 import { useConfirm } from '@/app/components/ConfirmDialog';
 import { DrawingTab } from '@/app/components/DrawingTab';
 import { Tabs } from '@/app/components/Tabs';
+import { HOLD_MESSAGE } from '@/app/services/drawing/read-result';
 import { type TurningTab, ROUTES } from '@/app/models/routes';
 import { GcodeTab } from './components/GcodeTab';
 import { PresetThumbnail } from './components/PresetThumbnail';
@@ -19,7 +20,7 @@ export function TurningScreen({
 }: {
   active: boolean;
   tab: TurningTab;
-  setTab: (tab: TurningTab) => void;
+  setTab: (tab: TurningTab, replace?: boolean) => void;
 }) {
   const turning = useTurning();
   const { ask, dialog } = useConfirm();
@@ -42,12 +43,12 @@ export function TurningScreen({
     turning.openPreset(no);
     setTab('shape');
   };
-  const status = (
-    <ProgramStatus turning={turning} onGoToDrawing={() => setTab('drawing')} onGoToShape={() => setTab('shape')} />
-  );
+  const empty = project.op2.segs.length ? undefined : '먼저 ① 도면 입력에서 도면을 고르거나 ② 형상에 값을 넣으세요.';
+  const noCode = drawing.hold ? HOLD_MESSAGE : empty;
+  const status = <ProgramStatus turning={turning} onGoToShape={() => setTab('shape')} />;
   return (
     <div className="turning" hidden={!active}>
-      <Tabs tabs={ROUTES.turning.tabs} current={tab} onChange={setTab} />
+      <Tabs tabs={ROUTES.turning.tabs} current={tab} locked={{ gcode: noCode, simulation: noCode }} onChange={setTab} />
       <main>
         <section hidden={tab !== 'drawing'}>
           <DrawingTab

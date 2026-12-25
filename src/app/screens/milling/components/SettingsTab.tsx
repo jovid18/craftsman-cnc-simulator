@@ -36,7 +36,7 @@ export function SettingsTab({ milling, onSimulate }: { milling: Milling; onSimul
             <button
               type="button"
               className="small primary"
-              disabled={!project}
+              disabled={!project || milling.drawing.hold}
               title="바뀐 설정으로 만든 G코드를 시뮬레이션"
               onClick={onSimulate}
             >
