@@ -13,6 +13,7 @@
 - `src/app/services/`는 계산만 한다. `window`와 `document`가 없는 Worker에서 돌기 때문에 브라우저 값을 쓰면 배포본에서만 실패한다. 화면에 그리는 파일(`*-view.ts`, `preview.ts`)은 예외다.
 - 오래 걸리는 계산은 `services/tasks.ts`에 등록하고 `libs/worker`의 `runTask`로 부른다. 일마다 Worker가 따로 있어 도면 판독은 G코드 계산을 기다리지 않는다. 결과는 Worker 밖으로 복사되므로 함수를 담지 않는다.
 - 밀링과 선반이 함께 쓰는 것은 `components/`, `hooks/`, `services/drawing/`에 있다. 한쪽에만 필요한 것은 `screens/<기계>/`와 `services/<기계>/`에 둔다.
+- 화면 주소와 탭 이름은 `models/routes.ts`에 있다. 빌드가 주소마다 HTML 파일을 만들어 GitHub Pages에서 바로 열린다.
 - 재생 규칙은 `services/simulation.ts`의 `Simulation`이다. 화면은 이 모양만 알고, 기계마다의 차이는 각 `simulation.ts`가 맡는다.
 - `@ts-nocheck`가 붙은 파일은 HTML의 판독·STEP 계산을 그대로 옮긴 것이다. 타입 대신 채점이 지킨다.
 - `models/*-presets.json`은 공개도면의 형상과 치수다. PDF 판독과 별개라서, 판독 코드를 고쳐도 바뀌지 않고 채점도 검사하지 않는다. 밀링 5번 R6의 중심은 도면에 치수가 없어 그림대로 X7 Y63으로 정했다.

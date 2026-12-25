@@ -3,9 +3,11 @@ import userEvent from '@testing-library/user-event';
 import { App } from './App';
 import expectedMilling from './services/preset-gcode/milling.json';
 
+const BASE = import.meta.env.BASE_URL;
+
 beforeEach(() => {
   localStorage.clear();
-  history.replaceState(null, '', '#');
+  history.replaceState(null, '', BASE);
 });
 
 const machine = (name: string) => screen.getByRole('button', { name, pressed: undefined });
@@ -17,30 +19,43 @@ describe('기계 바꾸기', () => {
     expect(screen.getByRole('heading', { name: '밀링 시뮬레이터' })).toBeInTheDocument();
     await userEvent.click(machine('선반'));
     expect(screen.getByRole('heading', { name: '선반 시뮬레이터' })).toBeInTheDocument();
-    expect(document.title).toBe('선반 시뮬레이터');
-    expect(location.hash).toBe('#/lathe');
+    expect(document.title).toBe('도면 입력 · 선반 시뮬레이터');
+    expect(location.pathname).toBe(`${BASE}lathe/drawing`);
   });
 
   it('마지막에 쓰던 기계로 다시 시작하고, 주소가 있으면 주소를 따른다', async () => {
     const first = render(<App />);
     await userEvent.click(machine('선반'));
     first.unmount();
-    history.replaceState(null, '', '#');
+    history.replaceState(null, '', BASE);
     const second = render(<App />);
     expect(screen.getByRole('heading', { name: '선반 시뮬레이터' })).toBeInTheDocument();
     second.unmount();
-    history.replaceState(null, '', '#/mill');
+    history.replaceState(null, '', `${BASE}mill/drawing`);
     render(<App />);
     expect(screen.getByRole('heading', { name: '밀링 시뮬레이터' })).toBeInTheDocument();
   });
 
-  it('뒤로 가기로 주소가 바뀌어도 따라간다', () => {
+  it('탭마다 주소가 있고, 뒤로 가기로 앞 화면에 돌아온다', async () => {
     render(<App />);
-    act(() => {
-      history.replaceState(null, '', '#/lathe');
-      window.dispatchEvent(new HashChangeEvent('hashchange'));
-    });
-    expect(screen.getByRole('heading', { name: '선반 시뮬레이터' })).toBeInTheDocument();
+    await userEvent.click(machine('선반'));
+    await userEvent.click(tab(/G코드/));
+    expect(location.pathname).toBe(`${BASE}lathe/gcode`);
+    expect(document.title).toBe('G코드 · 선반 시뮬레이터');
+    act(() => history.back());
+    await waitFor(() => expect(tab(/도면 입력/)).toHaveAttribute('aria-current', 'page'));
+    act(() => history.back());
+    expect(await screen.findByRole('heading', { name: '밀링 시뮬레이터' })).toBeInTheDocument();
+  });
+
+  it('주소로 열면 그 화면이 바로 나오고, 없는 주소는 도면 입력으로 간다', () => {
+    history.replaceState(null, '', `${BASE}mill/simulation`);
+    const first = render(<App />);
+    expect(tab(/가공 시뮬레이션/)).toHaveAttribute('aria-current', 'page');
+    first.unmount();
+    history.replaceState(null, '', `${BASE}mill/none`);
+    render(<App />);
+    expect(location.pathname).toBe(`${BASE}mill/drawing`);
   });
 
   it('바꿨다가 돌아와도 하던 작업이 남아 있다', async () => {
@@ -61,10 +76,10 @@ describe('기계 바꾸기', () => {
 describe('밀링 화면', () => {
   it('공개도면을 누르면 G코드가 나오고, 새로 열면 이어서 하기를 권한다', async () => {
     const first = render(<App />);
+    // 계산이 빨리 끝나면 금방 사라지므로 누르기 전부터 지켜본다
+    const building = screen.findByText('G코드를 만드는 중입니다…', { selector: '.milling section:nth-of-type(2) *' });
     await userEvent.click(screen.getByRole('button', { name: '29번' }));
-    expect(
-      screen.getByText('G코드를 만드는 중입니다…', { selector: '.milling section:nth-of-type(2) *' }),
-    ).toBeVisible();
+    await building;
     await userEvent.click(tab(/G코드/));
     const code = await screen.findByLabelText('G코드', {}, { timeout: 30_000 });
     expect(code).toHaveValue(expectedMilling[28].filter(Boolean).join('\n'));
@@ -102,7 +117,7 @@ describe('밀링 화면', () => {
 
 describe('선반 화면', () => {
   const openPreset = async (no: number) => {
-    history.replaceState(null, '', '#/lathe');
+    history.replaceState(null, '', `${BASE}lathe/drawing`);
     render(<App />);
     await userEvent.click(screen.getByRole('button', { name: `${no}번` }));
   };
@@ -154,8 +169,8 @@ describe('밀링과 선반의 화면 구성', () => {
     [...document.querySelectorAll<HTMLElement>(selector)]
       .filter((e) => !e.closest('[hidden]'))
       .map((e) => e.textContent!.trim());
-  const open = async (hash: string, preset: string, tabName: RegExp) => {
-    history.replaceState(null, '', hash);
+  const open = async (url: string, preset: string, tabName: RegExp) => {
+    history.replaceState(null, '', url);
     const view = render(<App />);
     await userEvent.click(screen.getByRole('button', { name: preset }));
     await userEvent.click(tab(tabName));
@@ -163,11 +178,11 @@ describe('밀링과 선반의 화면 구성', () => {
     return view;
   };
   const both = async <T,>(tabName: RegExp, look: () => T) => {
-    const milling = await open('#/mill', '29번', tabName),
+    const milling = await open(`${BASE}mill/drawing`, '29번', tabName),
       a = look();
     milling.unmount();
     localStorage.clear();
-    await open('#/lathe', '1번', tabName);
+    await open(`${BASE}lathe/drawing`, '1번', tabName);
     return [a, look()] as const;
   };
 
@@ -203,7 +218,7 @@ describe('밀링과 선반의 화면 구성', () => {
 });
 
 it('밀링 G코드를 고치면 표시하고, 다른 도면을 열기 전에 묻는다', async () => {
-  history.replaceState(null, '', '#/mill');
+  history.replaceState(null, '', `${BASE}mill/drawing`);
   render(<App />);
   await userEvent.click(screen.getByRole('button', { name: '29번' }));
   await userEvent.click(tab(/G코드/));

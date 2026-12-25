@@ -1,7 +1,8 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef } from 'react';
 import { useConfirm } from '@/app/components/ConfirmDialog';
 import { DrawingTab } from '@/app/components/DrawingTab';
 import { Tabs } from '@/app/components/Tabs';
+import { type TurningTab, ROUTES } from '@/app/models/routes';
 import { GcodeTab } from './components/GcodeTab';
 import { PresetThumbnail } from './components/PresetThumbnail';
 import { ProgramStatus } from './components/ProgramStatus';
@@ -9,18 +10,17 @@ import { ShapeTab } from './components/ShapeTab';
 import { type SimulationInput, SimulationTab } from './components/SimulationTab';
 import { TURNING_PRESETS, useTurning } from './use-turning';
 
-const TABS = [
-  ['drawing', '① 도면 입력'],
-  ['shape', '② 형상'],
-  ['nc', '③ G코드'],
-  ['simulation', '④ 가공 시뮬레이션'],
-] as const;
-type Tab = (typeof TABS)[number][0];
-
 const THUMBNAILS = TURNING_PRESETS.map((p, i) => <PresetThumbnail key={i} project={p} />);
 
-export function TurningScreen({ active }: { active: boolean }) {
-  const [tab, setTab] = useState<Tab>('drawing');
+export function TurningScreen({
+  active,
+  tab,
+  setTab,
+}: {
+  active: boolean;
+  tab: TurningTab;
+  setTab: (tab: TurningTab) => void;
+}) {
   const turning = useTurning();
   const { ask, dialog } = useConfirm();
   const { drawing, project, texts, notes, geometry, notice } = turning;
@@ -47,7 +47,7 @@ export function TurningScreen({ active }: { active: boolean }) {
   );
   return (
     <div className="turning" hidden={!active}>
-      <Tabs tabs={TABS} current={tab} onChange={setTab} />
+      <Tabs tabs={ROUTES.turning.tabs} current={tab} onChange={setTab} />
       <main>
         <section hidden={tab !== 'drawing'}>
           <DrawingTab
@@ -72,7 +72,7 @@ export function TurningScreen({ active }: { active: boolean }) {
             onFile={(file) => void openFile(file)}
             onConfirm={() => {
               drawing.confirm();
-              setTab('nc');
+              setTab('gcode');
             }}
             onClose={turning.close}
           />
@@ -80,7 +80,7 @@ export function TurningScreen({ active }: { active: boolean }) {
         <section hidden={tab !== 'shape'}>
           <ShapeTab turning={turning} />
         </section>
-        <section hidden={tab !== 'nc'}>
+        <section hidden={tab !== 'gcode'}>
           {status}
           {!drawing.hold && <GcodeTab turning={turning} />}
         </section>
