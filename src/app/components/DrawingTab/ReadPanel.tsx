@@ -38,10 +38,7 @@ export function ReadPanel({
           <h3>
             읽은 숫자 <span className="muted">({labels.length}개)</span>
           </h3>
-          <div className="muted">
-            틀린 숫자는 여기서 고치거나 도면의 상자를 누르세요. 상자가 없는 숫자는 도면에서 그 자리를 누르면 넣을 수
-            있습니다. 고치면 형상을 다시 계산합니다.
-          </div>
+          <div className="muted">틀린 숫자는 여기나 도면에서 고칩니다. 빠진 숫자는 도면의 그 자리를 누르세요.</div>
           <div className="readnums">
             {labels.map((label, i) => (
               <input
@@ -92,7 +89,7 @@ function ReadSummary({
   if (!issues.length)
     return (
       <div className="msg ok">
-        <b>도면을 모두 읽었습니다.</b> 적힌 치수끼리 어긋난 곳이 없습니다. 파란 선이 도면의 외형선과 겹치는지만 보세요.
+        <b>도면을 모두 읽었습니다.</b> 파란 선이 도면의 외형선과 겹치는지 보세요.
         <button type="button" className="primary" onClick={onConfirm}>
           겹칩니다 → G코드 보기
         </button>
@@ -101,7 +98,7 @@ function ReadSummary({
   return (
     <div className={`msg ${confirmed ? 'ok' : 'warn'}`}>
       <b>{confirmed ? '확인을 마쳤습니다.' : `확인할 곳이 ${issues.length}개 있습니다.`}</b>
-      {!confirmed && ' 도면의 빨간 번호와 아래 내용을 비교하세요. 확인하기 전에는 G코드를 내보내지 않습니다.'}
+      {!confirmed && ' 도면의 빨간 번호와 비교하세요.'}
       <ol className="steps">
         {issues.map((q, i) => (
           <li key={i}>{q.msg}</li>

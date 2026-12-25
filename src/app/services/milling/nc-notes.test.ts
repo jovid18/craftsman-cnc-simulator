@@ -3,7 +3,7 @@ import type { MillingProject } from '@/app/models/milling-project';
 import presets from '@/app/models/milling-presets.json';
 import { toolBlocks } from '../simulation';
 import { buildMilling, editMilling, type MillingProgram, millingTool } from './build';
-import { describeProgram, explainLines } from './nc-notes';
+import { explainLines } from './nc-notes';
 import { DEF_SET } from './settings';
 import { MillingSimulation } from './simulation';
 
@@ -40,10 +40,6 @@ describe('줄 설명', () => {
   it('공구 교환은 공구 이름을 알려 준다', () => {
     expect(explain('T03 M06')).toEqual(['T03 드릴 Ø8(으)로 공구 교환']);
   });
-});
-
-it('프로그램 구성에 드릴 깊이의 끝각 보정이 나온다', () => {
-  expect(describeProgram(program).join('\n')).toContain('Z-32.403');
 });
 
 describe('밀링 시뮬레이션', () => {

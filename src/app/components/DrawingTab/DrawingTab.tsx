@@ -109,10 +109,7 @@ export function DrawingTab({
       {showPresets ? (
         <>
           {children}
-          <b>공개도면</b>{' '}
-          <span className="muted">
-            번호를 누르면 형상과 G코드가 바로 만들어집니다. 도면 그림은 들어 있지 않으니 가지고 있는 도면과 비교하세요.
-          </span>
+          <b>공개도면</b>
           <PresetGrid
             thumbnails={presets}
             selected={preset}

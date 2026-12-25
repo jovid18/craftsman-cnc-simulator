@@ -62,7 +62,7 @@ export function MillingScreen({
           <DrawingTab
             drawing={drawing}
             accept=".step,.stp,.sldprt,.pdf,.json,image/*"
-            hint="새 도면은 [도면 열기]를 누르거나 파일을 여기로 끌어다 놓으세요. CAD에서 만든 PDF, 모델(.STEP), 형상(.json)을 열 수 있습니다."
+            hint="도면 PDF, 모델(.STEP), 형상(.json)을 끌어다 놓아도 됩니다."
             title={milling.title}
             notice={
               <>
@@ -112,7 +112,7 @@ export function MillingScreen({
           {project && <ModelTab project={project} program={generated} />}
         </section>
         <section hidden={tab !== 'edgecam'}>
-          <SettingsTab milling={milling} onSimulate={() => setTab('simulation')} />
+          <SettingsTab milling={milling} />
         </section>
         <section hidden={tab !== 'gcode'}>
           {status}

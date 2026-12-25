@@ -54,7 +54,7 @@ export function TurningScreen({
           <DrawingTab
             drawing={drawing}
             accept=".pdf,.json,image/*"
-            hint="새 도면은 [도면 열기]를 누르거나 파일을 여기로 끌어다 놓으세요. CAD에서 만든 PDF와 저장한 좌표(.json)를 열 수 있습니다."
+            hint="도면 PDF, 저장한 좌표(.json)를 끌어다 놓아도 됩니다."
             title={turning.title}
             notice={
               <>
