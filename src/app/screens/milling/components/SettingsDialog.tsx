@@ -35,7 +35,6 @@ export function SettingsDialog({
       <h3>
         가공 설정 <span className="muted">{title}</span>
       </h3>
-      <div className="muted">공구 번호와 설정값을 확인하세요.</div>
       <div className="setform">
         <SettingsState settings={draft} />
         <SettingsForm settings={draft} onChange={setDraft} modelOpen />

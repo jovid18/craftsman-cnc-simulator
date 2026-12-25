@@ -35,16 +35,11 @@ function useSettingFields({ project, onChange }: FormProps) {
         <input value={s[key]} onChange={(e) => set({ [key]: e.target.value })} />
       </Field>
     ),
-    fixed: (name: string, value: string, tip?: string) => (
-      <Field name={name} tip={tip}>
-        <input value={value} disabled />
-      </Field>
-    ),
   };
 }
 
 export function BasicConditions(props: FormProps) {
-  const { number, text, fixed } = useSettingFields(props);
+  const { number, text } = useSettingFields(props);
   return (
     <>
       <div className="grid3">
@@ -52,28 +47,25 @@ export function BasicConditions(props: FormProps) {
         {number('stockL', '소재 길이')}
         {number('partL', '제품 전체 길이')}
         {number('chuckL', '척킹부 길이(1차)')}
-        {fixed('1차 외경 가공 끝', 'Z-40 (고정)', '1차 가공에서 척킹부 바깥지름은 항상 Z-40까지 가공')}
         {number('startZ', '시작점 Z')}
         {number('noteR', '주서 라운드 R')}
         {number('noteC', '주서 모따기 C')}
         {number('smax', 'G50 최고 회전수')}
         {text('o1', '1차 프로그램 O')}
         {text('o2', '2차 프로그램 O')}
-        {fixed('홈 공구 폭', '4 (고정)', '홈 바이트 폭 4mm 고정, 기준점: 공구 왼쪽 모서리')}
         {text(
           'o3',
           '1·2차 연속 프로그램 O',
           '1차 M00에서 돌려 물려 2차로 이어지는 연속 프로그램의 번호 (파일 이름 O번호.nc)',
         )}
       </div>
-      <p className="hint">공구 시작점 X = 소재 지름 + 5 (∅50 → X55). 2차 가공 길이 = 제품 길이 − 척킹부 길이.</p>
     </>
   );
 }
 
 export function CuttingConditions(props: FormProps) {
   const { s } = props.project;
-  const { set, number, text, fixed } = useSettingFields(props);
+  const { set, number, text } = useSettingFields(props);
   const setTool = (key: TurningToolKey, next: Partial<TurningTool>) =>
     set({ tools: { ...s.tools, [key]: { ...s.tools[key], ...next } } });
   return (
@@ -125,10 +117,7 @@ export function CuttingConditions(props: FormProps) {
         )}
         {text('g76p', 'G76 첫 줄 P')}
         {number('g76q', 'G76 첫 줄 Q')}
-        {fixed('나사 시작점 Z', 'Z5 (고정)', 'G00 X(M+2) Z5 T0707 M08')}
         {number('thrOver', '나사 끝 추가 이동', '나사 끝점에서 이 값만큼 더 이동한 점 = G76 Z')}
-        {fixed('1차 종료 코드', 'M00 (2차로 이어짐)')}
-        {fixed('2차 종료 코드', 'M30 (고정)')}
         <label className="fld chk">
           <input type="checkbox" checked={s.faceOn} onChange={(e) => set({ faceOn: e.target.checked })} /> 1차 단면
           가공(G94)

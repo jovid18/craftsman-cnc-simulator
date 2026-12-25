@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useConfirm } from '@/app/components/ConfirmDialog';
 import { DrawingTab } from '@/app/components/DrawingTab';
 import { Tabs } from '@/app/components/Tabs';
+import { HOLD_MESSAGE } from '@/app/services/drawing/read-result';
 import { type MillingTab, ROUTES } from '@/app/models/routes';
 import { GcodeTab } from './components/GcodeTab';
 import { ModelTab } from './components/ModelTab';
@@ -21,7 +22,7 @@ export function MillingScreen({
 }: {
   active: boolean;
   tab: MillingTab;
-  setTab: (tab: MillingTab) => void;
+  setTab: (tab: MillingTab, replace?: boolean) => void;
 }) {
   const [choosing, setChoosing] = useState(false);
   const milling = useMilling();
@@ -45,37 +46,23 @@ export function MillingScreen({
     milling.openPreset(no);
     setTab('shape');
   };
-  // 새로고침해도 보고 있던 화면에서 바로 이어서 할 수 있다
-  const resume = lastWork && !project && !drawing.source && (
-    <div className="msg info">
-      지난번에 하던 작업이 있습니다.{' '}
-      <button
-        type="button"
-        className="small"
-        onClick={() => {
-          milling.resume();
-          if (tab === 'drawing') setTab('shape');
-        }}
-      >
-        이어서 하기 ({lastWork.title})
-      </button>
-    </div>
-  );
-  const status = (
-    <>
-      {resume}
-      <ProgramStatus milling={milling} onGoToDrawing={() => setTab('drawing')} />
-    </>
-  );
+  const noShape = project ? undefined : '먼저 ① 도면 입력에서 도면을 고르세요.';
+  const noCode = noShape ?? (drawing.hold ? HOLD_MESSAGE : undefined);
+  const status = <ProgramStatus milling={milling} />;
   return (
     <div className="milling" hidden={!active}>
-      <Tabs tabs={ROUTES.milling.tabs} current={tab} onChange={setTab} />
+      <Tabs
+        tabs={ROUTES.milling.tabs}
+        current={tab}
+        locked={{ shape: noShape, gcode: noCode, simulation: noCode }}
+        onChange={setTab}
+      />
       <main>
         <section hidden={tab !== 'drawing'}>
           <DrawingTab
             drawing={drawing}
             accept=".step,.stp,.sldprt,.pdf,.json,image/*"
-            hint="새 도면은 [도면 열기]를 누르거나 파일을 여기로 끌어다 놓으세요. CAD에서 만든 PDF, 모델(.STEP), 형상(.json)을 열 수 있습니다."
+            hint="도면 PDF, 모델(.STEP), 형상(.json)을 끌어다 놓아도 됩니다."
             title={milling.title}
             notice={
               <>
@@ -103,7 +90,21 @@ export function MillingScreen({
             }}
             onClose={() => void close()}
           >
-            {resume}
+            {lastWork && !project && (
+              <div className="msg info">
+                지난번에 하던 작업이 있습니다.{' '}
+                <button
+                  type="button"
+                  className="small"
+                  onClick={() => {
+                    milling.resume();
+                    setTab('shape');
+                  }}
+                >
+                  이어서 하기 ({lastWork.title})
+                </button>
+              </div>
+            )}
           </DrawingTab>
         </section>
         <section hidden={tab !== 'shape'}>
@@ -111,7 +112,7 @@ export function MillingScreen({
           {project && <ModelTab project={project} program={generated} />}
         </section>
         <section hidden={tab !== 'edgecam'}>
-          <SettingsTab milling={milling} onSimulate={() => setTab('simulation')} />
+          <SettingsTab milling={milling} />
         </section>
         <section hidden={tab !== 'gcode'}>
           {status}

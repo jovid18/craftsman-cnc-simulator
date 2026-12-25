@@ -9,8 +9,16 @@ export function App() {
   return (
     <>
       <Header machine={machine} onChange={openMachine} />
-      <MillingScreen active={machine === 'milling'} tab={tabs.milling} setTab={(tab) => openTab('milling', tab)} />
-      <TurningScreen active={machine === 'turning'} tab={tabs.turning} setTab={(tab) => openTab('turning', tab)} />
+      <MillingScreen
+        active={machine === 'milling'}
+        tab={tabs.milling}
+        setTab={(tab, replace) => openTab('milling', tab, replace)}
+      />
+      <TurningScreen
+        active={machine === 'turning'}
+        tab={tabs.turning}
+        setTab={(tab, replace) => openTab('turning', tab, replace)}
+      />
     </>
   );
 }

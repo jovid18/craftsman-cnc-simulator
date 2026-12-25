@@ -25,7 +25,7 @@ export function ModelTab({ project, program }: { project: MillingProject; progra
     <div className="grid2">
       <div className="card">
         <h3>
-          형상 (윗면에서 본 모습) <span className="muted">{mouse}</span>
+          형상 <span className="muted">{mouse || project.name}</span>
         </h3>
         <canvas
           className="v2d"
@@ -57,7 +57,7 @@ export function ModelTab({ project, program }: { project: MillingProject; progra
         <h3>
           3D 모델 <span className="muted">(드래그: 회전, 휠: 확대)</span>
         </h3>
-        {program ? <Model3d program={program} /> : <div className="empty">3D 모델은 G코드와 함께 만들어집니다.</div>}
+        {program ? <Model3d program={program} /> : <div className="empty" />}
         <FeatureTable project={project} />
       </div>
     </div>
@@ -100,35 +100,31 @@ function Model3d({ program }: { program: MillingProgram }) {
 }
 
 function FeatureTable({
-  project: { name, source, notes, stock, outer, pockets = [], holes = [] },
+  project: { notes = [], stock, outer, pockets = [], holes = [] },
 }: {
   project: MillingProject;
 }) {
   const top = +stock.top! || 0;
+  // 판독하며 남긴 메모 가운데 사람이 볼 것만
+  const warnings = notes.filter((n) => /^(확인|경고):/.test(n));
   const rows = [
     top
       ? [
           '소재',
-          `${stock.w} × ${stock.h} × ${num(stock.t + top)} (완성 두께 ${stock.t})`,
-          `원점: 소재 왼쪽 아래, Z0 = 완성 윗면 (소재 윗면 Z${num(top)} → 페이스 밀)`,
+          `${stock.w} × ${stock.h} × ${num(stock.t + top)} (완성 두께 ${stock.t}, 소재 윗면 Z${num(top)}은 페이스 밀로 가공)`,
         ]
-      : ['소재', `${stock.w} × ${stock.h} × ${stock.t}`, '원점: 소재 왼쪽 아래, Z0 = 윗면'],
-    ...(outer ? [['외곽 윤곽', `높이 ${outer.depth}`, `선·원호 ${outer.prims.length}개`]] : []),
-    ...pockets.map((p, i) => [`포켓 ${i + 1}`, `깊이 ${p.depth}`, `선·원호 ${p.prims.length}개`]),
-    ...holes.map((h) => [`Ø${h.d} 드릴`, '관통', `X${h.x} Y${h.y}`]),
+      : ['소재', `${stock.w} × ${stock.h} × ${stock.t}`],
+    ...(outer ? [['외곽 윤곽', `높이 ${outer.depth}`]] : []),
+    ...pockets.map((p, i) => [`포켓 ${i + 1}`, `깊이 ${p.depth}`]),
+    ...holes.map((h) => [`Ø${h.d} 드릴`, `관통, X${h.x} Y${h.y}`]),
   ];
   return (
     <div className="features">
-      <div className="muted">
-        {name}
-        {source && source !== name && ` — ${source}`}
-      </div>
       <table>
         <thead>
           <tr>
             <th>피처</th>
             <th>치수</th>
-            <th>비고</th>
           </tr>
         </thead>
         <tbody>
@@ -141,13 +137,11 @@ function FeatureTable({
           ))}
         </tbody>
       </table>
-      {notes && (
-        <ul className="muted">
-          {notes.map((n) => (
-            <li key={n}>{n}</li>
-          ))}
-        </ul>
-      )}
+      {warnings.map((n) => (
+        <div key={n} className="msg warn">
+          {n}
+        </div>
+      ))}
     </div>
   );
 }

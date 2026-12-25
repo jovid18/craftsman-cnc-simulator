@@ -39,9 +39,9 @@ describe('기계 바꾸기', () => {
   it('탭마다 주소가 있고, 뒤로 가기로 앞 화면에 돌아온다', async () => {
     render(<App />);
     await userEvent.click(machine('선반'));
-    await userEvent.click(tab(/G코드/));
-    expect(location.pathname).toBe(`${BASE}lathe/gcode`);
-    expect(document.title).toBe('G코드 · 선반 시뮬레이터');
+    await userEvent.click(tab(/형상/));
+    expect(location.pathname).toBe(`${BASE}lathe/shape`);
+    expect(document.title).toBe('형상 · 선반 시뮬레이터');
     act(() => history.back());
     await waitFor(() => expect(tab(/도면 입력/)).toHaveAttribute('aria-current', 'page'));
     act(() => history.back());
@@ -49,13 +49,29 @@ describe('기계 바꾸기', () => {
   });
 
   it('주소로 열면 그 화면이 바로 나오고, 없는 주소는 도면 입력으로 간다', () => {
-    history.replaceState(null, '', `${BASE}mill/simulation`);
+    history.replaceState(null, '', `${BASE}mill/edgecam`);
     const first = render(<App />);
-    expect(tab(/가공 시뮬레이션/)).toHaveAttribute('aria-current', 'page');
+    expect(tab(/엣지캠 설정/)).toHaveAttribute('aria-current', 'page');
     first.unmount();
     history.replaceState(null, '', `${BASE}mill/none`);
     render(<App />);
     expect(location.pathname).toBe(`${BASE}mill/drawing`);
+  });
+
+  it('보여 줄 것이 없는 탭은 잠그고, 주소로 들어와도 도면 입력으로 보낸다', async () => {
+    history.replaceState(null, '', `${BASE}mill/gcode`);
+    render(<App />);
+    expect(location.pathname).toBe(`${BASE}mill/drawing`);
+    for (const name of [/형상/, /G코드/, /가공 시뮬레이션/]) expect(tab(name)).toBeDisabled();
+    expect(tab(/엣지캠 설정/)).toBeEnabled();
+    await userEvent.click(screen.getByRole('button', { name: '1번' }));
+    for (const name of [/형상/, /G코드/, /가공 시뮬레이션/]) expect(tab(name)).toBeEnabled();
+
+    await userEvent.click(machine('선반'));
+    expect(tab(/형상/)).toBeEnabled();
+    for (const name of [/G코드/, /가공 시뮬레이션/]) expect(tab(name)).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: '1번' }));
+    for (const name of [/G코드/, /가공 시뮬레이션/]) expect(tab(name)).toBeEnabled();
   });
 
   it('바꿨다가 돌아와도 하던 작업이 남아 있다', async () => {

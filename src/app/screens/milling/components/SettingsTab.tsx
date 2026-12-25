@@ -8,7 +8,7 @@ import { EdgecamGuide } from './EdgecamGuide';
 import { Field, SettingsForm, SettingsState, StockForm, TextField } from './SettingsForm';
 
 // 고친 값은 바로 적용한다. 틀린 값이 있으면 적용하지 않고 까닭을 보여 준다
-export function SettingsTab({ milling, onSimulate }: { milling: Milling; onSimulate: () => void }) {
+export function SettingsTab({ milling }: { milling: Milling }) {
   const { settings, project, changeSettings, changeStock, changeProject } = milling;
   const [draft, setDraft] = useState(settings);
   const [errors, setErrors] = useState<string[]>([]);
@@ -32,15 +32,6 @@ export function SettingsTab({ milling, onSimulate }: { milling: Milling; onSimul
           <div className="row">
             <button type="button" className="small" onClick={() => change(structuredClone(DEF_SET))}>
               교재값으로
-            </button>
-            <button
-              type="button"
-              className="small primary"
-              disabled={!project}
-              title="바뀐 설정으로 만든 G코드를 시뮬레이션"
-              onClick={onSimulate}
-            >
-              가공 시뮬레이션 ▶
             </button>
           </div>
         </div>
