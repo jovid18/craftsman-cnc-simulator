@@ -682,9 +682,21 @@ pre.nc.ncside {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+/* 문제가 많아도 아래의 G코드 목록이 화면 밖으로 밀리지 않게 한다 */
 .checkbox {
-  max-height: 34vh;
+  max-height: max(110px, calc(100vh - 650px));
   overflow: auto;
+}
+.checkbox button.msg {
+  display: block;
+  width: 100%;
+  border: 0;
+  font-weight: inherit;
+  text-align: left;
+  white-space: normal;
+}
+.checkbox button.msg:hover {
+  text-decoration: underline;
 }
 .checkbox summary {
   cursor: pointer;
@@ -845,13 +857,13 @@ textarea.nc {
     cursor: grab;
   }
   canvas.v2d {
-    height: 560px;
+    height: clamp(330px, calc(100vh - 425px), 560px);
     border-radius: 8px;
     background: #fbfcfe;
     border: 1px solid var(--line);
   }
   canvas.model3d {
-    height: 400px;
+    height: clamp(330px, calc(100vh - 390px), 400px);
   }
   .features {
     margin-top: 10px;
@@ -1218,6 +1230,9 @@ textarea.nc {
     padding: 1px 6px;
     font-size: 12px;
     margin-left: 2px;
+  }
+  table.ed td.pitch select {
+    min-width: 62px;
   }
   table.ed td.calc {
     color: var(--muted);

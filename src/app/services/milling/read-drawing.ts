@@ -76,7 +76,7 @@ function listIssues(r: any): ReadIssue[] {
   for (const a of r.sol.apart)
     issues.push({
       ...at(a.P[0], a.P[1]),
-      msg: `치수 ${a.s}: 그림에서는 옆의 점과 같은 높이인데 적힌 치수로는 다릅니다. 적힌 치수를 따랐으니 도면과 비교해 보세요.`,
+      msg: `적힌 치수 ‘${a.s}’: 그림에서는 옆의 점과 같은 높이인데 적힌 치수로는 다릅니다. 적힌 치수를 따랐으니 도면과 비교해 보세요.`,
     });
   for (const a of r.ask)
     issues.push({

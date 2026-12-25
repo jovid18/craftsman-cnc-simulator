@@ -87,7 +87,7 @@ export function PlaybackBar({
               title={`${t.name} 시작 위치로`}
               onClick={() => move(() => sim.seekTool(t.no))}
             >
-              <ToolPill {...t} /> {t.name}
+              <ToolPill no={t.no} pill={t.pill} /> {t.name}
             </button>
           ))}
         </div>

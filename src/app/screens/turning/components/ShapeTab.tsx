@@ -6,7 +6,7 @@ import { DrawingConditions } from './ConditionForm';
 import { ChuckHelper, StepHelper } from './ShapeHelpers';
 import { GrooveTable, SegmentTable, ThreadTable } from './ShapeTables';
 
-export function ShapeTab({ turning }: { turning: Turning }) {
+export function ShapeTab({ turning, next }: { turning: Turning; next: ReactNode }) {
   const { project, geometry, messages, title, notice, changeProject } = turning;
   const canvas = useCanvas((cv) => drawPreview(cv, project, geometry));
   const form = { project, onChange: changeProject };
@@ -16,7 +16,7 @@ export function ShapeTab({ turning }: { turning: Turning }) {
         <Panel title="사용 방법" sub="좌표를 직접 넣을 때" closed>
           <Guide />
         </Panel>
-        <Panel title="기본 조건" sub="길이 · 주서">
+        <Panel title="기본 조건" sub="길이 · 주서 (mm)">
           <DrawingConditions settings={project.s} onChange={(s) => changeProject({ ...project, s })} />
         </Panel>
         <Panel title="1차 가공" sub="척킹부 · 도면 왼쪽을 돌려 물림">
@@ -36,9 +36,12 @@ export function ShapeTab({ turning }: { turning: Turning }) {
         </Panel>
       </div>
       <div className="card right">
-        <h3>
-          형상 <span className="muted">{project.no ? `공개도면 ${project.no}번` : title}</span>
-        </h3>
+        <div className="row spread">
+          <h3>
+            형상 <span className="muted">{project.no ? `공개도면 ${project.no}번` : title}</span>
+          </h3>
+          {next}
+        </div>
         <canvas className="preview" ref={canvas} />
         <div className="legend">
           <span>

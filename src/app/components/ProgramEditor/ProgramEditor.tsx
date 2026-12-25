@@ -17,8 +17,8 @@ export function ProgramEditor({
   label: string;
   fileName: string;
   text: string;
-  /** 줄마다의 설명. 직접 고친 프로그램에는 없다 */
-  notes: string[] | null;
+  /** 줄마다의 설명 */
+  notes: string[];
   edited: boolean;
   isToolChange: RegExp;
   /** null이면 고친 내용을 버리고 형상에서 만든 것으로 돌아간다 */
@@ -55,26 +55,22 @@ export function ProgramEditor({
       </div>
       {edited && (
         <div className="msg info">
-          직접 고친 G코드는 형상이나 절삭 조건을 바꿔도 따라 바뀌지 않습니다. 바꾼 값을 넣으려면 ‘다시 생성’을 누르세요.
+          직접 고친 G코드는 형상이나 설정을 바꿔도 따라 바뀌지 않습니다. 바꾼 값을 넣으려면 ‘다시 생성’을 누르세요.
         </div>
       )}
       {showNotes ? (
         <div className="notes">
-          {notes ? (
-            <table>
-              <tbody>
-                {lines.map((line, i) => (
-                  <tr key={i} className={isToolChange.test(line) ? 'tc' : undefined}>
-                    <td className="ln">{i + 1}</td>
-                    <td className="c">{line}</td>
-                    <td className="n">{notes[i]}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          ) : (
-            <div className="msg warn">직접 수정한 프로그램에는 해설이 표시되지 않습니다.</div>
-          )}
+          <table>
+            <tbody>
+              {lines.map((line, i) => (
+                <tr key={i} className={isToolChange.test(line) ? 'tc' : undefined}>
+                  <td className="ln">{i + 1}</td>
+                  <td className="c">{line}</td>
+                  <td className="n">{notes[i]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       ) : (
         <div className="nceditor">

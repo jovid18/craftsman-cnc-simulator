@@ -19,8 +19,13 @@ export interface Simulation {
   /** 사람이 재생을 멈췄다. 한 줄 실행도 끝낸다 */
   pause(): void;
 }
+// 문제가 있는 G코드 줄 (0부터). op는 선반의 1차·2차 가공이다
+export interface CheckPlace {
+  line: number;
+  op?: 1 | 2;
+}
 // 검사 결과 한 줄
-export type Check = readonly [level: 'ok' | 'warn' | 'err', text: string];
+export type Check = readonly [level: 'ok' | 'warn' | 'err', text: string, at?: CheckPlace];
 
 // 기계 상태 카드에 보일 값
 export interface MachineStatus {

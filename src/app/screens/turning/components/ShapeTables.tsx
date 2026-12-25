@@ -235,7 +235,7 @@ export function ThreadTable({ project, onChange }: TableProps) {
             <tr key={i}>
               <td className="no">{i + 1}</td>
               {cell(i, 'm', 'M')}
-              <td>
+              <td className="pitch">
                 <select aria-label={`${i + 1}번 나사 피치`} value={+t.p} onChange={(e) => edit(i, 'p', e.target.value)}>
                   {[...new Set([...PITCHES, +t.p])]
                     .filter((p) => p > 0)

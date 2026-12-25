@@ -21,19 +21,28 @@ const LEGEND = [
 export interface SimulationInput {
   project: TurningProject;
   texts: ProgramTexts;
-  notes: Record<Operation, string[] | null>;
+  notes: Record<Operation, string[]>;
   geometry: GeneratedPrograms['geo'];
 }
 
 export function SimulationTab({ input, active }: { input: SimulationInput; active: boolean }) {
   const { project, texts, notes, geometry } = input;
   // playFor: 1차에서 이어질 때만 2차를 바로 재생한다. 프로그램이 바뀌면 다시 누를 때까지 기다린다
-  const [stage, setStage] = useState<{ op: Operation; playFor: ProgramTexts | null }>({ op: 1, playFor: null });
+  // jump: 검사 결과에서 다른 단계의 줄을 눌렀을 때 처음 보일 줄
+  const [stage, setStage] = useState<{
+    op: Operation;
+    playFor: ProgramTexts | null;
+    jump?: { line: number; texts: ProgramTexts };
+  }>({ op: 1, playFor: null });
   const [options, setOptions] = useState({ stopAtM00: true, chain: true });
   const [view, setView] = useState<View | null>(null);
   const [flipping, setFlipping] = useState(false);
-  const { op } = stage;
-  const sim = useMemo(() => new TurningSimulation(project, op, texts), [project, op, texts]);
+  const { op, jump } = stage;
+  const sim = useMemo(() => {
+    const next = new TurningSimulation(project, op, texts);
+    if (jump?.texts === texts) next.seekLine(jump.line);
+    return next;
+  }, [project, op, texts, jump]);
   const tools = useMemo(
     () =>
       [...new Set(sim.motions.map((m) => m.tool))].flatMap((no) => {
@@ -58,10 +67,10 @@ export function SimulationTab({ input, active }: { input: SimulationInput; activ
     return () => clearTimeout(id);
   }, [flipping, active, sim, texts]);
 
-  const changeStage = (next: Operation, playFor: ProgramTexts | null = null) => {
+  const changeStage = (next: Operation, playFor: ProgramTexts | null = null, line?: number) => {
     setView(null);
     setFlipping(false);
-    setStage({ op: next, playFor });
+    setStage({ op: next, playFor, jump: line == null ? undefined : { line, texts } });
   };
   const option = (key: keyof typeof options, name: string, tip?: string) => (
     <label className="muted" title={tip}>
@@ -111,6 +120,11 @@ export function SimulationTab({ input, active }: { input: SimulationInput; activ
       status={() => <Status sim={sim} />}
       machine={() => machineStatus(sim)}
       checks={checks}
+      onStage={(at) => {
+        if (!at.op || at.op === op) return false;
+        changeStage(at.op, null, at.line);
+        return true;
+      }}
       legend={[...LEGEND]}
       lines={sim.lines}
       notes={notes[op]}

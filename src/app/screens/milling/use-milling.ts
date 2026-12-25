@@ -5,6 +5,7 @@ import { cancelTask, runTask } from '@/app/libs/worker';
 import type { MillingProject, MillingSettings } from '@/app/models/milling-project';
 import presets from '@/app/models/milling-presets.json';
 import type { MillingBuild, MillingProgram } from '@/app/services/milling/build';
+import { notesAfterEdit } from '@/app/services/edited-notes';
 import { explainLines } from '@/app/services/milling/nc-notes';
 import { wrongMillingDrawing } from '@/app/services/milling/read-drawing';
 import { checkStock, type StockSize, withStock } from '@/app/services/milling/setting-rules';
@@ -22,6 +23,7 @@ interface LastWork {
   title: string;
   preset: number;
   project: MillingProject;
+  edit?: string | null;
 }
 interface Work {
   project: MillingProject | null;
@@ -87,8 +89,9 @@ export function useMilling() {
 
   // 항상 빈 화면에서 시작하고, 지난 작업은 [이어서 하기]로만 연다
   useEffect(() => {
-    if (project) saveJson(LAST_WORK_KEY, drawing.hold ? null : { title: work.title, preset: work.preset, project });
-  }, [project, work.title, work.preset, drawing.hold]);
+    if (project)
+      saveJson(LAST_WORK_KEY, drawing.hold ? null : { title: work.title, preset: work.preset, project, edit });
+  }, [project, work.title, work.preset, edit, drawing.hold]);
 
   // 형상이나 설정이 바뀐 뒤 새 G코드가 나올 때까지는 앞의 결과를 보여 주지 않는다
   const current = built && built.project === project && built.settings === settings ? built.build : null;
@@ -114,7 +117,11 @@ export function useMilling() {
 
   const edited = checked && checked.of === generated && checked.edit === edit ? checked : null;
   const program = edit == null ? generated : (edited?.program ?? null);
-  const notes = useMemo(() => (generated && edit == null ? explainLines(generated) : null), [generated, edit]);
+  const notes = useMemo(() => {
+    if (!generated) return [];
+    const made = explainLines(generated);
+    return edit == null ? made : notesAfterEdit(generated.lines, made, edit.split(/\r?\n/));
+  }, [generated, edit]);
 
   const replace = (next: Partial<Work>) => {
     drawing.close();
@@ -194,7 +201,9 @@ export function useMilling() {
     building: project != null && current == null,
     checking: generated != null && edit != null && !edited,
     /** 새로 열면 사라지는, 사람이 직접 고친 내용이 있다 */
-    dirty: work.touched || edit != null,
+    dirty: work.touched || edit != null || drawing.fixes.length > 0,
+    /** 도면을 다시 읽으면 사라지는 내용이 있다. 고친 숫자는 다시 읽어도 남는다 */
+    edited: work.touched || edit != null,
     lastWork: lastWork?.project ? lastWork : null,
     openPreset,
     openFile,

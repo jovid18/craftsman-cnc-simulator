@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReadResult } from '@/app/models/drawing';
 import { ReadPanel } from './ReadPanel';
@@ -14,7 +14,7 @@ const read: ReadResult<unknown> = {
   project: {},
 };
 const setup = (next: Partial<ReadResult<unknown>> = {}) => {
-  const props = { onFix: vi.fn(), onUndo: vi.fn(), onConfirm: vi.fn(), onFocusLabel: vi.fn() };
+  const props = { onFix: vi.fn(async () => true), onUndo: vi.fn(), onConfirm: vi.fn(), onFocusLabel: vi.fn() };
   render(<ReadPanel read={{ ...read, ...next }} fixes={[]} confirmed={false} {...props} />);
   return props;
 };
@@ -42,4 +42,13 @@ it('읽지 못한 도면에는 확인 버튼이 없다', () => {
   setup({ fail: '밀링 도면입니다', issues: [] });
   expect(screen.getByText('밀링 도면입니다', { exact: false })).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: /G코드/ })).not.toBeInTheDocument();
+});
+
+it('고치지 않기로 하면 원래 숫자로 돌아간다', async () => {
+  const { onFix } = setup();
+  onFix.mockResolvedValue(false);
+  const input = screen.getByLabelText('읽은 숫자 1');
+  await userEvent.clear(input);
+  await userEvent.type(input, '36{Enter}');
+  await waitFor(() => expect(input).toHaveValue('35'));
 });

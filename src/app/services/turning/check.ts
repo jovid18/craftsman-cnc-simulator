@@ -56,20 +56,20 @@ export function checkTurning(
   geometry: GeneratedPrograms['geo'],
 ): Check[] {
   const found: Check[] = [];
-  const hits: string[] = [];
+  const hits: Check[] = [];
   let under = 0,
     over = 0;
   for (const op of [1, 2] as Operation[]) {
     const sim = new TurningSimulation(project, op, texts);
     sim.end();
-    hits.push(...sim.hits.map((h) => `${op}차 ${h.line + 1}행: ${h.msg}`));
-    found.push(...sim.warnings.map((w): Check => ['warn', `${op}차 ${w.line + 1}행: ${w.msg}`]));
+    hits.push(...sim.hits.map((h): Check => ['err', `${op}차 ${h.line + 1}행: ${h.msg}`, { op, line: h.line }]));
+    found.push(...sim.warnings.map((w): Check => ['warn', `${op}차 ${w.line + 1}행: ${w.msg}`, { op, line: w.line }]));
     const gap = compareShape(sim, geometry[`g${op}`].prims);
     under = Math.max(under, gap.under);
     over = Math.max(over, gap.over);
   }
   return [
-    ...(hits.length ? hits.map((h): Check => ['err', h]) : [['ok', '급속이송(G00) 중 충돌 없음'] as Check]),
+    ...(hits.length ? hits : [['ok', '급속이송(G00) 중 충돌 없음'] as Check]),
     under > 0 ? ['warn', `미절삭 (최대 ${under.toFixed(2)} mm 남음)`] : ['ok', '미절삭 없음'],
     over > 0 ? ['err', `과절삭 (최대 ${over.toFixed(2)} mm) — 형상 안쪽을 깎음`] : ['ok', '과절삭 없음'],
     ...found,
