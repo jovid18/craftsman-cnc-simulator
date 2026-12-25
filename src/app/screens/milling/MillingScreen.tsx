@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { DrawingTab } from '@/app/components/DrawingTab';
 import { Tabs } from '@/app/components/Tabs';
+import { type MillingTab, ROUTES } from '@/app/models/routes';
 import { GcodeTab } from './components/GcodeTab';
 import { ModelTab } from './components/ModelTab';
 import { PresetThumbnail } from './components/PresetThumbnail';
@@ -10,19 +11,17 @@ import { SettingsTab } from './components/SettingsTab';
 import { SimulationTab } from './components/SimulationTab';
 import { MILLING_PRESETS, useMilling } from './use-milling';
 
-const TABS = [
-  ['drawing', '① 도면 입력'],
-  ['model', '② 모델링'],
-  ['settings', '③ 엣지캠 설정'],
-  ['nc', '④ G코드'],
-  ['simulation', '⑤ 가공 시뮬레이션'],
-] as const;
-type Tab = (typeof TABS)[number][0];
-
 const THUMBNAILS = MILLING_PRESETS.map((p, i) => <PresetThumbnail key={i} project={p} />);
 
-export function MillingScreen({ active }: { active: boolean }) {
-  const [tab, setTab] = useState<Tab>('drawing');
+export function MillingScreen({
+  active,
+  tab,
+  setTab,
+}: {
+  active: boolean;
+  tab: MillingTab;
+  setTab: (tab: MillingTab) => void;
+}) {
   const [choosing, setChoosing] = useState(false);
   const milling = useMilling();
   const { drawing, program, project, lastWork, error } = milling;
@@ -30,12 +29,33 @@ export function MillingScreen({ active }: { active: boolean }) {
   const openFile = async (file: File) => {
     const next = await milling.openFile(file);
     if (next === 'model') setChoosing(true);
-    if (next === 'shape') setTab('model');
+    if (next === 'shape') setTab('shape');
   };
-  const status = <ProgramStatus milling={milling} onGoToDrawing={() => setTab('drawing')} />;
+  // 새로고침해도 보고 있던 화면에서 바로 이어서 할 수 있다
+  const resume = lastWork && !project && !drawing.source && (
+    <div className="msg info">
+      지난번에 하던 작업이 있습니다.{' '}
+      <button
+        type="button"
+        className="small"
+        onClick={() => {
+          milling.resume();
+          if (tab === 'drawing') setTab('shape');
+        }}
+      >
+        이어서 하기 ({lastWork.title})
+      </button>
+    </div>
+  );
+  const status = (
+    <>
+      {resume}
+      <ProgramStatus milling={milling} onGoToDrawing={() => setTab('drawing')} />
+    </>
+  );
   return (
     <div className="milling" hidden={!active}>
-      <Tabs tabs={TABS} current={tab} onChange={setTab} />
+      <Tabs tabs={ROUTES.milling.tabs} current={tab} onChange={setTab} />
       <main>
         <section hidden={tab !== 'drawing'}>
           <DrawingTab
@@ -58,40 +78,26 @@ export function MillingScreen({ active }: { active: boolean }) {
             preset={milling.preset}
             onPreset={(no) => {
               milling.openPreset(no);
-              setTab('model');
+              setTab('shape');
             }}
             onFile={(file) => void openFile(file)}
             onConfirm={() => {
               drawing.confirm();
-              setTab('nc');
+              setTab('gcode');
             }}
             onClose={milling.close}
           >
-            {lastWork && !project && (
-              <div className="msg info">
-                지난번에 하던 작업이 있습니다.{' '}
-                <button
-                  type="button"
-                  className="small"
-                  onClick={() => {
-                    milling.resume();
-                    setTab('model');
-                  }}
-                >
-                  이어서 하기 ({lastWork.title})
-                </button>
-              </div>
-            )}
+            {resume}
           </DrawingTab>
         </section>
-        <section hidden={tab !== 'model'}>
+        <section hidden={tab !== 'shape'}>
           {status}
           {project && <ModelTab project={project} program={program} />}
         </section>
-        <section hidden={tab !== 'settings'}>
+        <section hidden={tab !== 'edgecam'}>
           <SettingsTab milling={milling} onSimulate={() => setTab('simulation')} />
         </section>
-        <section hidden={tab !== 'nc'}>
+        <section hidden={tab !== 'gcode'}>
           {status}
           {program && <GcodeTab program={program} />}
         </section>
