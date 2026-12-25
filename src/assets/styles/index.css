@@ -279,6 +279,9 @@ nav.tabs button {
   font-weight: 600;
   color: var(--muted);
 }
+nav.tabs button.common {
+  margin-left: auto;
+}
 nav.tabs button:disabled {
   opacity: 0.45;
   cursor: not-allowed;

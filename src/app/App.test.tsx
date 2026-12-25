@@ -1,6 +1,7 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from './App';
+import { normalizeProject } from './services/turning/project';
 import expectedMilling from './services/preset-gcode/milling.json';
 
 const BASE = import.meta.env.BASE_URL;
@@ -107,6 +108,17 @@ describe('밀링 화면', () => {
     expect(await screen.findByLabelText('G코드', {}, { timeout: 30_000 })).toBeInTheDocument();
   });
 
+  it('도면마다 다른 값은 형상에, 모든 도면에 쓰는 값은 엣지캠 설정에 있다', async () => {
+    render(<App />);
+    await userEvent.click(screen.getByRole('button', { name: '1번' }));
+    expect(screen.getByLabelText(/프로그램 번호 O/)).toBeVisible();
+    const drill = screen.getByLabelText('드릴 번호');
+    expect(drill).not.toBeVisible();
+    await userEvent.click(tab(/엣지캠 설정/));
+    expect(drill).toBeVisible();
+    expect(screen.getByLabelText(/프로그램 번호 O/)).not.toBeVisible();
+  });
+
   it('틀린 설정은 적용하지 않고 까닭을 보여 준다', async () => {
     render(<App />);
     await userEvent.click(tab(/엣지캠 설정/));
@@ -148,6 +160,42 @@ describe('선반 화면', () => {
     await userEvent.click(screen.getByRole('button', { name: '2번' }));
     await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: '열기' }));
     await waitFor(() => expect(screen.getByText('공개도면 2번')).toBeVisible());
+  });
+
+  it('절삭 조건은 다른 도면을 열거나 다시 들어와도 남는다', async () => {
+    await openPreset(1);
+    await userEvent.click(tab(/절삭 조건/));
+    const speed = screen.getByLabelText('황삭 S');
+    await userEvent.clear(speed);
+    await userEvent.type(speed, '150{Enter}');
+    await userEvent.click(tab(/도면 입력/));
+    await userEvent.click(screen.getByRole('button', { name: '2번' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByLabelText<HTMLTextAreaElement>('2차 G코드').value).toContain('S150');
+    cleanup();
+    render(<App />);
+    expect(screen.getByLabelText('황삭 S')).toHaveValue(150);
+    await userEvent.click(tab(/절삭 조건/));
+    await userEvent.click(screen.getByRole('button', { name: '기본값으로' }));
+    expect(screen.getByLabelText('황삭 S')).toHaveValue(180);
+  });
+
+  it('조건이 형상과 함께 저장된 예전 작업에서 조건을 이어받는다', async () => {
+    const old = normalizeProject({ s: { smax: 1500, partL: 97 }, op1: {}, op2: {} });
+    localStorage.setItem('cncLathePrj', JSON.stringify(old));
+    history.replaceState(null, '', `${BASE}lathe/conditions`);
+    render(<App />);
+    expect(screen.getByLabelText('G50 최고 회전수')).toHaveValue(1500);
+    expect(screen.getByLabelText('제품 전체 길이')).toHaveValue(97);
+  });
+
+  it('조건이 다른 좌표 파일을 열면 지금 조건을 쓴다고 알린다', async () => {
+    history.replaceState(null, '', `${BASE}lathe/drawing`);
+    render(<App />);
+    const input = document.querySelector<HTMLInputElement>('.turning input[type=file]')!;
+    await userEvent.upload(input, new File([JSON.stringify({ s: { smax: 1500 }, op2: {} })], 'a.json'));
+    await waitFor(() => expect(tab(/형상/)).toHaveAttribute('aria-current', 'page'));
+    expect(screen.getAllByText(/지금의 ⚙ 절삭 조건으로/).some((e) => !e.closest('[hidden]'))).toBe(true);
   });
 
   it('G코드를 고치면 표시하고, 다시 생성하면 돌아온다', async () => {
@@ -202,10 +250,10 @@ describe('밀링과 선반의 화면 구성', () => {
     return [a, look()] as const;
   };
 
-  it('탭 이름과 순서가 같다. 엣지캠 설정은 밀링에만 있다', async () => {
+  it('탭 이름과 순서가 같다. 함께 쓰는 설정만 이름이 다르다', async () => {
     const names = () => visible('nav.tabs button').map((t) => t.replace(/^\S+ /, ''));
     const [milling, turning] = await both(/G코드/, names);
-    expect(milling.filter((t) => t !== '엣지캠 설정')).toEqual(turning);
+    expect(milling.map((t) => (t === '엣지캠 설정' ? '절삭 조건' : t))).toEqual(turning);
   });
 
   it('시뮬레이션의 카드·선택·단추·속도가 같다', async () => {

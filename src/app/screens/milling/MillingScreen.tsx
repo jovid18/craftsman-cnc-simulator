@@ -54,6 +54,7 @@ export function MillingScreen({
       <Tabs
         tabs={ROUTES.milling.tabs}
         current={tab}
+        common="edgecam"
         locked={{ shape: noShape, gcode: noCode, simulation: noCode }}
         onChange={setTab}
       />
@@ -109,7 +110,7 @@ export function MillingScreen({
         </section>
         <section hidden={tab !== 'shape'}>
           {status}
-          {project && <ModelTab project={project} program={generated} />}
+          {project && <ModelTab project={project} program={generated} milling={milling} />}
         </section>
         <section hidden={tab !== 'edgecam'}>
           <SettingsTab milling={milling} />

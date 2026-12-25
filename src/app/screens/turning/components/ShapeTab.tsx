@@ -2,12 +2,12 @@ import type { ReactNode } from 'react';
 import { useCanvas } from '@/app/hooks/use-canvas';
 import { drawPreview } from '@/app/services/turning/preview';
 import type { Turning } from '../use-turning';
-import { BasicConditions, CuttingConditions } from './ConditionForm';
+import { DrawingConditions } from './ConditionForm';
 import { ChuckHelper, StepHelper } from './ShapeHelpers';
 import { GrooveTable, SegmentTable, ThreadTable } from './ShapeTables';
 
 export function ShapeTab({ turning }: { turning: Turning }) {
-  const { project, geometry, messages, title, changeProject } = turning;
+  const { project, geometry, messages, title, notice, changeProject } = turning;
   const canvas = useCanvas((cv) => drawPreview(cv, project, geometry));
   const form = { project, onChange: changeProject };
   return (
@@ -16,11 +16,8 @@ export function ShapeTab({ turning }: { turning: Turning }) {
         <Panel title="사용 방법" sub="좌표를 직접 넣을 때" closed>
           <Guide />
         </Panel>
-        <Panel title="기본 조건" sub="소재 · 길이 · 주서">
-          <BasicConditions {...form} />
-        </Panel>
-        <Panel title="공구 · 절삭 조건" sub="T01 황삭 · T03 정삭 · T05 홈 · T07 나사" closed>
-          <CuttingConditions {...form} />
+        <Panel title="기본 조건" sub="길이 · 주서">
+          <DrawingConditions settings={project.s} onChange={(s) => changeProject({ ...project, s })} />
         </Panel>
         <Panel title="1차 가공" sub="척킹부 · 도면 왼쪽을 돌려 물림">
           <ChuckHelper {...form} />
@@ -54,6 +51,7 @@ export function ShapeTab({ turning }: { turning: Turning }) {
           <span>①②… 형상 표의 점 번호</span>
         </div>
         <div className="msgs">
+          {notice && <div className={`msg ${notice.level}`}>{notice.text}</div>}
           {messages
             .filter(([level]) => level !== 'ok')
             .map(([level, text], i) => (

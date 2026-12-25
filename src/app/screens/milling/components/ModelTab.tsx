@@ -6,6 +6,8 @@ import { num } from '@/app/services/milling/gcode';
 import { GLView, type Vec3 } from '@/app/services/milling/gl-view';
 import { type CanvasToPart, view2d } from '@/app/services/milling/plan-view';
 import { makeStock } from '@/app/services/milling/stock';
+import type { Milling } from '../use-milling';
+import { DrawingForm } from './DrawingForm';
 
 // 바탕 · 보스 · 포켓 · 드릴
 const FEATURE_COLORS: Vec3[] = [
@@ -15,7 +17,15 @@ const FEATURE_COLORS: Vec3[] = [
   [0.85, 0.27, 0.18],
 ];
 
-export function ModelTab({ project, program }: { project: MillingProject; program: MillingProgram | null }) {
+export function ModelTab({
+  project,
+  program,
+  milling,
+}: {
+  project: MillingProject;
+  program: MillingProgram | null;
+  milling: Milling;
+}) {
   const [mouse, setMouse] = useState('');
   const toPart = useRef<CanvasToPart | null>(null);
   const plan = useCanvas((cv) => {
@@ -52,6 +62,7 @@ export function ModelTab({ project, program }: { project: MillingProject; progra
           </span>
           <span>＋ 원점(소재 왼쪽 아래, Z0=윗면)</span>
         </div>
+        <DrawingForm project={project} milling={milling} />
       </div>
       <div className="card">
         <h3>

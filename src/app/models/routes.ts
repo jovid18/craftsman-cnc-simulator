@@ -5,9 +5,9 @@ export const ROUTES = {
     tabs: [
       ['drawing', '① 도면 입력'],
       ['shape', '② 형상'],
-      ['edgecam', '③ 엣지캠 설정'],
-      ['gcode', '④ G코드'],
-      ['simulation', '⑤ 가공 시뮬레이션'],
+      ['gcode', '③ G코드'],
+      ['simulation', '④ 가공 시뮬레이션'],
+      ['edgecam', '⚙ 엣지캠 설정'],
     ],
   },
   turning: {
@@ -17,6 +17,7 @@ export const ROUTES = {
       ['shape', '② 형상'],
       ['gcode', '③ G코드'],
       ['simulation', '④ 가공 시뮬레이션'],
+      ['conditions', '⚙ 절삭 조건'],
     ],
   },
 } as const;
