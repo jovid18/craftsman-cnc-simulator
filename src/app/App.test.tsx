@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { App } from './App';
 import { normalizeProject } from './services/turning/project';
 import expectedMilling from './services/preset-gcode/milling.json';
+import expectedTurning from './services/preset-gcode/turning.json';
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -249,6 +250,89 @@ describe('선반 화면', () => {
   });
 });
 
+describe('선반 직접 작성', () => {
+  const start = async () => {
+    history.replaceState(null, '', `${BASE}lathe/drawing`);
+    render(<App />);
+    await userEvent.click(screen.getByRole('button', { name: '직접 작성' }));
+    await userEvent.click(screen.getByRole('button', { name: '1번' }));
+  };
+  const own = (op: number) => screen.getByLabelText<HTMLTextAreaElement>(`내가 쓴 ${op}차 G코드`);
+  const fill = (op: number, value: string) => fireEvent.change(own(op), { target: { value } });
+  const answer = expectedTurning[0].op2.join('\n');
+  const button = (name: string) => screen.getByRole('button', { name });
+
+  it('빈 칸에서 시작하고, 정답과 좌표는 보이지 않는다', async () => {
+    await start();
+    expect(tab(/G코드/)).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('img', { name: '연습용 도면' })).toHaveTextContent('M28×1.5');
+    expect(own(1)).toHaveValue('');
+    expect(own(2)).toHaveValue('');
+    expect(button('검사')).toBeDisabled();
+    for (const name of [/형상/, /가공 시뮬레이션/]) expect(tab(name)).toBeDisabled();
+    expect(document.querySelector('.turning')).not.toHaveTextContent('G76 X26.22');
+  });
+
+  it('검사를 눌러야 결과가 나오고, 결과를 누르면 그 줄로 간다', async () => {
+    // 최신 Chrome처럼 Promise를 돌려준다. 효과 함수가 이것을 반환하면 화면이 죽는다
+    Element.prototype.scrollIntoView = () => Promise.resolve();
+    await start();
+    fill(2, answer.replace('X42.', 'X42'));
+    expect(screen.queryByText(/소수점이 없습니다/)).not.toBeInTheDocument();
+    await userEvent.click(button('검사'));
+    expect(screen.getByText('1차는 비어 있어 검사하지 않았습니다.')).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: /소수점이 없습니다/ }));
+    const area = own(2);
+    expect(area).toBeVisible();
+    expect(own(1)).not.toBeVisible();
+    expect(area).toHaveFocus();
+    expect(area.value.slice(area.selectionStart, area.selectionEnd)).toBe('X42');
+    fill(2, answer);
+    expect(screen.getByText(/다시 누르세요/)).toBeVisible();
+    await userEvent.click(button('검사'));
+    expect(screen.getByText(/검사 \d+개 모두 정상/)).toBeVisible();
+  });
+
+  it('검사한 G코드를 시뮬레이션하고, 쓴 단계부터 보여 준다', async () => {
+    await start();
+    fill(2, answer);
+    await userEvent.click(button('검사'));
+    await userEvent.click(tab(/가공 시뮬레이션/));
+    expect(screen.getByLabelText('가공 단계')).toHaveValue('2');
+    expect(screen.getByLabelText('G코드 줄')).toHaveTextContent('G76 X26.22');
+  });
+
+  it('정답은 묻고 나서 열고, 쓴 내용은 그대로 둔다', async () => {
+    await start();
+    fill(2, 'G28 U0. W0.');
+    await userEvent.click(button('정답 열기'));
+    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: '정답 열기' }));
+    await userEvent.click(button('2차 가공'));
+    expect(screen.getByText('G76 X26.22 Z-32. P890 Q350 F1.5')).toBeVisible();
+    await userEvent.click(button('도면'));
+    expect(screen.getByRole('img', { name: '연습용 도면' })).toBeVisible();
+    expect(own(2)).toHaveValue('G28 U0. W0.');
+    expect(tab(/형상/)).toBeEnabled();
+    await userEvent.click(button('정답 가리기'));
+    expect(screen.queryByText('G76 X26.22 Z-32. P890 Q350 F1.5')).not.toBeInTheDocument();
+  });
+
+  it('쓴 내용은 도면마다 남아, 다른 번호에 갔다가 와도 이어서 쓴다', async () => {
+    await start();
+    fill(2, 'G28 U0. W0.');
+    cleanup();
+    render(<App />);
+    expect(own(2)).toHaveValue('G28 U0. W0.');
+    await userEvent.click(tab(/도면 입력/));
+    await userEvent.click(button('2번'));
+    expect(own(2)).toHaveValue('');
+    fill(2, 'G50 S2000');
+    await userEvent.click(tab(/도면 입력/));
+    await userEvent.click(button('1번'));
+    expect(own(2)).toHaveValue('G28 U0. W0.');
+  });
+});
+
 // 밀링과 선반은 화면 구성이 같아야 한다. 한쪽에만 있는 것은 여기에 까닭과 함께 적는다
 describe('밀링과 선반의 화면 구성', () => {
   const visible = (selector: string) =>
@@ -276,6 +360,15 @@ describe('밀링과 선반의 화면 구성', () => {
     const names = () => visible('nav.tabs button').map((t) => t.replace(/^\S+ /, ''));
     const [milling, turning] = await both(/G코드/, names);
     expect(milling.map((t) => (t === '엣지캠 설정' ? '절삭 조건' : t))).toEqual(turning);
+  });
+
+  // 선반은 시험에서 G코드를 손으로 써야 하고, 밀링은 CAM을 써도 된다
+  it('직접 작성은 선반에만 있다', async () => {
+    history.replaceState(null, '', `${BASE}mill/drawing`);
+    render(<App />);
+    expect(visible('main button')).not.toContain('직접 작성');
+    await userEvent.click(machine('선반'));
+    expect(visible('main button')).toContain('직접 작성');
   });
 
   it('형상과 G코드에서 다음 단계로 가는 단추가 같다', async () => {

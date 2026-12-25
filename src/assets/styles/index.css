@@ -728,6 +728,130 @@ pre.nc.ncside {
 .joinbar b {
   color: var(--ink);
 }
+/* 연습용 도면. 길이의 단위는 도면의 mm다 */
+.sheet {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #fff;
+}
+.sheet path {
+  fill: none;
+  stroke: #1b2230;
+  stroke-width: 0.15;
+}
+.sheet .body {
+  fill: #f4f6f9;
+  stroke-width: 0.45;
+}
+.sheet .edge {
+  stroke-width: 0.25;
+}
+.sheet .axis {
+  stroke: #d9485f;
+  stroke-dasharray: 5 1 1 1;
+}
+.sheet .ext {
+  stroke: #9aa3b2;
+}
+.sheet .arrow {
+  fill: #1b2230;
+  stroke: none;
+}
+.sheet text {
+  fill: #1b2230;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 1.1;
+}
+.sheet .note {
+  text-anchor: start;
+  fill: #55627a;
+}
+/* 선반의 직접 작성 */
+.modepicker {
+  margin: 10px 0;
+}
+.modepicker button[aria-pressed='true'] {
+  background: #2f7bf5;
+  border-color: #2f7bf5;
+  color: #fff;
+}
+.writebar {
+  position: sticky;
+  top: 64px;
+  z-index: 2;
+  margin-bottom: 14px;
+}
+.choice button[aria-pressed='true'] {
+  background: #2f7bf5;
+  border-color: #2f7bf5;
+  color: #fff;
+}
+/* 도면, 검사 결과, 코드가 한 화면에 들어온다 */
+.writecode > * {
+  height: calc(100vh - 282px);
+  min-height: 400px;
+}
+.writeside {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.writeside .nccol {
+  flex: 1;
+  min-height: 200px;
+}
+.writeresult .card {
+  padding: 6px 10px;
+}
+.writeresult h3 {
+  display: none;
+}
+.writeresult .msg {
+  margin: 3px 0;
+  padding: 3px 10px;
+}
+.writeresult .checkbox {
+  max-height: max(146px, calc(50vh - 234px));
+}
+.writearea,
+.paper,
+.writecode .notes {
+  flex: 1;
+  min-height: 0;
+}
+.writearea .nceditor {
+  height: 100%;
+  resize: none;
+}
+.paper {
+  overflow: auto;
+  background: #fff;
+}
+.paper img {
+  display: block;
+  width: 100%;
+}
+/* 누르면 그 줄로 간다는 표시 */
+.checkbox button.msg::after {
+  content: '줄 보기 ›';
+  float: right;
+  margin-left: 10px;
+  font-size: 12px;
+  opacity: 0.75;
+}
+.given {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
 .nccol {
   border: 1px solid var(--line);
   border-radius: 12px;
