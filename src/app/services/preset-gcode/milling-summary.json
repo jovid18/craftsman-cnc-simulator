@@ -1,0 +1,332 @@
+[
+  {
+    "blocks": [
+      { "tool": 1, "name": "센터드릴", "desc": "센터드릴 G81", "start": 3, "end": 12 },
+      { "tool": 3, "name": "드릴", "desc": "펙드릴 G83", "start": 13, "end": 22 },
+      { "tool": 5, "name": "엔드밀", "desc": "황삭(동심원) 외곽·포켓", "start": 23, "end": 292 }
+    ],
+    "paths": {
+      "outer": { "offs": [11, 6, 5], "startX": -8 },
+      "pockets": [{ "offs": [6, 5], "loops": 2, "entry": [35, 35], "open": false }]
+    },
+    "warn": []
+  },
+  {
+    "blocks": [
+      { "tool": 1, "name": "센터드릴", "desc": "센터드릴 G81", "start": 3, "end": 12 },
+      { "tool": 3, "name": "드릴", "desc": "펙드릴 G83", "start": 13, "end": 22 },
+      { "tool": 5, "name": "엔드밀", "desc": "황삭(동심원) 외곽·포켓", "start": 23, "end": 278 }
+    ],
+    "paths": {
+      "outer": { "offs": [11, 6, 5], "startX": -6 },
+      "pockets": [{ "offs": [6, 5], "loops": 2, "entry": [34.5, 35], "open": false }]
+    },
+    "warn": []
+  },
+  {
+    "blocks": [
+      { "tool": 1, "name": "센터드릴", "desc": "센터드릴 G81", "start": 3, "end": 12 },
+      { "tool": 3, "name": "드릴", "desc": "펙드릴 G83", "start": 13, "end": 22 },
+      { "tool": 5, "name": "엔드밀", "desc": "황삭(동심원) 외곽·포켓", "start": 23, "end": 302 }
+    ],
+    "paths": { "outer": { "offs": [11, 6, 5], "startX": -8.5 }, "pockets": [] },
+    "warn": []
+  },
+  {
+    "blocks": [
+      { "tool": 1, "name": "센터드릴", "desc": "센터드릴 G81", "start": 3, "end": 12 },
+      { "tool": 3, "name": "드릴", "desc": "펙드릴 G83", "start": 13, "end": 22 },
+      { "tool": 5, "name": "엔드밀", "desc": "황삭(동심원) 외곽·포켓", "start": 23, "end": 326 }
+    ],
+    "paths": { "outer": { "offs": [11, 6, 5], "startX": 1.5 }, "pockets": [] },
+    "warn": []
+  },
+  {
+    "blocks": [
+      { "tool": 1, "name": "센터드릴", "desc": "센터드릴 G81", "start": 3, "end": 12 },
+      { "tool": 3, "name": "드릴", "desc": "펙드릴 G83", "start": 13, "end": 22 },
+      { "tool": 5, "name": "엔드밀", "desc": "황삭(동심원) 외곽·포켓", "start": 23, "end": 214 }
+    ],
+    "paths": {
+      "outer": { "offs": [16, 11, 6, 5], "startX": -12 },
+      "pockets": [{ "offs": [11, 6, 5], "loops": 3, "entry": [35, 35], "open": false }]
+    },
+    "warn": []
+  },
+  {
+    "blocks": [
+      { "tool": 1, "name": "센터드릴", "desc": "센터드릴 G81", "start": 3, "end": 12 },
+      { "tool": 3, "name": "드릴", "desc": "펙드릴 G83", "start": 13, "end": 22 },
+      { "tool": 5, "name": "엔드밀", "desc": "황삭(동심원) 외곽·포켓", "start": 23, "end": 324 }
+    ],
+    "paths": { "outer": { "offs": [11, 6, 5], "startX": -3 }, "pockets": [] },
+    "warn": []
+  },
+  {
+    "blocks": [
+      { "tool": 1, "name": "센터드릴", "desc": "센터드릴 G81", "start": 3, "end": 12 },
+      { "tool": 3, "name": "드릴", "desc": "펙드릴 G83", "start": 13, "end": 22 },
+      { "tool": 5, "name": "엔드밀", "desc": "황삭(동심원) 외곽·포켓", "start": 23, "end": 282 }
+    ],
+    "paths": { "outer": { "offs": [11, 6, 5], "startX": -11 }, "pockets": [] },
+    "warn": []
+  },
+  {
+    "blocks": [
+      { "tool": 1, "name": "센터드릴", "desc": "센터드릴 G81", "start": 3, "end": 12 },
+      { "tool": 3, "name": "드릴", "desc": "펙드릴 G83", "start": 13, "end": 22 },
+      { "tool": 5, "name": "엔드밀", "desc": "황삭(동심원) 외곽·포켓", "start": 23, "end": 288 }
+    ],
+    "paths": {
+      "outer": { "offs": [11, 6, 5], "startX": -6 },
+      "pockets": [{ "offs": [6, 5], "loops": 2, "entry": [35, 34.5], "open": false }]
+    },
+    "warn": []
+  },
+  {
+    "blocks": [
+      { "tool": 1, "name": "센터드릴", "desc": "센터드릴 G81", "start": 3, "end": 12 },
+      { "tool": 3, "name": "드릴", "desc": "펙드릴 G83", "start": 13, "end": 22 },
+      { "tool": 5, "name": "엔드밀", "desc": "황삭(동심원) 외곽·포켓", "start": 23, "end": 139 }
+    ],
+    "paths": { "outer": { "offs": [11, 6, 5], "startX": -6 }, "pockets": [] },
+    "warn": []
+  },
+  {
+    "blocks": [
+      { "tool": 1, "name": "센터드릴", "desc": "센터드릴 G81", "start": 3, "end": 12 },
+      { "tool": 3, "name": "드릴", "desc": "펙드릴 G83", "start": 13, "end": 22 },
+      { "tool": 5, "name": "엔드밀", "desc": "황삭(동심원) 외곽·포켓", "start": 23, "end": 308 }
+    ],
+    "paths": { "outer": { "offs": [11, 6, 5], "startX": -7 }, "pockets": [] },
+    "warn": []
+  },
+  {
+    "blocks": [
+      { "tool": 1, "name": "센터드릴", "desc": "센터드릴 G81", "start": 3, "end": 12 },
+      { "tool": 3, "name": "드릴", "desc": "펙드릴 G83", "start": 13, "end": 22 },
+      { "tool": 5, "name": "엔드밀", "desc": "황삭(동심원) 외곽·포켓", "start": 23, "end": 264 }
+    ],
+    "paths": {
+      "outer": { "offs": [11, 6, 5], "startX": -8 },
+      "pockets": [{ "offs": [11, 6, 5], "loops": 3, "entry": [35, 34.5], "open": false }]
+    },
+    "warn": []
+  },
+  {
+    "blocks": [
+      { "tool": 1, "name": "센터드릴", "desc": "센터드릴 G81", "start": 3, "end": 12 },
+      { "tool": 3, "name": "드릴", "desc": "펙드릴 G83", "start": 13, "end": 22 },
+      { "tool": 5, "name": "엔드밀", "desc": "황삭(동심원) 외곽·포켓", "start": 23, "end": 372 }
+    ],
+    "paths": {
+      "outer": { "offs": [31, 26, 21, 16, 11, 6, 5], "startX": -25 },
+      "pockets": [{ "offs": [6, 5], "loops": 2, "entry": [50, 37], "open": false }]
+    },
+    "warn": []
+  },
+  {
+    "blocks": [
+      { "tool": 1, "name": "센터드릴", "desc": "센터드릴 G81", "start": 3, "end": 12 },
+      { "tool": 3, "name": "드릴", "desc": "펙드릴 G83", "start": 13, "end": 22 },
+      { "tool": 5, "name": "엔드밀", "desc": "황삭(동심원) 외곽·포켓", "start": 23, "end": 242 }
+    ],
+    "paths": {
+      "outer": { "offs": [11, 6, 5], "startX": -3 },
+      "pockets": [{ "offs": [6, 5], "loops": 2, "entry": [45, 34.5], "open": false }]
+    },
+    "warn": []
+  },
+  {
+    "blocks": [
+      { "tool": 1, "name": "센터드릴", "desc": "센터드릴 G81", "start": 3, "end": 12 },
+      { "tool": 3, "name": "드릴", "desc": "펙드릴 G83", "start": 13, "end": 22 },
+      { "tool": 5, "name": "엔드밀", "desc": "황삭(동심원) 외곽·포켓", "start": 23, "end": 243 }
+    ],
+    "paths": {
+      "outer": { "offs": [11, 6, 5], "startX": -6 },
+      "pockets": [
+        { "offs": [11, 6, 5], "loops": 3, "entry": [35, 34], "open": false },
+        { "offs": [6, 5], "loops": 2, "entry": [35, 34], "open": false }
+      ]
+    },
+    "warn": []
+  },
+  {
+    "blocks": [
+      { "tool": 1, "name": "센터드릴", "desc": "센터드릴 G81", "start": 3, "end": 12 },
+      { "tool": 3, "name": "드릴", "desc": "펙드릴 G83", "start": 13, "end": 22 },
+      { "tool": 5, "name": "엔드밀", "desc": "황삭(동심원) 외곽·포켓", "start": 23, "end": 244 }
+    ],
+    "paths": {
+      "outer": { "offs": [11, 6, 5], "startX": -7 },
+      "pockets": [{ "offs": [11, 6, 5], "loops": 3, "entry": [25, 29], "open": false }]
+    },
+    "warn": []
+  },
+  {
+    "blocks": [
+      { "tool": 1, "name": "센터드릴", "desc": "센터드릴 G81", "start": 3, "end": 12 },
+      { "tool": 3, "name": "드릴", "desc": "펙드릴 G83", "start": 13, "end": 22 },
+      { "tool": 5, "name": "엔드밀", "desc": "황삭(동심원) 외곽·포켓", "start": 23, "end": 238 }
+    ],
+    "paths": {
+      "outer": { "offs": [16, 11, 6, 5], "startX": -10 },
+      "pockets": [{ "offs": [6, 5], "loops": 2, "entry": [35, 34.5], "open": false }]
+    },
+    "warn": []
+  },
+  {
+    "blocks": [
+      { "tool": 1, "name": "센터드릴", "desc": "센터드릴 G81", "start": 3, "end": 12 },
+      { "tool": 3, "name": "드릴", "desc": "펙드릴 G83", "start": 13, "end": 22 },
+      { "tool": 5, "name": "엔드밀", "desc": "황삭(동심원) 외곽·포켓", "start": 23, "end": 294 }
+    ],
+    "paths": {
+      "outer": { "offs": [11, 6, 5], "startX": -7 },
+      "pockets": [{ "offs": [11, 6, 5], "loops": 3, "entry": [34.5, 35], "open": false }]
+    },
+    "warn": []
+  },
+  {
+    "blocks": [
+      { "tool": 1, "name": "센터드릴", "desc": "센터드릴 G81", "start": 3, "end": 12 },
+      { "tool": 3, "name": "드릴", "desc": "펙드릴 G83", "start": 13, "end": 22 },
+      { "tool": 5, "name": "엔드밀", "desc": "황삭(동심원) 외곽·포켓", "start": 23, "end": 233 }
+    ],
+    "paths": {
+      "outer": { "offs": [11, 6, 5], "startX": -7 },
+      "pockets": [{ "offs": [11, 6, 5], "loops": 3, "entry": [35, 34.5], "open": false }]
+    },
+    "warn": []
+  },
+  {
+    "blocks": [
+      { "tool": 1, "name": "센터드릴", "desc": "센터드릴 G81", "start": 3, "end": 12 },
+      { "tool": 3, "name": "드릴", "desc": "펙드릴 G83", "start": 13, "end": 22 },
+      { "tool": 5, "name": "엔드밀", "desc": "황삭(동심원) 외곽·포켓", "start": 23, "end": 312 }
+    ],
+    "paths": {
+      "outer": { "offs": [11, 6, 5], "startX": -1 },
+      "pockets": [{ "offs": [6, 5], "loops": 4, "entry": [30, 34.5], "open": false }]
+    },
+    "warn": []
+  },
+  {
+    "blocks": [
+      { "tool": 1, "name": "센터드릴", "desc": "센터드릴 G81", "start": 3, "end": 12 },
+      { "tool": 3, "name": "드릴", "desc": "펙드릴 G83", "start": 13, "end": 22 },
+      { "tool": 5, "name": "엔드밀", "desc": "황삭(동심원) 외곽·포켓", "start": 23, "end": 202 }
+    ],
+    "paths": {
+      "outer": { "offs": [11, 6, 5], "startX": -7.5 },
+      "pockets": [{ "offs": [11, 6, 5], "loops": 3, "entry": [34.5, 35], "open": false }]
+    },
+    "warn": []
+  },
+  {
+    "blocks": [
+      { "tool": 1, "name": "센터드릴", "desc": "센터드릴 G81", "start": 3, "end": 12 },
+      { "tool": 3, "name": "드릴", "desc": "펙드릴 G83", "start": 13, "end": 22 },
+      { "tool": 5, "name": "엔드밀", "desc": "황삭(동심원) 외곽·포켓", "start": 23, "end": 236 }
+    ],
+    "paths": {
+      "outer": { "offs": [11, 6, 5], "startX": -6 },
+      "pockets": [{ "offs": [11, 6, 5], "loops": 3, "entry": [35, 34.5], "open": false }]
+    },
+    "warn": []
+  },
+  {
+    "blocks": [
+      { "tool": 1, "name": "센터드릴", "desc": "센터드릴 G81", "start": 3, "end": 12 },
+      { "tool": 3, "name": "드릴", "desc": "펙드릴 G83", "start": 13, "end": 22 },
+      { "tool": 5, "name": "엔드밀", "desc": "황삭(동심원) 외곽·포켓", "start": 23, "end": 136 }
+    ],
+    "paths": { "outer": { "offs": [16, 11, 6, 5], "startX": -11 }, "pockets": [] },
+    "warn": ["외곽 안쪽 영역 1: 드릴 점이 없어 첫 경로 위에서 수직 진입합니다"]
+  },
+  {
+    "blocks": [
+      { "tool": 1, "name": "센터드릴", "desc": "센터드릴 G81", "start": 3, "end": 12 },
+      { "tool": 3, "name": "드릴", "desc": "펙드릴 G83", "start": 13, "end": 22 },
+      { "tool": 5, "name": "엔드밀", "desc": "황삭(동심원) 외곽·포켓", "start": 23, "end": 264 }
+    ],
+    "paths": {
+      "outer": { "offs": [26, 21, 16, 11, 6, 5], "startX": -21 },
+      "pockets": [{ "offs": [6, 5], "loops": 2, "entry": [45, 35], "open": false }]
+    },
+    "warn": []
+  },
+  {
+    "blocks": [
+      { "tool": 1, "name": "센터드릴", "desc": "센터드릴 G81", "start": 3, "end": 12 },
+      { "tool": 3, "name": "드릴", "desc": "펙드릴 G83", "start": 13, "end": 22 },
+      { "tool": 5, "name": "엔드밀", "desc": "황삭(동심원) 외곽·포켓", "start": 23, "end": 316 }
+    ],
+    "paths": {
+      "outer": { "offs": [11, 6, 5], "startX": -7 },
+      "pockets": [{ "offs": [6, 5], "loops": 3, "entry": [35, 34.5], "open": false }]
+    },
+    "warn": []
+  },
+  {
+    "blocks": [
+      { "tool": 1, "name": "센터드릴", "desc": "센터드릴 G81", "start": 3, "end": 12 },
+      { "tool": 3, "name": "드릴", "desc": "펙드릴 G83", "start": 13, "end": 22 },
+      { "tool": 5, "name": "엔드밀", "desc": "황삭(동심원) 외곽·포켓", "start": 23, "end": 190 }
+    ],
+    "paths": {
+      "outer": { "offs": [11, 6, 5], "startX": -6 },
+      "pockets": [{ "offs": [6, 5], "loops": 2, "entry": [35, 34.5], "open": false }]
+    },
+    "warn": []
+  },
+  {
+    "blocks": [
+      { "tool": 1, "name": "센터드릴", "desc": "센터드릴 G81", "start": 3, "end": 12 },
+      { "tool": 3, "name": "드릴", "desc": "펙드릴 G83", "start": 13, "end": 22 },
+      { "tool": 5, "name": "엔드밀", "desc": "황삭(동심원) 외곽·포켓", "start": 23, "end": 236 }
+    ],
+    "paths": {
+      "outer": { "offs": [11, 6, 5], "startX": -7 },
+      "pockets": [{ "offs": [11, 6, 5], "loops": 4, "entry": [35, 35], "open": false }]
+    },
+    "warn": []
+  },
+  {
+    "blocks": [
+      { "tool": 1, "name": "센터드릴", "desc": "센터드릴 G81", "start": 3, "end": 12 },
+      { "tool": 3, "name": "드릴", "desc": "펙드릴 G83", "start": 13, "end": 22 },
+      { "tool": 5, "name": "엔드밀", "desc": "황삭(동심원) 외곽·포켓", "start": 23, "end": 268 }
+    ],
+    "paths": {
+      "outer": { "offs": [11, 6, 5], "startX": -7 },
+      "pockets": [{ "offs": [11, 6, 5], "loops": 3, "entry": [35, 34.5], "open": false }]
+    },
+    "warn": []
+  },
+  {
+    "blocks": [
+      { "tool": 1, "name": "센터드릴", "desc": "센터드릴 G81", "start": 3, "end": 12 },
+      { "tool": 3, "name": "드릴", "desc": "펙드릴 G83", "start": 13, "end": 22 },
+      { "tool": 5, "name": "엔드밀", "desc": "황삭(동심원) 외곽·포켓", "start": 23, "end": 238 }
+    ],
+    "paths": {
+      "outer": { "offs": [11, 6, 5], "startX": -6 },
+      "pockets": [{ "offs": [11, 6, 5], "loops": 3, "entry": [34.5, 35], "open": false }]
+    },
+    "warn": []
+  },
+  {
+    "blocks": [
+      { "tool": 1, "name": "센터드릴", "desc": "센터드릴 G81", "start": 3, "end": 12 },
+      { "tool": 3, "name": "드릴", "desc": "펙드릴 G83", "start": 13, "end": 22 },
+      { "tool": 5, "name": "엔드밀", "desc": "황삭(동심원) 외곽·포켓", "start": 23, "end": 212 }
+    ],
+    "paths": {
+      "outer": { "offs": [11, 6, 5], "startX": -8 },
+      "pockets": [{ "offs": [11, 6, 5], "loops": 3, "entry": [35, 35], "open": false }]
+    },
+    "warn": []
+  }
+]

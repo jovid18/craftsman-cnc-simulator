@@ -1,6 +1,7 @@
 import { useMemo, useRef } from 'react';
 import { useConfirm } from '@/app/components/ConfirmDialog';
 import { DrawingTab } from '@/app/components/DrawingTab';
+import { NextStep } from '@/app/components/NextStep';
 import { Tabs } from '@/app/components/Tabs';
 import { HOLD_MESSAGE } from '@/app/services/drawing/read-result';
 import { type TurningTab, ROUTES } from '@/app/models/routes';
@@ -38,6 +39,11 @@ export function TurningScreen({
   const openFile = async (file: File) => {
     if (await mayDiscard(`'${file.name}' 파일을`))
       setTab((await turning.openFile(file)) === 'shape' ? 'shape' : 'drawing');
+  };
+  const mayReread = async () =>
+    !turning.edited || (await ask('숫자를 고치면 형상을 다시 만들어 직접 고친 내용이 지워집니다. 고칠까요?', '고치기'));
+  const openPage = async (no: number) => {
+    if (await mayDiscard(`${no}쪽을`)) await drawing.selectPage(no);
   };
   const openPreset = async (no: number) => {
     if (!(await mayDiscard(`공개도면 ${no}번을`))) return;
@@ -78,6 +84,8 @@ export function TurningScreen({
             preset={project.no ?? 0}
             onPreset={(no) => void openPreset(no)}
             onFile={(file) => void openFile(file)}
+            onPage={(no) => void openPage(no)}
+            mayReread={mayReread}
             onConfirm={() => {
               drawing.confirm();
               setTab('gcode');
@@ -86,11 +94,20 @@ export function TurningScreen({
           />
         </section>
         <section hidden={tab !== 'shape'}>
-          <ShapeTab turning={turning} />
+          <ShapeTab
+            turning={turning}
+            next={<NextStep name="③ G코드" locked={noCode} onClick={() => setTab('gcode')} />}
+          />
         </section>
         <section hidden={tab !== 'gcode'}>
           {status}
-          {!drawing.hold && <GcodeTab turning={turning} />}
+          {!drawing.hold && (
+            <GcodeTab
+              turning={turning}
+              active={active && tab === 'gcode'}
+              next={<NextStep name="④ 가공 시뮬레이션" onClick={() => setTab('simulation')} />}
+            />
+          )}
         </section>
         <section hidden={tab !== 'simulation'}>
           {status}

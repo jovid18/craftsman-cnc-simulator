@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useConfirm } from '@/app/components/ConfirmDialog';
 import { DrawingTab } from '@/app/components/DrawingTab';
+import { NextStep } from '@/app/components/NextStep';
 import { Tabs } from '@/app/components/Tabs';
 import { HOLD_MESSAGE } from '@/app/services/drawing/read-result';
 import { type MillingTab, ROUTES } from '@/app/models/routes';
@@ -40,6 +41,11 @@ export function MillingScreen({
     const next = await milling.openFile(file);
     if (next === 'model') setChoosing(true);
     if (next === 'shape') setTab('shape');
+  };
+  const mayReread = async () =>
+    !milling.edited || (await ask('숫자를 고치면 형상을 다시 만들어 직접 고친 내용이 지워집니다. 고칠까요?', '고치기'));
+  const openPage = async (no: number) => {
+    if (await mayDiscard(`${no}쪽을`)) await drawing.selectPage(no);
   };
   const openPreset = async (no: number) => {
     if (!(await mayDiscard(`공개도면 ${no}번을`))) return;
@@ -85,6 +91,8 @@ export function MillingScreen({
             preset={milling.preset}
             onPreset={(no) => void openPreset(no)}
             onFile={(file) => void openFile(file)}
+            onPage={(no) => void openPage(no)}
+            mayReread={mayReread}
             onConfirm={() => {
               drawing.confirm();
               setTab('gcode');
@@ -110,14 +118,27 @@ export function MillingScreen({
         </section>
         <section hidden={tab !== 'shape'}>
           {status}
-          {project && <ModelTab project={project} program={generated} milling={milling} />}
+          {project && (
+            <ModelTab
+              project={project}
+              program={generated}
+              milling={milling}
+              next={<NextStep name="③ G코드" locked={noCode} onClick={() => setTab('gcode')} />}
+            />
+          )}
         </section>
         <section hidden={tab !== 'edgecam'}>
           <SettingsTab milling={milling} />
         </section>
         <section hidden={tab !== 'gcode'}>
           {status}
-          {generated && <GcodeTab milling={milling} generated={generated} />}
+          {generated && (
+            <GcodeTab
+              milling={milling}
+              generated={generated}
+              next={<NextStep name="④ 가공 시뮬레이션" onClick={() => setTab('simulation')} />}
+            />
+          )}
         </section>
         <section hidden={tab !== 'simulation'}>
           {status}

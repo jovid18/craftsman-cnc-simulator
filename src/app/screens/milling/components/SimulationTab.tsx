@@ -23,7 +23,7 @@ export function SimulationTab({
   active,
 }: {
   program: MillingProgram;
-  notes: string[] | null;
+  notes: string[];
   active: boolean;
 }) {
   const { settings, blocks, lines } = program;

@@ -15,6 +15,8 @@ export function DrawingTab({
   preset,
   onPreset,
   onFile,
+  onPage,
+  mayReread,
   onConfirm,
   onClose,
   children,
@@ -29,6 +31,9 @@ export function DrawingTab({
   preset: number;
   onPreset: (no: number) => void;
   onFile: (file: File) => void;
+  onPage: (pageNo: number) => void;
+  /** 숫자를 고쳐 도면을 다시 읽어도 되는지 묻는다 */
+  mayReread: () => Promise<boolean>;
   onConfirm: () => void;
   onClose: () => void;
   children?: ReactNode;
@@ -44,6 +49,14 @@ export function DrawingTab({
     if (!file) return;
     setBrowsing(false);
     onFile(file);
+  };
+  const fix = async (...args: Parameters<typeof drawing.fix>) => {
+    const ok = await mayReread();
+    if (ok) drawing.fix(...args);
+    return ok;
+  };
+  const undoFixes = async () => {
+    if (await mayReread()) drawing.undoFixes();
   };
   return (
     <div
@@ -77,7 +90,7 @@ export function DrawingTab({
           </label>
           <b>{title}</b>
           {source?.kind === 'pdf' && source.pdf.numPages > 1 && (
-            <select aria-label="쪽" value={source.pageNo} onChange={(e) => void drawing.selectPage(+e.target.value)}>
+            <select aria-label="쪽" value={source.pageNo} onChange={(e) => onPage(+e.target.value)}>
               {Array.from({ length: source.pdf.numPages }, (_, i) => (
                 <option key={i} value={i + 1}>
                   {i + 1}쪽
@@ -121,9 +134,7 @@ export function DrawingTab({
         </>
       ) : (
         <div className="dwgrow">
-          {source?.kind === 'pdf' && (
-            <DrawingView source={source} read={read} selected={selected} onFix={drawing.fix} />
-          )}
+          {source?.kind === 'pdf' && <DrawingView source={source} read={read} selected={selected} onFix={fix} />}
           {source?.kind === 'image' && (
             <div className="dwgwrap">
               <img src={source.url} alt="도면" />
@@ -134,8 +145,8 @@ export function DrawingTab({
               read={read}
               fixes={drawing.fixes}
               confirmed={drawing.confirmed}
-              onFix={drawing.fix}
-              onUndo={drawing.undoFixes}
+              onFix={fix}
+              onUndo={() => void undoFixes()}
               onConfirm={onConfirm}
               onFocusLabel={setSelected}
             />

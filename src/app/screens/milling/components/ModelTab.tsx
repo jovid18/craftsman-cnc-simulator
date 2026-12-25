@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useCanvas } from '@/app/hooks/use-canvas';
 import type { MillingProject } from '@/app/models/milling-project';
 import type { MillingProgram } from '@/app/services/milling/build';
@@ -21,10 +21,12 @@ export function ModelTab({
   project,
   program,
   milling,
+  next,
 }: {
   project: MillingProject;
   program: MillingProgram | null;
   milling: Milling;
+  next: ReactNode;
 }) {
   const [mouse, setMouse] = useState('');
   const toPart = useRef<CanvasToPart | null>(null);
@@ -65,9 +67,12 @@ export function ModelTab({
         <DrawingForm project={project} milling={milling} />
       </div>
       <div className="card">
-        <h3>
-          3D 모델 <span className="muted">(드래그: 회전, 휠: 확대)</span>
-        </h3>
+        <div className="row spread">
+          <h3>
+            3D 모델 <span className="muted">(드래그: 회전, 휠: 확대)</span>
+          </h3>
+          {next}
+        </div>
         {program ? <Model3d program={program} /> : <div className="empty" />}
         <FeatureTable project={project} />
       </div>

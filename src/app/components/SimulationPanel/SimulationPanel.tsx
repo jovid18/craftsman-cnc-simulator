@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { usePlayback } from '@/app/hooks/use-playback';
-import type { Check, MachineStatus, Simulation } from '@/app/services/simulation';
+import type { Check, CheckPlace, MachineStatus, Simulation } from '@/app/services/simulation';
 import { CheckResult } from './CheckResult';
 import { GcodeList } from './GcodeList';
 import { MachineState } from './MachineState';
@@ -24,6 +24,7 @@ export function SimulationPanel({
   status,
   machine,
   checks,
+  onStage,
   legend,
   lines,
   notes,
@@ -45,10 +46,12 @@ export function SimulationPanel({
   status: () => ReactNode;
   machine: () => MachineStatus;
   checks: Check[];
+  /** 다른 단계의 줄이면 그 단계로 바꾸고 true를 돌려준다 */
+  onStage?: (at: CheckPlace) => boolean;
   legend: (readonly [color: string, name: string])[];
   lines: string[];
-  /** 줄마다의 설명. 없으면 보여 주지 않는다 */
-  notes: string[] | null;
+  /** 줄마다의 설명 */
+  notes: string[];
   isToolChange: RegExp;
   tools: SimulationTool[];
   autoPlay?: boolean;
@@ -101,13 +104,18 @@ export function SimulationPanel({
       </div>
       <div className="simside">
         <MachineState sim={sim} status={machine()} />
-        <CheckResult checks={checks} />
+        <CheckResult
+          checks={checks}
+          onGo={(at) => {
+            if (!onStage?.(at)) playback.move(() => sim.seekLine(at.line));
+          }}
+        />
         <div className="card nccard">
           <h3>
             G코드 <span className="muted">줄을 누르면 그 위치로 갑니다</span>
           </h3>
           <p className="linenote" aria-live="off">
-            {(sim.line != null && notes?.[sim.line]) || ' '}
+            {(sim.line != null && notes[sim.line]) || ' '}
           </p>
           <GcodeList
             lines={lines}

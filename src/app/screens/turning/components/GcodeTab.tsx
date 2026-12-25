@@ -1,8 +1,9 @@
-import { useMemo } from 'react';
+import { type ReactNode, useDeferredValue, useMemo } from 'react';
 import { CopyButton } from '@/app/components/CopyButton';
-import { PrintButton, printPrograms, ProgramEditor, ToolSummary } from '@/app/components/ProgramEditor';
+import { CheckNotice, PrintButton, printPrograms, ProgramEditor, ToolSummary } from '@/app/components/ProgramEditor';
 import { downloadNc } from '@/app/libs/browser';
 import type { Operation } from '@/app/models/turning-project';
+import { checkTurning } from '@/app/services/turning/check';
 import { drawPreview } from '@/app/services/turning/preview';
 import { joinPrograms, programNumber } from '@/app/services/turning/project';
 import { turningToolUse } from '@/app/services/turning/tool-use';
@@ -11,8 +12,11 @@ import type { Turning } from '../use-turning';
 const TOOL_CHANGE = /T\d{4}/;
 const NAMES: Record<Operation, string> = { 1: '1차 가공 · 척킹부', 2: '2차 가공' };
 
-export function GcodeTab({ turning }: { turning: Turning }) {
+export function GcodeTab({ turning, active, next }: { turning: Turning; active: boolean; next: ReactNode }) {
   const { project, geometry, texts, notes } = turning;
+  // 보고 있을 때만, 입력을 막지 않게 뒤이어 검사한다
+  const shown = useDeferredValue(active ? texts : null);
+  const checks = useMemo(() => (shown ? checkTurning(project, shown, geometry) : []), [project, shown, geometry]);
   const number = programNumber(project.s.o3 || '3000');
   const joined = () => joinPrograms(texts[1], texts[2], project.s.o3);
   const print = () =>
@@ -27,17 +31,19 @@ export function GcodeTab({ turning }: { turning: Turning }) {
     });
   return (
     <>
+      <CheckNotice checks={checks} />
       <div className="card joinbar">
         <span className="muted">
-          <b>1·2차 연속 프로그램 ({number}.nc)</b> – 1차 가공이 <code>M00</code>에서 멈추면 소재를 돌려 물리고 2차 원점
-          설정 후 시작 버튼을 누르면 2차 가공이 이어집니다.
+          <b>1·2차 연속 프로그램 ({number}.nc)</b> – 1차가 <code>M00</code>에서 멈추면 소재를 돌려 물리고, 2차 원점을
+          설정한 뒤 시작을 누릅니다.
         </span>
         <span className="row">
           <PrintButton onPrint={print} />
           <CopyButton className="small" label="연속 프로그램 복사" getText={joined} />
-          <button type="button" className="small primary" onClick={() => downloadNc(`${number}.nc`, joined() + '\n')}>
+          <button type="button" className="small" onClick={() => downloadNc(`${number}.nc`, joined() + '\n')}>
             연속 프로그램 .nc 저장
           </button>
+          {next}
         </span>
       </div>
       <div className="grid2">

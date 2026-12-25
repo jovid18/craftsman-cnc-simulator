@@ -4,6 +4,7 @@ import { loadJson, saveJson } from '@/app/libs/browser';
 import { runTask } from '@/app/libs/worker';
 import presets from '@/app/models/turning-presets.json';
 import type { Operation, TurningProject, TurningProjectInput, TurningSettings } from '@/app/models/turning-project';
+import { notesAfterEdit } from '@/app/services/edited-notes';
 import { generate, type GeneratedPrograms, type NcLine } from '@/app/services/turning/gcode';
 import {
   blankProject,
@@ -21,6 +22,7 @@ export const TURNING_PRESETS = (presets as unknown as TurningProjectInput[]).map
 );
 
 const WORK_KEY = 'cncLathePrj';
+const EDITS_KEY = 'cncLatheEdits';
 const CONDITIONS_KEY = 'cncLatheSet';
 
 interface Work {
@@ -32,22 +34,34 @@ interface Work {
   edits: Record<Operation, string | null>;
   notice: { level: 'warn' | 'err'; text: string } | null;
 }
+const NO_EDITS: Work['edits'] = { 1: null, 2: null };
 const newWork = (project: TurningProject, next: Partial<Work> = {}): Work => ({
   project,
   title: '',
   touched: false,
-  edits: { 1: null, 2: null },
+  edits: NO_EDITS,
   notice: null,
   ...next,
 });
 
-const notesOf = ({ op1, op2 }: GeneratedPrograms, edits: Work['edits']): Record<Operation, string[] | null> => ({
-  1: edits[1] == null ? op1.map(([, note]) => note) : null,
-  2: edits[2] == null ? op2.map(([, note]) => note) : null,
-});
+function notesOf({ op1, op2 }: GeneratedPrograms, edits: Work['edits']): Record<Operation, string[]> {
+  const notes = (made: NcLine[], edit: string | null) => {
+    const own = made.map(([, note]) => note);
+    if (edit == null) return own;
+    return notesAfterEdit(
+      made.map(([line]) => line),
+      own,
+      edit.split(/\r?\n/),
+    );
+  };
+  return { 1: notes(op1, edits[1]), 2: notes(op2, edits[2]) };
+}
 
 export function useTurning() {
-  const [work, setWork] = useState(() => newWork(restoreProject(loadJson(WORK_KEY)) ?? blankProject()));
+  const [work, setWork] = useState(() => {
+    const project = restoreProject(loadJson(WORK_KEY));
+    return project ? newWork(project, { edits: loadJson(EDITS_KEY) ?? NO_EDITS }) : newWork(blankProject());
+  });
   // 조건을 따로 저장하기 전의 작업에는 조건이 형상과 함께 들어 있다
   const [conditions, setConditions] = useState(
     () => normalizeProject({ s: loadJson<TurningSettings>(CONDITIONS_KEY) ?? work.project.s }).s,
@@ -62,12 +76,15 @@ export function useTurning() {
   });
 
   useEffect(() => saveJson(WORK_KEY, drawing.hold ? null : project), [project, drawing.hold]);
+  useEffect(() => saveJson(EDITS_KEY, edits[1] == null && edits[2] == null ? null : edits), [edits]);
 
   const generated = useMemo(() => generate(project), [project]);
   const texts = useMemo<ProgramTexts>(() => {
     const code = (lines: NcLine[]) => lines.map(([line]) => line).join('\n');
     return { 1: edits[1] ?? code(generated.op1), 2: edits[2] ?? code(generated.op2) };
   }, [generated, edits]);
+
+  const notes = useMemo(() => notesOf(generated, edits), [generated, edits]);
 
   const openPreset = (no: number) => {
     drawing.close();
@@ -104,12 +121,14 @@ export function useTurning() {
     conditions,
     drawing,
     texts,
-    /** 줄마다의 설명. 직접 고친 프로그램에는 없다 */
-    notes: notesOf(generated, edits),
+    /** 줄마다의 설명 */
+    notes,
     messages: generated.msgs,
     geometry: generated.geo,
     /** 새로 열면 사라지는, 사람이 직접 고친 내용이 있다 */
-    dirty: work.touched || edits[1] != null || edits[2] != null,
+    dirty: work.touched || edits[1] != null || edits[2] != null || drawing.fixes.length > 0,
+    /** 도면을 다시 읽으면 사라지는 내용이 있다. 고친 숫자는 다시 읽어도 남는다 */
+    edited: work.touched || edits[1] != null || edits[2] != null,
     openPreset,
     openFile,
     changeProject: (next: TurningProject) => setWork((w) => ({ ...w, project: next, touched: true })),

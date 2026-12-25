@@ -94,15 +94,24 @@ function runProgram(project: MillingProject, settings: MillingSettings, text: st
   return { parsed, tools, target, check: checkMachining(project, stock, target) };
 }
 
-function machine(project: MillingProject, settings: MillingSettings): MillingProgram {
+/** 형상과 설정에서 만든 G코드. 만드는 시간의 대부분이 여기에 든다 */
+export type MadeNc = Omit<GeneratedNc, 'tp'> & { paths: PathSummary };
+
+function makeNc(project: MillingProject, settings: MillingSettings): MadeNc {
   const { tp, ...nc } = generate(project, settings);
   return {
     ...nc,
-    warn: nc.warn.concat(project.importWarn || []),
     paths: {
       outer: tp.outer && { offs: tp.outer.offs, startX: tp.outer.loops[0].pts[0][0] },
       pockets: tp.pockets.map((p) => ({ offs: p.offs, loops: p.loops.length, entry: p.entry, open: !!p.open })),
     },
+  };
+}
+
+function machine(project: MillingProject, settings: MillingSettings, nc: MadeNc): MillingProgram {
+  return {
+    ...nc,
+    warn: nc.warn.concat(project.importWarn || []),
     project,
     settings,
     ...runProgram(project, settings, nc.text),
@@ -130,12 +139,13 @@ export function editMilling(program: MillingProgram, text: string): MillingProgr
   };
 }
 
-// 형상 + 설정 → G코드와 검사 결과. 만들지 못하면 까닭을 돌려준다
-export function buildMilling(project: MillingProject, settings: MillingSettings): MillingBuild {
+// 형상 + 설정 → G코드와 검사 결과. 만들지 못하면 까닭을 돌려준다.
+// 미리 만들어 둔 G코드(saved)가 있으면 그것을 쓰되, 검사는 언제나 새로 한다
+export function buildMilling(project: MillingProject, settings: MillingSettings, saved?: MadeNc): MillingBuild {
   const errors = checkShape(project);
   if (errors.length) return { ok: false, errors };
   try {
-    return { ok: true, program: machine(project, settings) };
+    return { ok: true, program: machine(project, settings, saved ?? makeNc(project, settings)) };
   } catch (e) {
     const known = e instanceof Error && e.name === 'Error';
     return {

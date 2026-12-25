@@ -7,7 +7,7 @@ img{max-width:100%;border:1px solid #ccc}.cols{display:grid;grid-template-column
 export interface PrintedProgram {
   title: string;
   text: string;
-  notes: string[] | null;
+  notes: string[];
 }
 
 function shapeImage(draw: (cv: HTMLCanvasElement) => void, height: number): string {
@@ -27,7 +27,7 @@ function programTable(doc: Document, { text, notes }: PrintedProgram) {
     row.insertCell().className = 'ln';
     row.insertCell().className = 'c';
     row.insertCell();
-    [String(i + 1), code, notes?.[i] ?? ''].forEach((s, k) => (row.cells[k].textContent = s));
+    [String(i + 1), code, notes[i] ?? ''].forEach((s, k) => (row.cells[k].textContent = s));
   });
   return table;
 }

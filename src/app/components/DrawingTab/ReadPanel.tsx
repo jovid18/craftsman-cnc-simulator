@@ -13,7 +13,8 @@ export function ReadPanel({
   read: ReadResult<unknown>;
   fixes: ReadFix[];
   confirmed: boolean;
-  onFix: (target: FixTarget, text: string) => void;
+  /** 고치지 않기로 했으면 false로 끝난다 */
+  onFix: (target: FixTarget, text: string) => Promise<boolean>;
   onUndo: () => void;
   onConfirm: () => void;
   onFocusLabel: (label: ReadLabel | null) => void;
@@ -39,6 +40,9 @@ export function ReadPanel({
             읽은 숫자 <span className="muted">({labels.length}개)</span>
           </h3>
           <div className="muted">틀린 숫자는 여기나 도면에서 고칩니다. 빠진 숫자는 도면의 그 자리를 누르세요.</div>
+          {labels.some((l) => !l.used && !l.man) && (
+            <div className="muted">주황색은 어디에 쓰이는지 찾지 못한 숫자입니다. 형상에는 쓰지 않았습니다.</div>
+          )}
           <div className="readnums">
             {labels.map((label, i) => (
               <input
@@ -50,7 +54,11 @@ export function ReadPanel({
                 onFocus={() => onFocusLabel(label)}
                 onBlur={(e) => {
                   onFocusLabel(null);
-                  if (e.target.value !== label.s) onFix(label, e.target.value);
+                  const input = e.target;
+                  if (input.value === label.s) return;
+                  void onFix(label, input.value).then((ok) => {
+                    if (!ok) input.value = label.s;
+                  });
                 }}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') e.currentTarget.blur();

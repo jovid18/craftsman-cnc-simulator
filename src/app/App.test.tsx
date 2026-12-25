@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from './App';
 import { normalizeProject } from './services/turning/project';
@@ -210,6 +210,28 @@ describe('선반 화면', () => {
     expect(screen.queryByText('직접 수정됨')).not.toBeInTheDocument();
   });
 
+  it('위험하게 고친 G코드는 G코드 화면에서 바로 알리고, 누르면 그 줄로 간다', async () => {
+    await openPreset(1);
+    await userEvent.click(tab(/G코드/));
+    expect(screen.queryByText(/그대로 쓰면 안 됩니다/)).not.toBeInTheDocument();
+    const code = screen.getByLabelText<HTMLTextAreaElement>('2차 G코드');
+    fireEvent.change(code, { target: { value: code.value.replace('G00 X55. Z5. T0101', 'G00 X20. Z-30. T0101') } });
+    expect(await screen.findByText(/그대로 쓰면 안 됩니다/)).toBeVisible();
+    await userEvent.click(tab(/가공 시뮬레이션/));
+    await userEvent.click(screen.getAllByRole('button', { name: /2차 7행: .*충돌/ })[0]);
+    expect(screen.getByLabelText('가공 단계')).toHaveValue('2');
+    expect(screen.getByLabelText('G코드 줄').querySelector('[aria-current] i')).toHaveTextContent('7');
+  });
+
+  it('직접 고친 G코드는 다시 들어와도 남는다', async () => {
+    await openPreset(1);
+    await userEvent.click(tab(/G코드/));
+    await userEvent.type(screen.getByLabelText('1차 G코드'), '(메모)');
+    cleanup();
+    render(<App />);
+    expect(screen.getByLabelText<HTMLTextAreaElement>('1차 G코드').value).toContain('(메모)');
+  });
+
   it('시뮬레이션을 키보드로 한 줄씩 넘기고, 그 줄의 설명을 보여 준다', async () => {
     await openPreset(1);
     await userEvent.click(tab(/가공 시뮬레이션/));
@@ -256,6 +278,17 @@ describe('밀링과 선반의 화면 구성', () => {
     expect(milling.map((t) => (t === '엣지캠 설정' ? '절삭 조건' : t))).toEqual(turning);
   });
 
+  it('형상과 G코드에서 다음 단계로 가는 단추가 같다', async () => {
+    const next = () => visible('main button').filter((t) => t.startsWith('다음:'));
+    for (const [name, expected] of [
+      [/형상/, '다음: ③ G코드 →'],
+      [/G코드/, '다음: ④ 가공 시뮬레이션 →'],
+    ] as const) {
+      expect(await both(name, next)).toEqual([[expected], [expected]]);
+      cleanup();
+    }
+  });
+
   it('시뮬레이션의 카드·선택·단추·속도가 같다', async () => {
     const [milling, turning] = await both(/가공 시뮬레이션/, () => ({
       cards: visible('.simgrid h3').map((t) => t.replace(/\s*\(.*\)$/, '')),
@@ -290,6 +323,7 @@ it('밀링 G코드를 고치면 표시하고, 다른 도면을 열기 전에 묻
     before = code.value;
   await userEvent.type(code, 'X');
   expect(screen.getByText('직접 수정됨')).toBeInTheDocument();
+  expect(JSON.parse(localStorage.getItem('mctcam.last.v1')!).edit).toBe(code.value);
   await userEvent.click(tab(/도면 입력/));
   await userEvent.click(screen.getByRole('button', { name: '28번' }));
   await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: '취소' }));
