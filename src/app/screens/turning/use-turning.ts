@@ -4,7 +4,7 @@ import { loadJson, saveJson } from '@/app/libs/browser';
 import { runTask } from '@/app/libs/worker';
 import presets from '@/app/models/turning-presets.json';
 import type { Operation, TurningProject, TurningProjectInput } from '@/app/models/turning-project';
-import { generate, type NcLine } from '@/app/services/turning/gcode';
+import { generate, type GeneratedPrograms, type NcLine } from '@/app/services/turning/gcode';
 import { blankProject, normalizeProject, parseProject, restoreProject } from '@/app/services/turning/project';
 import { wrongTurningDrawing } from '@/app/services/turning/read-drawing';
 import type { ProgramTexts } from '@/app/services/turning/simulation';
@@ -31,6 +31,11 @@ const newWork = (project: TurningProject, next: Partial<Work> = {}): Work => ({
   edits: { 1: null, 2: null },
   notice: null,
   ...next,
+});
+
+const notesOf = ({ op1, op2 }: GeneratedPrograms, edits: Work['edits']): Record<Operation, string[] | null> => ({
+  1: edits[1] == null ? op1.map(([, note]) => note) : null,
+  2: edits[2] == null ? op2.map(([, note]) => note) : null,
 });
 
 export function useTurning() {
@@ -83,7 +88,7 @@ export function useTurning() {
     drawing,
     texts,
     /** 줄마다의 설명. 직접 고친 프로그램에는 없다 */
-    lines: { 1: edits[1] == null ? generated.op1 : null, 2: edits[2] == null ? generated.op2 : null },
+    notes: notesOf(generated, edits),
     messages: generated.msgs,
     geometry: generated.geo,
     /** 새로 열면 사라지는, 사람이 직접 고친 내용이 있다 */

@@ -25,7 +25,7 @@ export function EdgecamGuide() {
               시퀀스 이름 <code>O____</code>
             </li>
             <li>
-              포스트 <code>밀링_화낙_센트롤_공용150609.mcp</code>
+              포스트 <code>밀링_화낙_센트롤_공용150609.mcp</code> (가공 경로를 기계용 G코드로 바꾸는 파일)
             </li>
             <li>초기작업평면 평면도, 좌표계 절대좌표</li>
           </ul>

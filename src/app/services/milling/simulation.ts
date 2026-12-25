@@ -3,32 +3,34 @@ import type { MillingProgram } from './build';
 import { type CutTool, type Motion, posAt, type Position } from './nc-parser';
 import { cutMotion, type HeightMap, makeStock } from './stock';
 
-const RAPID_SPEEDUP = 6;
-
 export class MillingSimulation implements Simulation {
   stock!: HeightMap;
   pos!: Position;
   tool: CutTool | null = null;
+  readonly total: number;
   private index = 0;
+  /** 지금 하는 동작에서 끝낸 비율 */
   private t = 0;
+  private done = 0;
 
   constructor(readonly program: MillingProgram) {
+    this.total = this.motions.reduce((sum, m) => sum + m.dur, 0);
     this.reset();
   }
 
   get motions(): Motion[] {
     return this.program.parsed.mot;
   }
-  get total() {
-    return this.motions.length;
-  }
   get progress() {
-    return this.index;
+    return this.done + (this.finished ? 0 : this.t * this.motions[this.index].dur);
   }
   get finished() {
-    return this.index >= this.total;
+    return this.index >= this.motions.length;
   }
   // 지금 하고 있거나 방금 끝낸 동작
+  get motion(): Motion | null {
+    return this.motions[this.current] ?? null;
+  }
   private get current(): number {
     return this.t > 0 ? this.index : this.index - 1;
   }
@@ -42,6 +44,7 @@ export class MillingSimulation implements Simulation {
     this.tool = null;
     this.index = 0;
     this.t = 0;
+    this.done = 0;
   }
 
   advance(amount: number) {
@@ -49,13 +52,12 @@ export class MillingSimulation implements Simulation {
     while (budget > 0 && !this.finished) {
       const m = this.motions[this.index];
       this.useTool(m);
-      const k = m.type === 'rapid' ? RAPID_SPEEDUP : 1,
-        rest = ((1 - this.t) * m.len) / k;
+      const rest = (1 - this.t) * m.dur;
       if (budget >= rest) {
         this.finish(m);
         budget -= rest;
       } else {
-        const t1 = this.t + (budget * k) / m.len;
+        const t1 = this.t + budget / m.dur;
         cutMotion(this.stock, m, this.t, t1, this.program.tools);
         this.t = t1;
         this.pos = posAt(m, t1);
@@ -65,10 +67,17 @@ export class MillingSimulation implements Simulation {
     return !this.finished;
   }
 
+  seek(time: number) {
+    let s = 0,
+      n = 0;
+    while (n < this.motions.length && s + this.motions[n].dur <= time + 1e-6) s += this.motions[n++].dur;
+    this.seekIndex(n);
+  }
+
   // 동작 n개를 끝낸 위치로 간다. 뒤로 갈 때는 처음부터 다시 깎는다
-  seek(n: number) {
+  private seekIndex(n: number) {
     if (n < this.index || (n === this.index && this.t > 0)) this.reset();
-    while (this.index < Math.min(n, this.total)) {
+    while (this.index < Math.min(n, this.motions.length)) {
       const m = this.motions[this.index];
       this.useTool(m);
       this.finish(m);
@@ -77,14 +86,14 @@ export class MillingSimulation implements Simulation {
 
   seekLine(line: number) {
     const n = this.motions.findIndex((m) => m.line > line);
-    this.seek(n < 0 ? this.total : n);
+    this.seekIndex(n < 0 ? this.motions.length : n);
   }
 
   // 공구를 갈아 끼운 직후
   seekTool(tool: number) {
     const i = this.motions.findIndex((m) => m.tool === tool);
     if (i < 0) return;
-    this.seek(i);
+    this.seekIndex(i);
     this.useTool(this.motions[i]);
   }
 
@@ -99,7 +108,7 @@ export class MillingSimulation implements Simulation {
   }
 
   end() {
-    this.seek(this.total);
+    this.seekIndex(this.motions.length);
   }
 
   // 한 줄 실행이 바로 끝나므로 멈출 것이 없다
@@ -111,6 +120,7 @@ export class MillingSimulation implements Simulation {
 
   private finish(m: Motion) {
     cutMotion(this.stock, m, this.t, 1, this.program.tools);
+    this.done += m.dur;
     this.index++;
     this.t = 0;
     this.pos = m.to;

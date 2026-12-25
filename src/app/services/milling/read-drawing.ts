@@ -1,8 +1,7 @@
 import type { DrawingPage, ReadIssue, ReadRequest, ReadResult } from '@/app/models/drawing';
-import type { MillingProject, MillingSettings } from '@/app/models/milling-project';
+import type { MillingProject } from '@/app/models/milling-project';
 import { fitScale } from '../drawing/drawing-reader';
 import { describeReadError, failedRead } from '../drawing/read-result';
-import { buildMilling } from './build';
 import { pdfToProject } from './drawing-to-project';
 
 const pageText = (page: DrawingPage) =>
@@ -27,11 +26,7 @@ function drawingNumber(page: DrawingPage): number {
 
 const signed = (v: number) => (v > 0 ? '+' : '−') + Math.abs(v).toFixed(2);
 
-export function readMillingDrawing(
-  request: ReadRequest,
-  settings: MillingSettings,
-  build = buildMilling,
-): ReadResult<MillingProject> {
+export function readMillingDrawing(request: ReadRequest): ReadResult<MillingProject> {
   const page: DrawingPage = fitScale(request.page);
   const wrong = wrongMillingDrawing(page);
   if (wrong) return failedRead(page, wrong);
@@ -48,13 +43,6 @@ export function readMillingDrawing(
     return failedRead(page, describeReadError(e));
   }
   const project: MillingProject = { ...r.prj, importWarn: r.warn };
-  const built = build(project, settings);
-  if (!built.ok)
-    return {
-      ...failedRead(page, `읽은 형상으로 공구 경로를 만들지 못했습니다. ${built.errors.join(' ')}`),
-      labels: r.view.labels,
-      paths: r.view.paths,
-    };
   return {
     page,
     fail: '',

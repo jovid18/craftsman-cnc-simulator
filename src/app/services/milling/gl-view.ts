@@ -96,12 +96,14 @@ export const colHex = (k: ToolColorKey) => {
       .join('')
   );
 };
+const HOME = { yaw: -1.25, pitch: 0.8, dist: 200 };
+
 export class GLView {
   ok = false;
   showLines = true;
   toolPos: Position | null = null;
   toolDef: CutTool | null = null;
-  cam = { yaw: -1.25, pitch: 0.8, dist: 200, tg: [35, 34.5, -8] as Vec3 };
+  cam = { ...HOME, tg: [35, 34.5, -8] as Vec3 };
   private gl!: WebGLRenderingContext;
   private pm!: WebGLProgram;
   private pl!: WebGLProgram;
@@ -120,7 +122,8 @@ export class GLView {
   private bNrm: WebGLBuffer | null = null;
   private bCol: WebGLBuffer | null = null;
 
-  constructor(cv: HTMLCanvasElement) {
+  constructor(readonly canvas: HTMLCanvasElement) {
+    const cv = canvas;
     const gl = cv.getContext('webgl', { antialias: true, preserveDrawingBuffer: true });
     if (!gl) return;
     this.ok = true;
@@ -172,6 +175,11 @@ export class GLView {
       },
       { passive: false },
     );
+  }
+
+  // 돌리거나 확대한 것을 처음 상태로
+  resetView() {
+    Object.assign(this.cam, HOME);
   }
 
   get stock() {
@@ -353,7 +361,7 @@ export class GLView {
       cv.height = h;
     }
     gl.viewport(0, 0, w, h);
-    gl.clearColor(0.11, 0.14, 0.19, 1);
+    gl.clearColor(0.055, 0.09, 0.149, 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST);
     const c = this.cam,

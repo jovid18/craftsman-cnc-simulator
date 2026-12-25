@@ -20,6 +20,13 @@ interface MotionBase {
   tool: number;
   line: number;
   len: number;
+  /** 걸리는 시간(초) */
+  dur: number;
+  /** 분당 이송 mm/min */
+  feed: number;
+  /** 주축 회전수. 멈춰 있으면 0 */
+  rpm: number;
+  coolant: boolean;
 }
 interface ArcGeometry {
   c: [number, number];
@@ -34,6 +41,9 @@ export interface ParsedNc {
   warn: string[];
   lines: string[];
 }
+// 급속 이송 속도 mm/min. 가공 시간을 어림하는 데만 쓴다
+const RAPID_FEED = 8000;
+
 type PartialPosition = { x: number | null; y: number | null; z: number };
 
 export function parseNC(text: string, set: MillingSettings): ParsedNc {
@@ -48,7 +58,12 @@ export function parseNC(text: string, set: MillingSettings): ParsedNc {
     g = 0,
     tool: CutTool | null = null,
     cyc: { g: number; z: number; r: number; q: number } | null = null,
-    initZ = 150;
+    initZ = 150,
+    speed = 0,
+    feed = 0,
+    spindle = false,
+    coolant = false,
+    noFeed = false;
   const lines = text.split(/\r?\n/);
   const push = (type: Motion['type'], to: PartialPosition, li: number, extra?: ArcGeometry) => {
     if (p.x == null || p.y == null) {
@@ -58,8 +73,18 @@ export function parseNC(text: string, set: MillingSettings): ParsedNc {
     }
     const from = { ...p } as Position,
       end = { ...to } as Position;
-    const m = Object.assign({ type, from, to: end, tool: tool ? tool.no : 0, line: li, len: 0 }, extra || {}) as Motion;
+    const state = { feed, rpm: spindle ? speed : 0, coolant, dur: 0 };
+    const m = Object.assign(
+      { type, from, to: end, tool: tool ? tool.no : 0, line: li, len: 0, ...state },
+      extra || {},
+    ) as Motion;
     m.len = m.type === 'arc' ? arcLen(m) : Math.hypot(end.x - from.x, end.y - from.y, end.z - from.z);
+    if (type !== 'rapid' && !feed && !noFeed) {
+      noFeed = true;
+      warn.push(`${li + 1}행: 이송 속도(F)가 없습니다`);
+    }
+    const rate = type === 'rapid' ? RAPID_FEED : feed;
+    m.dur = rate > 0 ? (m.len / rate) * 60 : 0;
     if (m.len > 1e-9) mot.push(m);
     p = { ...to };
   };
@@ -70,11 +95,18 @@ export function parseNC(text: string, set: MillingSettings): ParsedNc {
     const gs: number[] = [];
     for (const m of s.matchAll(/([A-Z])\s*(-?\d*\.?\d*)/g)) {
       if (m[1] === 'G') gs.push(+m[2]);
-      else w[m[1]] = +m[2];
+      else if (m[1] === 'M') {
+        if (+m[2] === 3 || +m[2] === 4) spindle = true;
+        if (+m[2] === 5) spindle = false;
+        if (+m[2] === 8) coolant = true;
+        if (+m[2] === 9) coolant = false;
+      } else w[m[1]] = +m[2];
     }
     if ('T' in w && /M0?6/.test(s)) {
       tool = tools[w.T] || { no: w.T, kind: 'em', name: 'T' + w.T, d: 10 };
     }
+    if ('S' in w) speed = w.S;
+    if ('F' in w) feed = w.F;
     let cycNow: number | null = null;
     for (const G of gs) {
       if ([0, 1, 2, 3].includes(G)) g = G;

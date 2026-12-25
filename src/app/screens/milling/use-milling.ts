@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useDrawing } from '@/app/hooks/use-drawing';
 import { loadJson, saveJson } from '@/app/libs/browser';
-import { runTask } from '@/app/libs/worker';
+import { cancelTask, runTask } from '@/app/libs/worker';
 import type { MillingProject, MillingSettings } from '@/app/models/milling-project';
 import presets from '@/app/models/milling-presets.json';
-import type { MillingBuild } from '@/app/services/milling/build';
+import type { MillingBuild, MillingProgram } from '@/app/services/milling/build';
+import { explainLines } from '@/app/services/milling/nc-notes';
 import { wrongMillingDrawing } from '@/app/services/milling/read-drawing';
 import { checkStock, type StockSize, withStock } from '@/app/services/milling/setting-rules';
 import { mergeSet } from '@/app/services/milling/settings';
@@ -30,8 +31,14 @@ interface Work {
   /** STEP 모델의 면. 가공면이나 회전을 바꾸면 여기서 형상을 다시 만든다 */
   model: { faces: unknown; name: string } | null;
   error: string;
+  /** 형상이나 공작물 크기를 직접 고쳤다 */
+  touched: boolean;
+  /** 직접 고친 G코드. null이면 형상에서 만든 것을 쓴다 */
+  edit: string | null;
 }
-const NO_WORK: Work = { project: null, title: '', preset: 0, model: null, error: '' };
+const NO_WORK: Work = { project: null, title: '', preset: 0, model: null, error: '', touched: false, edit: null };
+// 입력이 잠깐 멈추면 고친 G코드를 다시 검사한다
+const EDIT_DELAY_MS = 300;
 
 function projectFromModel(model: NonNullable<Work['model']>, settings: MillingSettings, stock?: StockSize) {
   const { prj, warn } = stepToProject(model.faces, model.name, settings);
@@ -50,12 +57,18 @@ export function useMilling() {
   const [work, setWork] = useState<Work>(NO_WORK);
   const [lastWork] = useState(() => loadJson<LastWork>(LAST_WORK_KEY));
   const [built, setBuilt] = useState<{ project: MillingProject; settings: MillingSettings; build: MillingBuild }>();
-  const { project, model } = work;
+  const [checked, setChecked] = useState<{
+    of: MillingProgram;
+    edit: string;
+    program?: MillingProgram;
+    error?: string;
+  }>();
+  const { project, model, edit } = work;
 
   const drawing = useDrawing<MillingProject>({
-    readDrawing: (request) => runTask('readMilling', request, settings),
+    readDrawing: (request) => runTask('readMilling', request),
     wrongDrawing: wrongMillingDrawing,
-    onRead: (next) => setWork((w) => ({ ...w, project: next })),
+    onRead: (next) => setWork((w) => ({ ...w, project: next, touched: false, edit: null })),
   });
 
   useEffect(() => {
@@ -68,6 +81,7 @@ export function useMilling() {
       });
     return () => {
       stale = true;
+      cancelTask('buildMilling');
     };
   }, [project, settings]);
 
@@ -78,7 +92,29 @@ export function useMilling() {
 
   // 형상이나 설정이 바뀐 뒤 새 G코드가 나올 때까지는 앞의 결과를 보여 주지 않는다
   const current = built && built.project === project && built.settings === settings ? built.build : null;
-  const program = current?.ok && !drawing.hold ? current.program : null;
+  const generated = current?.ok && !drawing.hold ? current.program : null;
+
+  useEffect(() => {
+    if (!generated || edit == null) return;
+    let stale = false;
+    const id = setTimeout(() => {
+      runTask('editMilling', generated, edit)
+        .then((program) => ({ program }))
+        .catch((e) => ({ error: messageOf(e) }))
+        .then((result) => {
+          if (!stale) setChecked({ of: generated, edit, ...result });
+        });
+    }, EDIT_DELAY_MS);
+    return () => {
+      stale = true;
+      clearTimeout(id);
+      cancelTask('editMilling');
+    };
+  }, [generated, edit]);
+
+  const edited = checked && checked.of === generated && checked.edit === edit ? checked : null;
+  const program = edit == null ? generated : (edited?.program ?? null);
+  const notes = useMemo(() => (generated && edit == null ? explainLines(generated) : null), [generated, edit]);
 
   const replace = (next: Partial<Work>) => {
     drawing.close();
@@ -147,10 +183,18 @@ export function useMilling() {
     ...work,
     settings,
     drawing,
+    /** 형상에서 만든 프로그램 */
+    generated,
+    /** 지금 쓰는 프로그램. 직접 고쳤으면 고친 것이고, 다시 검사하는 동안은 null */
     program,
+    notes,
+    text: edit ?? generated?.lines.join('\n') ?? '',
     /** G코드를 만들지 못한 까닭 */
-    buildErrors: current && !current.ok ? current.errors : [],
+    buildErrors: current && !current.ok ? current.errors : edited?.error ? [edited.error] : [],
     building: project != null && current == null,
+    checking: generated != null && edit != null && !edited,
+    /** 새로 열면 사라지는, 사람이 직접 고친 내용이 있다 */
+    dirty: work.touched || edit != null,
     lastWork: lastWork?.project ? lastWork : null,
     openPreset,
     openFile,
@@ -160,10 +204,11 @@ export function useMilling() {
     close: () => replace({}),
     changeStock: (size: StockSize): string[] => {
       const errors = project ? checkStock(project, size) : [];
-      if (project && !errors.length) setWork((w) => ({ ...w, project: withStock(project, size) }));
+      if (project && !errors.length) setWork((w) => ({ ...w, project: withStock(project, size), touched: true }));
       return errors;
     },
-    changeProject: (next: MillingProject) => setWork((w) => ({ ...w, project: next })),
+    changeProject: (next: MillingProject) => setWork((w) => ({ ...w, project: next, touched: true })),
+    editProgram: (text: string | null) => setWork((w) => ({ ...w, edit: text })),
   };
 }
 export type Milling = ReturnType<typeof useMilling>;
