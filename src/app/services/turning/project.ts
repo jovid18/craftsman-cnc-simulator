@@ -159,6 +159,20 @@ export function joinPrograms(op1: string, op2: string, number: string): string {
   return [...a, '(2차 가공 - 소재를 돌려 물린 후)', ...b.slice(i)].join('\n');
 }
 
+// 도면마다 다른 값은 이 넷뿐이다. 나머지는 모든 도면에 함께 쓰는 절삭 조건이다
+const DRAWING_KEYS = ['partL', 'chuckL', 'noteR', 'noteC'] as const;
+
+export function withConditions(project: TurningProject, conditions: TurningSettings): TurningProject {
+  const { partL, chuckL, noteR, noteC } = project.s;
+  return { ...project, s: { ...conditions, partL, chuckL, noteR, noteC } };
+}
+
+/** 두 설정의 절삭 조건이 같은가. 도면마다 다른 값은 보지 않는다 */
+export const sameConditions = (a: TurningSettings, b: TurningSettings) =>
+  (Object.keys(b) as (keyof TurningSettings)[]).every(
+    (k) => (DRAWING_KEYS as readonly string[]).includes(k) || JSON.stringify(a[k]) === JSON.stringify(b[k]),
+  );
+
 const isProject = (p: TurningProjectInput | null): p is TurningProjectInput => !!(p?.s && p.op1 && p.op2);
 
 // 이 브라우저에 저장해 둔 작업. 옛 단면 시작점 Z5는 지금 값 Z4로 고친다

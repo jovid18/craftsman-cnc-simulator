@@ -1,14 +1,14 @@
 import type { ReactNode } from 'react';
 import { NumberField } from '@/app/components/NumberField';
-import type { TurningProject, TurningSettings, TurningTool, TurningToolKey } from '@/app/models/turning-project';
+import type { TurningSettings, TurningTool, TurningToolKey } from '@/app/models/turning-project';
 import { TOOL_NAMES } from '@/app/services/turning/tool-names';
 
 type NumberKey = { [K in keyof TurningSettings]: TurningSettings[K] extends number ? K : never }[keyof TurningSettings];
 type TextKey = { [K in keyof TurningSettings]: TurningSettings[K] extends string ? K : never }[keyof TurningSettings];
 
 interface FormProps {
-  project: TurningProject;
-  onChange: (next: TurningProject) => void;
+  settings: TurningSettings;
+  onChange: (next: TurningSettings) => void;
 }
 
 export function Field({ name, tip, children }: { name: string; tip?: string; children: ReactNode }) {
@@ -20,9 +20,8 @@ export function Field({ name, tip, children }: { name: string; tip?: string; chi
   );
 }
 
-function useSettingFields({ project, onChange }: FormProps) {
-  const { s } = project;
-  const set = (next: Partial<TurningSettings>) => onChange({ ...project, s: { ...s, ...next } });
+function settingFields({ settings: s, onChange }: FormProps) {
+  const set = (next: Partial<TurningSettings>) => onChange({ ...s, ...next });
   return {
     set,
     number: (key: NumberKey, name: string, tip?: string) => (
@@ -38,34 +37,41 @@ function useSettingFields({ project, onChange }: FormProps) {
   };
 }
 
-export function BasicConditions(props: FormProps) {
-  const { number, text } = useSettingFields(props);
+// 도면마다 다른 값
+export function DrawingConditions(props: FormProps) {
+  const { number } = settingFields(props);
   return (
-    <>
-      <div className="grid3">
-        {number('stockD', '소재 지름 ∅')}
-        {number('stockL', '소재 길이')}
-        {number('partL', '제품 전체 길이')}
-        {number('chuckL', '척킹부 길이(1차)')}
-        {number('startZ', '시작점 Z')}
-        {number('noteR', '주서 라운드 R')}
-        {number('noteC', '주서 모따기 C')}
-        {number('smax', 'G50 최고 회전수')}
-        {text('o1', '1차 프로그램 O')}
-        {text('o2', '2차 프로그램 O')}
-        {text(
-          'o3',
-          '1·2차 연속 프로그램 O',
-          '1차 M00에서 돌려 물려 2차로 이어지는 연속 프로그램의 번호 (파일 이름 O번호.nc)',
-        )}
-      </div>
-    </>
+    <div className="grid3">
+      {number('partL', '제품 전체 길이')}
+      {number('chuckL', '척킹부 길이(1차)')}
+      {number('noteR', '주서 라운드 R')}
+      {number('noteC', '주서 모따기 C')}
+    </div>
+  );
+}
+
+export function StockConditions(props: FormProps) {
+  const { number, text } = settingFields(props);
+  return (
+    <div className="grid3">
+      {number('stockD', '소재 지름 ∅')}
+      {number('stockL', '소재 길이')}
+      {number('startZ', '시작점 Z')}
+      {number('smax', 'G50 최고 회전수')}
+      {text('o1', '1차 프로그램 O')}
+      {text('o2', '2차 프로그램 O')}
+      {text(
+        'o3',
+        '1·2차 연속 프로그램 O',
+        '1차 M00에서 돌려 물려 2차로 이어지는 연속 프로그램의 번호 (파일 이름 O번호.nc)',
+      )}
+    </div>
   );
 }
 
 export function CuttingConditions(props: FormProps) {
-  const { s } = props.project;
-  const { set, number, text } = useSettingFields(props);
+  const s = props.settings;
+  const { set, number, text } = settingFields(props);
   const setTool = (key: TurningToolKey, next: Partial<TurningTool>) =>
     set({ tools: { ...s.tools, [key]: { ...s.tools[key], ...next } } });
   return (

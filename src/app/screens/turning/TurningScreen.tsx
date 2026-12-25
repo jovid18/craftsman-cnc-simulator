@@ -4,6 +4,7 @@ import { DrawingTab } from '@/app/components/DrawingTab';
 import { Tabs } from '@/app/components/Tabs';
 import { HOLD_MESSAGE } from '@/app/services/drawing/read-result';
 import { type TurningTab, ROUTES } from '@/app/models/routes';
+import { ConditionsTab } from './components/ConditionsTab';
 import { GcodeTab } from './components/GcodeTab';
 import { PresetThumbnail } from './components/PresetThumbnail';
 import { ProgramStatus } from './components/ProgramStatus';
@@ -48,7 +49,13 @@ export function TurningScreen({
   const status = <ProgramStatus turning={turning} onGoToShape={() => setTab('shape')} />;
   return (
     <div className="turning" hidden={!active}>
-      <Tabs tabs={ROUTES.turning.tabs} current={tab} locked={{ gcode: noCode, simulation: noCode }} onChange={setTab} />
+      <Tabs
+        tabs={ROUTES.turning.tabs}
+        current={tab}
+        common="conditions"
+        locked={{ gcode: noCode, simulation: noCode }}
+        onChange={setTab}
+      />
       <main>
         <section hidden={tab !== 'drawing'}>
           <DrawingTab
@@ -88,6 +95,9 @@ export function TurningScreen({
         <section hidden={tab !== 'simulation'}>
           {status}
           {simulated.current && !drawing.hold && <SimulationTab input={simulated.current} active={simulating} />}
+        </section>
+        <section hidden={tab !== 'conditions'}>
+          <ConditionsTab turning={turning} />
         </section>
       </main>
       {dialog}

@@ -3,9 +3,16 @@ import { useDrawing } from '@/app/hooks/use-drawing';
 import { loadJson, saveJson } from '@/app/libs/browser';
 import { runTask } from '@/app/libs/worker';
 import presets from '@/app/models/turning-presets.json';
-import type { Operation, TurningProject, TurningProjectInput } from '@/app/models/turning-project';
+import type { Operation, TurningProject, TurningProjectInput, TurningSettings } from '@/app/models/turning-project';
 import { generate, type GeneratedPrograms, type NcLine } from '@/app/services/turning/gcode';
-import { blankProject, normalizeProject, parseProject, restoreProject } from '@/app/services/turning/project';
+import {
+  blankProject,
+  normalizeProject,
+  parseProject,
+  restoreProject,
+  sameConditions,
+  withConditions,
+} from '@/app/services/turning/project';
 import { wrongTurningDrawing } from '@/app/services/turning/read-drawing';
 import type { ProgramTexts } from '@/app/services/turning/simulation';
 
@@ -14,6 +21,7 @@ export const TURNING_PRESETS = (presets as unknown as TurningProjectInput[]).map
 );
 
 const WORK_KEY = 'cncLathePrj';
+const CONDITIONS_KEY = 'cncLatheSet';
 
 interface Work {
   project: TurningProject;
@@ -22,7 +30,7 @@ interface Work {
   touched: boolean;
   /** 직접 고친 G코드. null이면 형상에서 만든 것을 쓴다 */
   edits: Record<Operation, string | null>;
-  notice: { level: 'ok' | 'err'; text: string } | null;
+  notice: { level: 'warn' | 'err'; text: string } | null;
 }
 const newWork = (project: TurningProject, next: Partial<Work> = {}): Work => ({
   project,
@@ -40,7 +48,12 @@ const notesOf = ({ op1, op2 }: GeneratedPrograms, edits: Work['edits']): Record<
 
 export function useTurning() {
   const [work, setWork] = useState(() => newWork(restoreProject(loadJson(WORK_KEY)) ?? blankProject()));
-  const { project, edits } = work;
+  // 조건을 따로 저장하기 전의 작업에는 조건이 형상과 함께 들어 있다
+  const [conditions, setConditions] = useState(
+    () => normalizeProject({ s: loadJson<TurningSettings>(CONDITIONS_KEY) ?? work.project.s }).s,
+  );
+  const { edits } = work;
+  const project = useMemo(() => withConditions(work.project, conditions), [work.project, conditions]);
 
   const drawing = useDrawing<TurningProject>({
     readDrawing: (request) => runTask('readTurning', request),
@@ -74,7 +87,9 @@ export function useTurning() {
     }
     drawing.close();
     try {
-      setWork(newWork(parseProject(await file.text()), { title }));
+      const next = parseProject(await file.text());
+      const text = '이 파일에 저장된 절삭 조건은 지금 설정과 다릅니다. G코드는 지금의 ⚙ 절삭 조건으로 만듭니다.';
+      setWork(newWork(next, { title, notice: sameConditions(next.s, conditions) ? null : { level: 'warn', text } }));
       return 'shape';
     } catch (e) {
       const text = `파일을 읽지 못했습니다: ${e instanceof Error ? e.message : e}`;
@@ -85,6 +100,8 @@ export function useTurning() {
 
   return {
     ...work,
+    project,
+    conditions,
     drawing,
     texts,
     /** 줄마다의 설명. 직접 고친 프로그램에는 없다 */
@@ -96,6 +113,10 @@ export function useTurning() {
     openPreset,
     openFile,
     changeProject: (next: TurningProject) => setWork((w) => ({ ...w, project: next, touched: true })),
+    changeConditions: (next: TurningSettings) => {
+      setConditions(next);
+      saveJson(CONDITIONS_KEY, next);
+    },
     editProgram: (op: Operation, text: string | null) => setWork((w) => ({ ...w, edits: { ...w.edits, [op]: text } })),
     // 확인하지 않은 도면을 닫으면 그 형상도 버린다
     close: () => {
