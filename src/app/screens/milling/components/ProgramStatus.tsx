@@ -3,12 +3,12 @@ import type { Milling } from '../use-milling';
 
 // G코드가 없을 때 그 까닭과 할 일을 알린다
 export function ProgramStatus({ milling, onGoToDrawing }: { milling: Milling; onGoToDrawing: () => void }) {
-  const { drawing, building, buildErrors, error, project } = milling;
-  if (drawing.busy || (building && !drawing.hold))
+  const { drawing, building, checking, buildErrors, error, project } = milling;
+  if (drawing.busy || ((building || checking) && !drawing.hold))
     return (
       <div className="msg info" role="status">
         <span className="spin" />
-        {drawing.busy || 'G코드를 만드는 중입니다…'}
+        {drawing.busy || (building ? 'G코드를 만드는 중입니다…' : '고친 G코드를 검사하는 중입니다…')}
       </div>
     );
   const message = drawing.hold ? HOLD_MESSAGE : error || drawing.error || drawing.read?.fail;

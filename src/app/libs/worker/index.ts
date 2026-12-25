@@ -1,1 +1,1 @@
-export { runTask } from './run-task';
+export { cancelTask, runTask } from './run-task';

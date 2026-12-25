@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useConfirm } from '@/app/components/ConfirmDialog';
 import { DrawingTab } from '@/app/components/DrawingTab';
 import { Tabs } from '@/app/components/Tabs';
 import { type MillingTab, ROUTES } from '@/app/models/routes';
@@ -24,12 +25,25 @@ export function MillingScreen({
 }) {
   const [choosing, setChoosing] = useState(false);
   const milling = useMilling();
-  const { drawing, program, project, lastWork, error } = milling;
+  const { ask, dialog } = useConfirm();
+  const { drawing, generated, program, project, lastWork, error } = milling;
+
+  const mayDiscard = async (name: string) =>
+    !milling.dirty || (await ask(`${name} 열면 직접 고친 내용이 지워집니다. 열까요?`, '열기'));
+  const close = async () => {
+    if (!milling.dirty || (await ask('도면을 닫으면 직접 고친 내용이 지워집니다. 닫을까요?', '닫기'))) milling.close();
+  };
 
   const openFile = async (file: File) => {
+    if (!(await mayDiscard(`'${file.name}' 파일을`))) return;
     const next = await milling.openFile(file);
     if (next === 'model') setChoosing(true);
     if (next === 'shape') setTab('shape');
+  };
+  const openPreset = async (no: number) => {
+    if (!(await mayDiscard(`공개도면 ${no}번을`))) return;
+    milling.openPreset(no);
+    setTab('shape');
   };
   // 새로고침해도 보고 있던 화면에서 바로 이어서 할 수 있다
   const resume = lastWork && !project && !drawing.source && (
@@ -66,6 +80,11 @@ export function MillingScreen({
             notice={
               <>
                 {error && <div className="msg err">{error}</div>}
+                {milling.buildErrors.length > 0 && (
+                  <div className="msg err" role="alert">
+                    <b>이 형상으로는 G코드를 만들지 못합니다.</b> {milling.buildErrors.join(' ')}
+                  </div>
+                )}
                 {drawing.source?.kind === 'image' && (
                   <div className="msg warn">
                     사진이나 스캔한 그림에는 선과 치수 정보가 없어 자동으로 읽을 수 없습니다. CAD에서 만든 도면 PDF나
@@ -76,34 +95,31 @@ export function MillingScreen({
             }
             presets={THUMBNAILS}
             preset={milling.preset}
-            onPreset={(no) => {
-              milling.openPreset(no);
-              setTab('shape');
-            }}
+            onPreset={(no) => void openPreset(no)}
             onFile={(file) => void openFile(file)}
             onConfirm={() => {
               drawing.confirm();
               setTab('gcode');
             }}
-            onClose={milling.close}
+            onClose={() => void close()}
           >
             {resume}
           </DrawingTab>
         </section>
         <section hidden={tab !== 'shape'}>
           {status}
-          {project && <ModelTab project={project} program={program} />}
+          {project && <ModelTab project={project} program={generated} />}
         </section>
         <section hidden={tab !== 'edgecam'}>
           <SettingsTab milling={milling} onSimulate={() => setTab('simulation')} />
         </section>
         <section hidden={tab !== 'gcode'}>
           {status}
-          {program && <GcodeTab program={program} />}
+          {generated && <GcodeTab milling={milling} generated={generated} />}
         </section>
         <section hidden={tab !== 'simulation'}>
           {status}
-          {program && <SimulationTab program={program} active={active && tab === 'simulation'} />}
+          {program && <SimulationTab program={program} notes={milling.notes} active={active && tab === 'simulation'} />}
         </section>
       </main>
       {choosing && milling.model && (
@@ -118,6 +134,7 @@ export function MillingScreen({
           }}
         />
       )}
+      {dialog}
     </div>
   );
 }

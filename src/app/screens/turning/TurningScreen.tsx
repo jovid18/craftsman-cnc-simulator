@@ -23,9 +23,9 @@ export function TurningScreen({
 }) {
   const turning = useTurning();
   const { ask, dialog } = useConfirm();
-  const { drawing, project, texts, lines, geometry, notice } = turning;
+  const { drawing, project, texts, notes, geometry, notice } = turning;
   const simulating = active && tab === 'simulation' && !drawing.hold;
-  const input = useMemo(() => ({ project, texts, lines, geometry }), [project, texts, geometry]);
+  const input = useMemo(() => ({ project, texts, notes, geometry }), [project, texts, geometry]);
   // 시뮬레이션을 보고 있을 때만 새 프로그램으로 바꾼다. 표를 고칠 때마다 소재를 다시 깎지 않는다
   const simulated = useRef<SimulationInput | null>(null);
   if (simulating) simulated.current = input;

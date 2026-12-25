@@ -71,6 +71,9 @@ const TPL = Object.entries(GLYPHS).map(([ch, ss]) => {
   const b = bbox(ss.flat());
   return { ch, pts: sample(ss, 0.05), w: b[2] - b[0] };
 });
+// 평균이나 최대 거리가 한도를 넘으면 맞는 글자가 아니므로 거기서 멈추고 null
+const AVG_LIMIT = 0.06,
+  MAX_LIMIT = 0.2;
 const avgMin = (A, B) => {
   let s = 0,
     mx = 0;
@@ -83,6 +86,7 @@ const avgMin = (A, B) => {
     m = Math.sqrt(m);
     s += m;
     if (m > mx) mx = m;
+    if (mx > MAX_LIMIT || s / A.length > AVG_LIMIT) return null;
   }
   return [s / A.length, mx];
 };
@@ -100,10 +104,11 @@ function match(pts, th) {
     out = [];
   for (const t of TPL) {
     if (Math.abs(w / h - t.w) > 0.17) continue;
-    const [m1, x1] = avgMin(q, t.pts);
-    if (m1 > 0.06 || x1 > 0.2) continue;
-    const [m2, x2] = avgMin(t.pts, q);
-    if (m2 > 0.06 || x2 > 0.2) continue;
+    const there = avgMin(q, t.pts),
+      back = there && avgMin(t.pts, q);
+    if (!back) continue;
+    const [m1, x1] = there,
+      [m2, x2] = back;
     out.push({ ch: t.ch, e: m1 + m2 + 0.15 * (x1 + x2), h });
   }
   return out;
@@ -191,10 +196,14 @@ function diaOf(c) {
   };
 }
 // 맞닿아 한 덩어리가 된 이웃 글자("25", "6°"): 획을 두 묶음으로 나눠 양쪽 다 글자가 되는 경우를 찾는다
+// 획 묶음마다 한 번만 비교한다
+const known = new WeakMap();
 const hyps = (st) => {
+  if (known.has(st)) return known.get(st);
   const pts = sample(st, 0.35),
     o = [];
   for (let a = -90; a <= 85; a += 5) for (const m of match(pts, a * D)) o.push({ ...m, a });
+  known.set(st, o);
   return o;
 };
 function unglue(c) {
@@ -329,11 +338,7 @@ export function readTexts(items, W, H, opt = {}) {
       if (c.s < 2) continue;
     }
     if (c.s < 2.5 || (c.st.length === 1 && c.st[0].length === 2)) continue;
-    const pts = sample(c.st, 0.35),
-      hy = [];
-    for (let a = -90; a <= 85; a += 5) {
-      for (const m of match(pts, a * D)) hy.push({ ...m, a });
-    }
+    const hy = hyps(c.st);
     if (!hy.length) {
       c.un = true;
       continue;

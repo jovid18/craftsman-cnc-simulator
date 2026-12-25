@@ -82,7 +82,7 @@ describe('밀링 화면', () => {
     await building;
     await userEvent.click(tab(/G코드/));
     const code = await screen.findByLabelText('G코드', {}, { timeout: 30_000 });
-    expect(code.querySelectorAll('.ln')).toHaveLength(expectedMilling[28].filter(Boolean).length);
+    expect(code).toHaveValue(expectedMilling[28].filter(Boolean).join('\n'));
     first.unmount();
 
     render(<App />);
@@ -161,4 +161,76 @@ describe('선반 화면', () => {
     await userEvent.keyboard('{Home}');
     expect(current()).toBeUndefined();
   });
+});
+
+// 밀링과 선반은 화면 구성이 같아야 한다. 한쪽에만 있는 것은 여기에 까닭과 함께 적는다
+describe('밀링과 선반의 화면 구성', () => {
+  const visible = (selector: string) =>
+    [...document.querySelectorAll<HTMLElement>(selector)]
+      .filter((e) => !e.closest('[hidden]'))
+      .map((e) => e.textContent!.trim());
+  const open = async (url: string, preset: string, tabName: RegExp) => {
+    history.replaceState(null, '', url);
+    const view = render(<App />);
+    await userEvent.click(screen.getByRole('button', { name: preset }));
+    await userEvent.click(tab(tabName));
+    await waitFor(() => expect(visible('main h3, main .nchead').length).toBeGreaterThan(0), { timeout: 30_000 });
+    return view;
+  };
+  const both = async <T,>(tabName: RegExp, look: () => T) => {
+    const milling = await open(`${BASE}mill/drawing`, '29번', tabName),
+      a = look();
+    milling.unmount();
+    localStorage.clear();
+    await open(`${BASE}lathe/drawing`, '1번', tabName);
+    return [a, look()] as const;
+  };
+
+  it('탭 이름과 순서가 같다. 엣지캠 설정은 밀링에만 있다', async () => {
+    const names = () => visible('nav.tabs button').map((t) => t.replace(/^\S+ /, ''));
+    const [milling, turning] = await both(/G코드/, names);
+    expect(milling.filter((t) => t !== '엣지캠 설정')).toEqual(turning);
+  });
+
+  it('시뮬레이션의 카드·선택·단추·속도가 같다', async () => {
+    const [milling, turning] = await both(/가공 시뮬레이션/, () => ({
+      cards: visible('.simgrid h3').map((t) => t.replace(/\s*\(.*\)$/, '')),
+      options: visible('.simopt label, .simopt button'),
+      play: visible('.simplay button, .simplay option'),
+      state: visible('.stat dt'),
+      rapid: visible('.legend span').filter((t) => /급속|도면/.test(t)),
+    }));
+    // 소재를 돌려 물리는 것과 M00은 선반에만 있다
+    const latheOnly = ['M00에서 멈춤', '2차까지 이어서'];
+    expect(milling).toEqual({ ...turning, options: turning.options.filter((t) => !latheOnly.includes(t)) });
+  });
+
+  it('G코드 화면의 단추와 요약표가 같다', async () => {
+    const [milling, turning] = await both(/G코드/, () => ({
+      buttons: [...document.querySelector('main section:not([hidden]) .nchead')!.querySelectorAll('button')].map(
+        (b) => b.textContent,
+      ),
+      print: visible('main button').includes('인쇄용 보기'),
+      columns: visible('.toolsummary')[0] && visible('.toolsummary th').slice(0, 8),
+    }));
+    expect(milling).toEqual(turning);
+  });
+});
+
+it('밀링 G코드를 고치면 표시하고, 다른 도면을 열기 전에 묻는다', async () => {
+  history.replaceState(null, '', `${BASE}mill/drawing`);
+  render(<App />);
+  await userEvent.click(screen.getByRole('button', { name: '29번' }));
+  await userEvent.click(tab(/G코드/));
+  const code = await screen.findByLabelText<HTMLTextAreaElement>('G코드', {}, { timeout: 30_000 }),
+    before = code.value;
+  await userEvent.type(code, 'X');
+  expect(screen.getByText('직접 수정됨')).toBeInTheDocument();
+  await userEvent.click(tab(/도면 입력/));
+  await userEvent.click(screen.getByRole('button', { name: '28번' }));
+  await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: '취소' }));
+  await userEvent.click(tab(/G코드/));
+  expect(screen.getByText(/따라 바뀌지 않습니다/)).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: '다시 생성' }));
+  expect(screen.getByLabelText('G코드')).toHaveValue(before);
 });

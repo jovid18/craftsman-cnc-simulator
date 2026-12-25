@@ -446,11 +446,8 @@ main > section {
   gap: 14px;
 }
 .simcanvas {
-  height: max(300px, calc(100vh - 310px)) !important;
-  border-radius: 10px;
-}
-.turning .simcanvas {
   height: max(280px, calc(100vh - 335px)) !important;
+  border-radius: 10px;
 }
 .simopt {
   margin-bottom: 8px;
@@ -567,9 +564,6 @@ main > section {
 }
 @media (max-width: 1500px) {
   .simcanvas {
-    height: max(300px, calc(100vh - 355px)) !important;
-  }
-  .turning .simcanvas {
     height: max(280px, calc(100vh - 380px)) !important;
   }
   .simbar {
@@ -616,16 +610,6 @@ pre.nc .ln i {
   font-style: normal;
   user-select: none;
 }
-pre.nc .ln em {
-  margin-left: 16px;
-  font:
-    12.5px/1.45 'Pretendard',
-    'Malgun Gothic',
-    'Apple SD Gothic Neo',
-    system-ui,
-    sans-serif;
-  color: var(--muted);
-}
 pre.nc .ln.tc {
   color: #0b54c4;
   font-weight: 700;
@@ -644,6 +628,177 @@ pre.nc.ncside {
 }
 .ncside .ln.cur {
   background: #ffe9a8;
+}
+
+/* ===== 두 기계가 함께 쓰는 배치 ===== */
+.grid2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+}
+.ncstack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.toolsummary {
+  white-space: nowrap;
+}
+.toolsummary td:nth-child(3) {
+  white-space: normal;
+}
+@media (max-width: 1100px) {
+  .grid2 {
+    grid-template-columns: 1fr;
+  }
+}
+.toolsummary,
+.features table,
+.setform table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+:is(.toolsummary, .features, .setform) :is(th, td) {
+  border-bottom: 1px solid var(--line2);
+  padding: 5px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+:is(.toolsummary, .features, .setform) th {
+  background: #f7f9fc;
+  font-weight: 600;
+  color: #384357;
+}
+:is(td, th).num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.checkbox {
+  max-height: 34vh;
+  overflow: auto;
+}
+.checkbox summary {
+  cursor: pointer;
+}
+.stat {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 10px;
+  font-size: 13px;
+  margin: 0;
+}
+.stat dt {
+  color: var(--muted);
+}
+.stat dd {
+  margin: 0;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.joinbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding: 8px 12px;
+}
+.joinbar b {
+  color: var(--ink);
+}
+.nccol {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.nchead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line2);
+  background: #fafbfd;
+}
+.badge {
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 10px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  margin-left: 6px;
+}
+textarea.nc {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  resize: none;
+  padding: 10px 12px;
+  font: 13.5px/1.55 var(--mono);
+  background: #fdfdfd;
+  white-space: pre;
+  overflow: auto;
+}
+.notes {
+  height: 640px;
+  overflow: auto;
+}
+.notes .msg {
+  margin: 10px;
+}
+.notes table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+.notes td {
+  padding: 3px 8px;
+  border-bottom: 1px solid var(--line2);
+  vertical-align: top;
+}
+.notes td.ln {
+  color: #aab2bf;
+  width: 1%;
+  text-align: right;
+  font-family: var(--mono);
+}
+.notes td.c {
+  font-family: var(--mono);
+  white-space: pre;
+  color: #0b3d91;
+  width: 1%;
+}
+.notes td.n {
+  color: var(--muted);
+}
+.nceditor {
+  display: flex;
+  height: 640px;
+  resize: vertical;
+  overflow: hidden;
+  background: #fdfdfd;
+}
+.nceditor pre {
+  margin: 0;
+  padding: 10px 8px 40px;
+  overflow: hidden;
+  flex: none;
+  min-width: 44px;
+  text-align: right;
+  color: #9aa3b2;
+  font: 13.5px/1.55 var(--mono);
+  user-select: none;
+}
+.notes tr.tc td.c {
+  color: #0b54c4;
+  font-weight: 700;
 }
 
 /* ===== 창 ===== */
@@ -675,11 +830,6 @@ pre.nc.ncside {
 
 /* ===== 밀링 ===== */
 .milling {
-  .grid2 {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 14px;
-  }
   canvas.view {
     height: 560px;
     border-radius: 8px;
@@ -699,37 +849,8 @@ pre.nc.ncside {
   .features {
     margin-top: 10px;
   }
-  table {
-    border-collapse: collapse;
-    width: 100%;
-    font-size: 13px;
-  }
-  th,
-  td {
-    border-bottom: 1px solid var(--line2);
-    padding: 5px 6px;
-    text-align: left;
-    vertical-align: middle;
-  }
-  th {
-    background: #f7f9fc;
-    font-weight: 600;
-    color: #384357;
-  }
-  td.num,
-  th.num {
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-  }
   .card h3:not(:first-child) {
     margin-top: 18px;
-  }
-  .checkbox {
-    max-height: 34vh;
-    overflow: auto;
-  }
-  .checkbox summary {
-    cursor: pointer;
   }
   .p1 {
     background: #fff4cc;
@@ -888,11 +1009,6 @@ pre.nc.ncside {
   .camsteps ul {
     margin: 0;
     padding-left: 18px;
-  }
-  @media (max-width: 1100px) {
-    .grid2 {
-      grid-template-columns: 1fr;
-    }
   }
   @media (max-width: 700px) {
     canvas.view,
@@ -1158,110 +1274,6 @@ pre.nc.ncside {
     padding: 5px 9px;
     font-size: 12.5px;
   }
-  .simside .msgs {
-    max-height: 18vh;
-  }
-  .joinbar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 10px;
-    padding: 8px 12px;
-  }
-  .joinbar b {
-    color: var(--ink);
-  }
-  .ncwrap {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }
-  .nccol {
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
-  .nchead {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    padding: 8px 10px;
-    border-bottom: 1px solid var(--line2);
-    background: #fafbfd;
-  }
-  .badge {
-    font-size: 11px;
-    padding: 1px 7px;
-    border-radius: 10px;
-    background: var(--warn-soft);
-    color: var(--warn);
-    margin-left: 6px;
-  }
-  textarea.nc {
-    width: 100%;
-    height: 640px;
-    border: 0;
-    resize: vertical;
-    padding: 10px 12px;
-    font: 13.5px/1.55 var(--mono);
-    background: #fdfdfd;
-    white-space: pre;
-    overflow: auto;
-  }
-  .notes {
-    height: 640px;
-    overflow: auto;
-  }
-  .notes .msg {
-    margin: 10px;
-  }
-  .notes table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 12.5px;
-  }
-  .notes td {
-    padding: 3px 8px;
-    border-bottom: 1px solid var(--line2);
-    vertical-align: top;
-  }
-  .notes td.ln {
-    color: #aab2bf;
-    width: 1%;
-    text-align: right;
-    font-family: var(--mono);
-  }
-  .notes td.c {
-    font-family: var(--mono);
-    white-space: pre;
-    color: #0b3d91;
-    width: 1%;
-  }
-  .notes td.n {
-    color: var(--muted);
-  }
-  .stat {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 2px 10px;
-    font-size: 13px;
-    margin: 0;
-  }
-  .stat dt {
-    color: var(--muted);
-  }
-  .stat dd {
-    margin: 0;
-    font-family: var(--mono);
-    font-variant-numeric: tabular-nums;
-  }
   .k-rough {
     background: #ffecd1;
     color: #7a4300;
@@ -1284,11 +1296,6 @@ pre.nc.ncside {
     }
     .right {
       position: static;
-    }
-  }
-  @media (max-width: 900px) {
-    .ncwrap {
-      grid-template-columns: 1fr;
     }
   }
 }
