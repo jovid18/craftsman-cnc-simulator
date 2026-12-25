@@ -3,13 +3,13 @@ import { type ShowOptions, SimulationPanel, ToolPill } from '@/app/components/Si
 import { useCanvas } from '@/app/hooks/use-canvas';
 import type { Point } from '@/app/models/milling-project';
 import { type MillingProgram, toolOf } from '@/app/services/milling/build';
+import { checkResults } from '@/app/services/milling/check';
 import { outerLoops, samplePrims } from '@/app/services/milling/geometry';
 import { colHex, COLORS, GLView, type Vec3 } from '@/app/services/milling/gl-view';
 import { posAt } from '@/app/services/milling/nc-parser';
 import { view2d } from '@/app/services/milling/plan-view';
 import { MillingSimulation } from '@/app/services/milling/simulation';
 import type { MachineStatus } from '@/app/services/simulation';
-import { checkResults } from './check-results';
 
 const TOOL_CHANGE = /M06/;
 const ARC_STEP = 0.5;

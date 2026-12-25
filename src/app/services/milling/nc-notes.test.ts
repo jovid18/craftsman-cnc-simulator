@@ -98,7 +98,7 @@ describe('직접 고친 G코드', () => {
   it('더 깊이 내려가게 고치면 과절삭을 알린다', () => {
     const line = program.lines.find((l) => l.trim().startsWith('G1 Z-'))!;
     const edited = editMilling(program, program.lines.join('\n').replaceAll(line, 'G1 Z-9.0 F100.0'));
-    expect(edited.check.over).toBeGreaterThan(0);
+    expect(edited.check.floors.map((f) => f.kind)).toContain('over');
   });
 
   it('이송 속도를 지우면 알린다', () => {

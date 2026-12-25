@@ -1,12 +1,12 @@
 import { type ReactNode, useMemo, useRef } from 'react';
 import { CheckNotice, PrintButton, printPrograms, ProgramEditor, ToolSummary } from '@/app/components/ProgramEditor';
 import type { MillingProgram } from '@/app/services/milling/build';
+import { checkResults } from '@/app/services/milling/check';
 import { view2d } from '@/app/services/milling/plan-view';
 import { millingToolUse } from '@/app/services/milling/tool-use';
 import type { Milling } from '../use-milling';
-import { checkResults } from './check-results';
 
-const TOOL_CHANGE = /M06/;
+export const TOOL_CHANGE = /M0?6(?!\d)/;
 
 export function GcodeTab({
   milling: { program, notes, text, edit, editProgram },

@@ -3,6 +3,7 @@ import { useConfirm } from '@/app/components/ConfirmDialog';
 import { DrawingTab } from '@/app/components/DrawingTab';
 import { NextStep } from '@/app/components/NextStep';
 import { Tabs } from '@/app/components/Tabs';
+import { ModePicker } from '@/app/components/WritingTab';
 import { HOLD_MESSAGE } from '@/app/services/drawing/read-result';
 import { type TurningTab, ROUTES } from '@/app/models/routes';
 import { ConditionsTab } from './components/ConditionsTab';
@@ -118,7 +119,7 @@ export function TurningScreen({
           {!drawing.hold && writing && !noCode && (
             <WriteTab
               turning={turning}
-              onReveal={() => void reveal()}
+              onReveal={(next) => (next ? void reveal() : turning.reveal(false))}
               next={<NextStep name="④ 가공 시뮬레이션" locked={simulationLock} onClick={() => setTab('simulation')} />}
             />
           )}
@@ -141,27 +142,6 @@ export function TurningScreen({
         </section>
       </main>
       {dialog}
-    </div>
-  );
-}
-
-function ModePicker({ writing, onChange }: { writing: boolean; onChange: (writing: boolean) => void }) {
-  return (
-    <div className="row modepicker">
-      <b>G코드</b>
-      <div className="row" role="group" aria-label="G코드 연습 방법">
-        <button type="button" aria-pressed={!writing} onClick={() => onChange(false)}>
-          정답 보기
-        </button>
-        <button type="button" aria-pressed={writing} onClick={() => onChange(true)}>
-          직접 작성
-        </button>
-      </div>
-      <span className="muted">
-        {writing
-          ? '빈 칸에 G코드를 직접 쓰고 검사합니다. 시험처럼 연습할 때 고르세요.'
-          : '완성된 G코드와 해설이 바로 나옵니다.'}
-      </span>
     </div>
   );
 }
