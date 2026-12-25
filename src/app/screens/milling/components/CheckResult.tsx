@@ -48,9 +48,6 @@ export function CheckResult({ program }: { program: MillingProgram }) {
               {text}
             </div>
           ))}
-          <div className="muted">
-            끝까지 가공한 결과를 {RES_MM}mm 간격으로 형상과 비교했습니다. 경계 0.5mm는 뺍니다.
-          </div>
         </details>
       </div>
     </div>

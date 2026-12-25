@@ -79,6 +79,7 @@ describe('밀링 화면', () => {
   it('틀린 설정은 적용하지 않고 까닭을 보여 준다', async () => {
     render(<App />);
     await userEvent.click(tab(/엣지캠 설정/));
+    expect(screen.queryByText(/교재와 다른 값/)).not.toBeInTheDocument();
     const number = screen.getByLabelText('드릴 번호');
     await userEvent.clear(number);
     await userEvent.type(number, '1{Enter}');
@@ -88,6 +89,7 @@ describe('밀링 화면', () => {
     await userEvent.type(number, '4{Enter}');
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(JSON.parse(localStorage.getItem('mctcam.set.v2')!).t3.no).toBe(4);
+    expect(screen.getByText(/교재와 다른 값이 1개/)).toBeInTheDocument();
   });
 
   it('SLDPRT 파일은 여는 방법을 알려 준다', async () => {
