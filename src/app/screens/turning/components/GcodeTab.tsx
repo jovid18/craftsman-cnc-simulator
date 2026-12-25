@@ -9,8 +9,8 @@ import { joinPrograms, programNumber } from '@/app/services/turning/project';
 import { turningToolUse } from '@/app/services/turning/tool-use';
 import type { Turning } from '../use-turning';
 
-const TOOL_CHANGE = /T\d{4}/;
-const NAMES: Record<Operation, string> = { 1: '1차 가공 · 척킹부', 2: '2차 가공' };
+export const TOOL_CHANGE = /T\d{4}/;
+export const NAMES: Record<Operation, string> = { 1: '1차 가공 · 척킹부', 2: '2차 가공' };
 
 export function GcodeTab({ turning, active, next }: { turning: Turning; active: boolean; next: ReactNode }) {
   const { project, geometry, texts, notes } = turning;

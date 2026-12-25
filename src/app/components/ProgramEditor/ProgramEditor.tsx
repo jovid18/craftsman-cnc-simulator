@@ -1,6 +1,8 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { CopyButton } from '@/app/components/CopyButton';
 import { downloadNc } from '@/app/libs/browser';
+import { CodeArea } from './CodeArea';
+import { NotesTable } from './NotesTable';
 
 // 밀링과 선반이 함께 쓰는 G코드 편집 칸
 export function ProgramEditor({
@@ -25,8 +27,6 @@ export function ProgramEditor({
   onEdit: (text: string | null) => void;
 }) {
   const [showNotes, setShowNotes] = useState(false);
-  const numbers = useRef<HTMLPreElement>(null);
-  const lines = text.split(/\r?\n/);
   return (
     <div className="nccol">
       <div className="nchead">
@@ -59,35 +59,9 @@ export function ProgramEditor({
         </div>
       )}
       {showNotes ? (
-        <div className="notes">
-          <table>
-            <tbody>
-              {lines.map((line, i) => (
-                <tr key={i} className={isToolChange.test(line) ? 'tc' : undefined}>
-                  <td className="ln">{i + 1}</td>
-                  <td className="c">{line}</td>
-                  <td className="n">{notes[i]}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <NotesTable lines={text.split(/\r?\n/)} notes={notes} isToolChange={isToolChange} />
       ) : (
-        <div className="nceditor">
-          <pre ref={numbers} aria-hidden="true">
-            {lines.map((_, i) => i + 1).join('\n')}
-          </pre>
-          <textarea
-            className="nc"
-            aria-label={label}
-            spellCheck={false}
-            value={text}
-            onChange={(e) => onEdit(e.target.value)}
-            onScroll={(e) => {
-              if (numbers.current) numbers.current.scrollTop = e.currentTarget.scrollTop;
-            }}
-          />
-        </div>
+        <CodeArea label={label} text={text} onEdit={onEdit} />
       )}
     </div>
   );

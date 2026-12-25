@@ -1,3 +1,4 @@
+import { maxDiaIn } from './profile';
 import type { TurningProject, TurningToolKey } from '@/app/models/turning-project';
 import type { fitCanvas } from '@/app/libs/canvas';
 import { GROOVE_W, type Prim, primPts, type Pt } from './geometry';
@@ -144,6 +145,19 @@ export function drawSimulation(
       ctx.beginPath();
       ctx.moveTo(X(0), Y(0));
       prims.forEach((p) => primPts(p, 0.2).forEach((q) => ctx.lineTo(X(q.z), Y(sg * q.r))));
+      // 홈은 형상과 따로 적혀 있다
+      for (const g of sim.project[`op${sim.op}`].grooves) {
+        const z0 = +g.zl,
+          z1 = z0 + +g.w,
+          r = maxDiaIn(prims, z0, z1) / 2;
+        ctx.moveTo(X(z1), Y(sg * r));
+        for (const [z, at] of [
+          [z1, +g.d / 2],
+          [z0, +g.d / 2],
+          [z0, r],
+        ])
+          ctx.lineTo(X(z), Y(sg * at));
+      }
       ctx.stroke();
     });
     ctx.setLineDash([]);

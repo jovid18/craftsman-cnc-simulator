@@ -50,14 +50,14 @@ export function toolSpec(type: TurningToolKey): ToolSpec {
 }
 export function cutAt(S: RadialStock, tool: ToolSpec, z: number, r: number) {
   if (r > S.maxR + 1e-3) return 0;
-  const i0 = Math.max(0, Math.ceil((z + tool.z0 - S.zmin) / S.dz)),
-    i1 = Math.min(S.n - 1, Math.floor((z + tool.z1 - S.zmin) / S.dz));
+  const i0 = Math.max(0, Math.ceil((z + tool.z0 - S.zmin) / S.dz - 1e-6)),
+    i1 = Math.min(S.n - 1, Math.floor((z + tool.z1 - S.zmin) / S.dz + 1e-6));
   let rem = 0;
   const col = TOOLCOL[tool.type] || 1;
   for (let i = i0; i <= i1; i++) {
     const zz = S.zmin + i * S.dz,
       low = r + tool.low(zz - z);
-    if (S.r[i] > low) {
+    if (S.r[i] > low + 1e-4) {
       const nl = Math.max(0, low);
       rem += S.r[i] - nl;
       S.r[i] = nl;

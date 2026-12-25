@@ -6,10 +6,16 @@ export interface NcBlock {
   m: number[];
   w: Record<string, number | undefined>;
   n: number | null;
+  /** 읽지 못한 낱말 */
+  bad: string[];
+  /** 소수점이 없는 좌표 */
+  noPoint: string[];
 }
 export interface NcWarning {
   line: number;
   msg: string;
+  /** 소수점이 빠진 줄 */
+  kind?: 'point';
 }
 export type MotionKind = 'rapid' | 'feed' | 'thread' | 'dwell' | 'stop';
 interface MotionExtra {
@@ -50,6 +56,11 @@ interface XZ {
   z: number;
 }
 
+const WORD = /([A-NP-Z])([+-]?(?:\d+\.?\d*|\.\d+))/g;
+// 소수점이 없으면 0.001mm 단위로 읽는 기계가 있다. 0은 어느 쪽이든 같다
+const needsPoint = (letter: string, value: string) =>
+  'XZUWRIK'.includes(letter) && !value.includes('.') && Number(value) !== 0;
+
 export function tokenize(text: string): NcBlock[] {
   const lines = text.split(/\r?\n/),
     blocks: NcBlock[] = [];
@@ -62,7 +73,12 @@ export function tokenize(text: string): NcBlock[] {
     if (!s || s.startsWith('%')) continue;
     s = s.replace(/^O\d+/, '').trim();
     if (!s) continue;
-    const b: NcBlock = { line: i, g: [], m: [], w: {}, n: null };
+    const b: NcBlock = { line: i, g: [], m: [], w: {}, n: null, bad: [], noPoint: [] };
+    const words = s
+      .replace(/^\//, '')
+      .replace(/([A-Z])\s+(?=[-+.\d])/g, '$1')
+      .split(/\s+/);
+    b.bad = words.filter((word) => word.replace(WORD, ''));
     const re = /([A-Z])\s*([+-]?(?:\d+\.?\d*|\.\d+))/g;
     let m;
     while ((m = re.exec(s))) {
@@ -73,6 +89,10 @@ export function tokenize(text: string): NcBlock[] {
       else if (L === 'N') b.n = Math.round(v);
       else b.w[L] = v;
     }
+    // G76의 R은 원래 0.001mm 단위다
+    b.noPoint = [...words.join(' ').matchAll(WORD)]
+      .filter(([, letter, value]) => needsPoint(letter, value) && !(letter === 'R' && b.g.includes(76)))
+      .map(([word]) => word);
     blocks.push(b);
   }
   return blocks;
@@ -95,6 +115,8 @@ export function runNC(text: string, env: RunEnv): RunResult {
     smax: env.smax || 99999,
     sp: 0,
     tool: 0,
+    offset: 0,
+    toolLine: 0,
     cool: false,
     cyc: null as number | null,
     cycA: { x: 0, z: 0 },
@@ -104,11 +126,25 @@ export function runNC(text: string, env: RunEnv): RunResult {
     g71: { d: 1, e: 0.5 },
     g76: { m: 1, r: 10, a: 60, dmin: 0.05, fin: 0 },
   };
-  const W = (line: number, msg: string) => warns.push({ line, msg });
+  const W = (line: number, msg: string, kind?: NcWarning['kind']) => warns.push({ line, msg, kind });
+  for (const { line, bad, noPoint } of blocks) {
+    if (bad.length) W(line, `읽을 수 없는 글자가 있습니다: ${bad.join(' ')}`);
+    if (noPoint.length)
+      W(line, `소수점이 없습니다: ${noPoint.join(' ')} → ${noPoint.map((word) => word + '.').join(' ')}`, 'point');
+  }
   const P = (x: number, z: number): Pt => ({ z, r: x / 2 });
   const snap = () => ({ tool: st.tool, F: st.F, S: st.S, css: st.css, smax: st.smax, sp: st.sp, cool: st.cool });
   const add = (kind: MotionKind, pts: Pt[], line: number, extra?: MotionExtra) => {
     if (kind === 'feed' || kind === 'thread') {
+      if (st.tool && st.offset !== st.tool) {
+        const no = String(st.tool).padStart(2, '0');
+        W(
+          st.toolLine,
+          st.offset
+            ? `공구는 ${st.tool}번인데 보정번호는 ${st.offset}번입니다. T${no}${no}인지 확인하세요.`
+            : `${st.tool}번 공구의 보정번호 없이 깎습니다. 깎기 전에 T${no}${no}을 넣으세요.`,
+        );
+      }
       // G96 시간 계산을 위해 긴 직선 분할
       const q = [pts[0]];
       for (let i = 1; i < pts.length; i++) {
@@ -332,6 +368,8 @@ export function runNC(text: string, env: RunEnv): RunResult {
     if (w.T != null) {
       const t = Math.round(w.T);
       st.tool = t >= 100 ? Math.floor(t / 100) : t;
+      st.offset = t >= 100 ? t % 100 : 0;
+      st.toolLine = ln;
     }
     b.m.forEach((m) => {
       if (m === 3) st.sp = 1;

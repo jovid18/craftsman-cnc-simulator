@@ -11,6 +11,7 @@ import { PresetThumbnail } from './components/PresetThumbnail';
 import { ProgramStatus } from './components/ProgramStatus';
 import { ShapeTab } from './components/ShapeTab';
 import { type SimulationInput, SimulationTab } from './components/SimulationTab';
+import { WriteTab } from './components/WriteTab';
 import { TURNING_PRESETS, useTurning } from './use-turning';
 
 const THUMBNAILS = TURNING_PRESETS.map((p, i) => <PresetThumbnail key={i} project={p} />);
@@ -26,32 +27,44 @@ export function TurningScreen({
 }) {
   const turning = useTurning();
   const { ask, dialog } = useConfirm();
-  const { drawing, project, texts, notes, geometry, notice } = turning;
+  const { drawing, project, texts, notes, geometry, notice, writing, checked } = turning;
   const simulating = active && tab === 'simulation' && !drawing.hold;
-  const input = useMemo(() => ({ project, texts, notes, geometry }), [project, texts, geometry]);
+  const made = useMemo(() => ({ project, texts, notes, geometry }), [project, texts, geometry]);
+  // 직접 쓸 때는 [검사]를 누른 G코드를 보여 준다
+  const input = writing ? checked : made;
   // 시뮬레이션을 보고 있을 때만 새 프로그램으로 바꾼다. 표를 고칠 때마다 소재를 다시 깎지 않는다
   const simulated = useRef<SimulationInput | null>(null);
   if (simulating) simulated.current = input;
 
+  const opened = writing ? 'gcode' : 'shape';
   const mayDiscard = async (name: string) =>
-    !turning.dirty || (await ask(`${name} 열면 직접 고친 내용이 지워집니다. 열까요?`, '열기'));
+    !turning.dirty || (await ask(`${name} 열면 직접 쓰거나 고친 내용이 지워집니다. 열까요?`, '열기'));
 
   const openFile = async (file: File) => {
     if (await mayDiscard(`'${file.name}' 파일을`))
-      setTab((await turning.openFile(file)) === 'shape' ? 'shape' : 'drawing');
+      setTab((await turning.openFile(file)) === 'shape' ? opened : 'drawing');
   };
   const mayReread = async () =>
-    !turning.edited || (await ask('숫자를 고치면 형상을 다시 만들어 직접 고친 내용이 지워집니다. 고칠까요?', '고치기'));
+    !turning.edited ||
+    (await ask('숫자를 고치면 형상을 다시 만들어 직접 쓰거나 고친 내용이 지워집니다. 고칠까요?', '고치기'));
   const openPage = async (no: number) => {
     if (await mayDiscard(`${no}쪽을`)) await drawing.selectPage(no);
   };
   const openPreset = async (no: number) => {
     if (!(await mayDiscard(`공개도면 ${no}번을`))) return;
     turning.openPreset(no);
-    setTab('shape');
+    setTab(opened);
   };
   const empty = project.op2.segs.length ? undefined : '먼저 ① 도면 입력에서 도면을 고르거나 ② 형상에 값을 넣으세요.';
   const noCode = drawing.hold ? HOLD_MESSAGE : empty;
+  const simulationLock = noCode ?? (writing && !checked ? '먼저 ③ G코드에서 직접 쓰고 [검사]를 누르세요.' : undefined);
+  // 직접 넣은 형상이거나 형상에 고칠 곳이 있으면 열어 둔다
+  const shapeHidden =
+    writing && !turning.revealed && !turning.touched && !noCode && !turning.messages.some(([level]) => level === 'err');
+  const shapeLock = shapeHidden ? '좌표가 나와 있어 정답을 열 때까지 잠급니다.' : undefined;
+  const reveal = async () => {
+    if (await ask('정답 G코드와 해설을 열까요? ② 형상의 좌표도 함께 열립니다.', '정답 열기')) turning.reveal(true);
+  };
   const status = <ProgramStatus turning={turning} onGoToShape={() => setTab('shape')} />;
   return (
     <div className="turning" hidden={!active}>
@@ -59,7 +72,7 @@ export function TurningScreen({
         tabs={ROUTES.turning.tabs}
         current={tab}
         common="conditions"
-        locked={{ gcode: noCode, simulation: noCode }}
+        locked={{ shape: shapeLock, gcode: noCode, simulation: simulationLock }}
         onChange={setTab}
       />
       <main>
@@ -71,6 +84,7 @@ export function TurningScreen({
             title={turning.title}
             notice={
               <>
+                <ModePicker writing={writing} onChange={turning.changeWriting} />
                 {notice && <div className={`msg ${notice.level}`}>{notice.text}</div>}
                 {drawing.source?.kind === 'image' && (
                   <div className="msg warn">
@@ -101,7 +115,14 @@ export function TurningScreen({
         </section>
         <section hidden={tab !== 'gcode'}>
           {status}
-          {!drawing.hold && (
+          {!drawing.hold && writing && !noCode && (
+            <WriteTab
+              turning={turning}
+              onReveal={() => void reveal()}
+              next={<NextStep name="④ 가공 시뮬레이션" locked={simulationLock} onClick={() => setTab('simulation')} />}
+            />
+          )}
+          {!drawing.hold && !writing && (
             <GcodeTab
               turning={turning}
               active={active && tab === 'gcode'}
@@ -111,13 +132,36 @@ export function TurningScreen({
         </section>
         <section hidden={tab !== 'simulation'}>
           {status}
-          {simulated.current && !drawing.hold && <SimulationTab input={simulated.current} active={simulating} />}
+          {simulated.current && !drawing.hold && (
+            <SimulationTab key={String(writing)} input={simulated.current} active={simulating} />
+          )}
         </section>
         <section hidden={tab !== 'conditions'}>
           <ConditionsTab turning={turning} />
         </section>
       </main>
       {dialog}
+    </div>
+  );
+}
+
+function ModePicker({ writing, onChange }: { writing: boolean; onChange: (writing: boolean) => void }) {
+  return (
+    <div className="row modepicker">
+      <b>G코드</b>
+      <div className="row" role="group" aria-label="G코드 연습 방법">
+        <button type="button" aria-pressed={!writing} onClick={() => onChange(false)}>
+          정답 보기
+        </button>
+        <button type="button" aria-pressed={writing} onClick={() => onChange(true)}>
+          직접 작성
+        </button>
+      </div>
+      <span className="muted">
+        {writing
+          ? '빈 칸에 G코드를 직접 쓰고 검사합니다. 시험처럼 연습할 때 고르세요.'
+          : '완성된 G코드와 해설이 바로 나옵니다.'}
+      </span>
     </div>
   );
 }

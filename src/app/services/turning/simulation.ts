@@ -60,9 +60,15 @@ export function sweepMotion(S: RadialStock, m: TurningMotion, a: Pt, b: Pt, tool
     }
     return;
   }
-  const n = Math.max(1, Math.ceil(Math.hypot(b.z - a.z, b.r - a.r) / 0.05));
-  let acc = 0;
-  for (let i = 1; i <= n; i++) acc += cutAt(S, tool, a.z + ((b.z - a.z) * i) / n, a.r + ((b.r - a.r) * i) / n);
+  // 소재 칸 위에 공구를 놓아야 적힌 지름까지 깎인다. 칸 사이의 직선은 양 끝이 가장 깊다
+  let acc = cutAt(S, tool, a.z, a.r) + cutAt(S, tool, b.z, b.r);
+  const c0 = Math.ceil((Math.min(a.z, b.z) - S.zmin) / S.dz),
+    c1 = Math.floor((Math.max(a.z, b.z) - S.zmin) / S.dz),
+    back = b.z < a.z;
+  for (let k = 0; k <= c1 - c0; k++) {
+    const z = S.zmin + (back ? c1 - k : c0 + k) * S.dz;
+    if (Math.abs(b.z - a.z) > 1e-9) acc += cutAt(S, tool, z, a.r + ((b.r - a.r) * (z - a.z)) / (b.z - a.z));
+  }
   if (acc > 0) onCut?.(acc, m);
 }
 
@@ -137,11 +143,13 @@ export class TurningSimulation implements Simulation {
     readonly project: TurningProject,
     readonly op: Operation,
     texts: ProgramTexts,
+    /** 2차 소재를 만드는 1차 G코드. 1차를 쓰지 않고 2차만 연습할 때 정답을 넣는다 */
+    before = texts[1],
   ) {
     this.env = machineEnv(project, op);
     this.lines = texts[op].split(/\r?\n/);
     this.run = runProgram(texts[op], this.env);
-    this.stock0 = initialStock(project, op, texts[1]);
+    this.stock0 = initialStock(project, op, before);
     this.reset();
   }
 

@@ -254,8 +254,10 @@ export function drawPreview(cv: HTMLCanvasElement, prj: TurningProject, geo: Geo
 }
 
 // 공개도면 번호판에 그릴 외형선 (SVG path)
-export function outlinePath(prj: TurningProject): string {
-  const C = designColumns(prj, generate(prj).geo, 0.25),
+export const outlinePath = (prj: TurningProject) => shapePath(prj, generate(prj).geo, 0.25);
+
+export function shapePath(prj: TurningProject, geo: Geometry, dz: number): string {
+  const C = designColumns(prj, geo, dz),
     top: [number, number][] = [];
   for (let i = 0; i < C.n; i++) if (C.r[i] >= 0) top.push([C.zmin + i * C.dz, C.r[i]]);
   const line = (k: number, pts: [number, number][]) =>
