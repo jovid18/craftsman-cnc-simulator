@@ -1,7 +1,8 @@
 // @vitest-environment node
 import type { MillingProject } from '@/app/models/milling-project';
 import presets from '@/app/models/milling-presets.json';
-import { buildMilling, type MillingProgram } from './build';
+import { toolBlocks } from '../simulation';
+import { buildMilling, editMilling, type MillingProgram, millingTool } from './build';
 import { describeProgram, explainLines } from './nc-notes';
 import { DEF_SET } from './settings';
 import { MillingSimulation } from './simulation';
@@ -72,4 +73,47 @@ describe('밀링 시뮬레이션', () => {
     sim.seekTool(5);
     expect(sim.tool?.no).toBe(5);
   });
+});
+
+describe('가공 시간', () => {
+  it('절삭은 이송 속도로, 진행 위치는 초로 센다', () => {
+    const m = program.parsed.mot.find((q) => q.type === 'feed')!;
+    expect(m.dur).toBeCloseTo((m.len / m.feed) * 60, 6);
+    const sim = new MillingSimulation(program);
+    sim.end();
+    expect(sim.progress).toBeCloseTo(sim.total, 6);
+    sim.seek(sim.total / 2);
+    expect(sim.progress).toBeLessThanOrEqual(sim.total / 2 + 1e-6);
+  });
+
+  it('주축과 절삭유는 M코드를 따른다', () => {
+    const cut = program.parsed.mot.find((q) => q.type === 'arc')!;
+    expect(cut).toMatchObject({ rpm: 1000, feed: 100, coolant: true });
+  });
+});
+
+describe('직접 고친 G코드', () => {
+  it('고치지 않은 글이면 검사 결과가 같다', () => {
+    const same = editMilling(program, program.lines.join('\n'));
+    expect(same.check).toEqual(program.check);
+    expect(same.blocks.map((b) => [b.tool, b.start])).toEqual(program.blocks.map((b) => [b.tool, b.start]));
+  });
+
+  it('더 깊이 내려가게 고치면 과절삭을 알린다', () => {
+    const line = program.lines.find((l) => l.trim().startsWith('G1 Z-'))!;
+    const edited = editMilling(program, program.lines.join('\n').replaceAll(line, 'G1 Z-9.0 F100.0'));
+    expect(edited.check.over).toBeGreaterThan(0);
+  });
+
+  it('이송 속도를 지우면 알린다', () => {
+    const edited = editMilling(program, program.lines.join('\n').replace(/ F[\d.]+/g, ''));
+    expect(edited.parsed.warn.join()).toContain('이송 속도(F)가 없습니다');
+  });
+});
+
+it('공구를 바꾸는 줄로 프로그램을 나눈다', () => {
+  expect(toolBlocks(['%', 'T01 M06', 'G1', 'T03 M06', '%'], millingTool)).toEqual([
+    { tool: 1, start: 1, end: 2 },
+    { tool: 3, start: 3, end: 4 },
+  ]);
 });

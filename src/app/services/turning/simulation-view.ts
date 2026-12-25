@@ -162,7 +162,7 @@ export function drawSimulation(
   if (opt.path) {
     const drawM = (m: TurningMotion, upto?: number) => {
       if (m.kind === 'stop' || m.kind === 'dwell') return;
-      ctx.strokeStyle = m.kind === 'rapid' ? '#f59f00' : m.kind === 'thread' ? '#da77f2' : '#4dabf7';
+      ctx.strokeStyle = m.kind === 'rapid' ? '#8c94a1' : m.kind === 'thread' ? '#da77f2' : '#4dabf7';
       ctx.setLineDash(m.kind === 'rapid' ? [4, 4] : []);
       ctx.lineWidth = m.kind === 'rapid' ? 1 : 1.3;
       ctx.beginPath();

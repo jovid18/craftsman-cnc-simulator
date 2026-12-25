@@ -1,51 +1,70 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { usePlayback } from '@/app/hooks/use-playback';
-import type { Simulation } from '@/app/services/simulation';
+import type { Check, MachineStatus, Simulation } from '@/app/services/simulation';
+import { CheckResult } from './CheckResult';
 import { GcodeList } from './GcodeList';
+import { MachineState } from './MachineState';
 import { PlaybackBar, type SimulationTool } from './PlaybackBar';
 
-// 밀링과 선반이 함께 쓰는 가공 시뮬레이션 화면. 그림과 오른쪽 위 카드만 기계마다 다르다
+export interface ShowOptions {
+  path: boolean;
+  design: boolean;
+}
+const DEFAULT_SPEED = 20;
+
+// 밀링과 선반이 함께 쓰는 가공 시뮬레이션 화면. 그림과 기계에만 있는 선택만 다르다
 export function SimulationPanel({
   sim,
   active,
   hint,
   options,
+  picker,
+  onFit,
   view,
   status,
-  side,
-  below,
+  machine,
+  checks,
+  legend,
   lines,
   notes,
   isToolChange,
   tools,
-  speeds,
-  defaultSpeed,
   autoPlay,
   onFinish,
 }: {
   sim: Simulation;
   active: boolean;
   hint: string;
-  options: ReactNode;
+  /** 그 기계에만 있는 선택 */
+  options?: ReactNode;
+  picker: ReactNode;
+  /** 확대·이동을 처음 상태로. 움직일 수 없는 그림이면 없다 */
+  onFit?: () => void;
   /** 재생할 때마다 다시 그리는 그림 */
-  view: () => ReactNode;
+  view: (show: ShowOptions) => ReactNode;
   status: () => ReactNode;
-  side: () => ReactNode;
-  below?: ReactNode;
+  machine: () => MachineStatus;
+  checks: Check[];
+  legend: (readonly [color: string, name: string])[];
   lines: string[];
   /** 줄마다의 설명. 없으면 보여 주지 않는다 */
   notes: string[] | null;
   isToolChange: RegExp;
   tools: SimulationTool[];
-  speeds: readonly (readonly [speed: number, name: string])[];
-  defaultSpeed: number;
   autoPlay?: boolean;
   onFinish?: () => void;
 }) {
-  const [speed, setSpeed] = useState(defaultSpeed);
+  const [speed, setSpeed] = useState(DEFAULT_SPEED);
+  const [show, setShow] = useState<ShowOptions>({ path: true, design: true });
   const playback = usePlayback(sim, { active, speed, autoPlay, onFinish });
   useSimulationKeys(active, sim, playback);
 
+  const toggle = (key: keyof ShowOptions, name: string) => (
+    <label className="muted">
+      <input type="checkbox" checked={show[key]} onChange={(e) => setShow({ ...show, [key]: e.target.checked })} />{' '}
+      {name}
+    </label>
+  );
   return (
     <div className="simgrid">
       <div className="card">
@@ -53,22 +72,36 @@ export function SimulationPanel({
           <h3>
             가공 시뮬레이션 <span className="muted">{hint}</span>
           </h3>
-          <div className="row">{options}</div>
+          <div className="row">
+            {toggle('path', '공구경로')}
+            {toggle('design', '도면 형상')}
+            {options}
+            <button
+              type="button"
+              className="small"
+              title="확대·이동을 처음 상태로"
+              disabled={!onFit}
+              onClick={() => onFit?.()}
+            >
+              화면 맞춤
+            </button>
+            {picker}
+          </div>
         </div>
-        {view()}
-        <PlaybackBar
-          sim={sim}
-          playback={playback}
-          speeds={speeds}
-          speed={speed}
-          onSpeed={setSpeed}
-          tools={tools}
-          status={status()}
-        />
-        {below}
+        {view(show)}
+        <PlaybackBar sim={sim} playback={playback} speed={speed} onSpeed={setSpeed} tools={tools} status={status()} />
+        <div className="legend">
+          {legend.map(([background, name]) => (
+            <span key={name}>
+              <i className="stroke" style={{ background }} />
+              {name}
+            </span>
+          ))}
+        </div>
       </div>
       <div className="simside">
-        {side()}
+        <MachineState sim={sim} status={machine()} />
+        <CheckResult checks={checks} />
         <div className="card nccard">
           <h3>
             G코드 <span className="muted">줄을 누르면 그 위치로 갑니다</span>

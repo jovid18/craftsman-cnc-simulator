@@ -9,6 +9,8 @@ export interface PlanViewOptions {
   mot?: Motion[];
   tool?: number;
   noRapid?: boolean;
+  /** 형상을 그리지 않고 소재만 그린다 */
+  hideShape?: boolean;
   pos?: { x: number; y: number } | null;
   posD?: number;
   colKey?: (no: number) => ToolColorKey;
@@ -76,9 +78,10 @@ export function view2d(cv: HTMLCanvasElement, prj: MillingProject, opt: PlanView
     '#7d8798',
     1,
   );
-  if (prj.outer) outerLoops(prj.outer).forEach((pr) => poly(samplePrims(pr, 2), '#c9d5e6', '#2a3a55', 1.6));
-  for (const pk of prj.pockets || []) poly(samplePrims(pk.prims, 2), '#a9c9f7', '#1f4f9a', 1.4);
-  for (const hh of prj.holes || []) {
+  if (prj.outer && !opt.hideShape)
+    outerLoops(prj.outer).forEach((pr) => poly(samplePrims(pr, 2), '#c9d5e6', '#2a3a55', 1.6));
+  for (const pk of (!opt.hideShape && prj.pockets) || []) poly(samplePrims(pk.prims, 2), '#a9c9f7', '#1f4f9a', 1.4);
+  for (const hh of (!opt.hideShape && prj.holes) || []) {
     ctx.beginPath();
     ctx.arc(X(hh.x), Y(hh.y), (hh.d / 2) * sc, 0, 2 * PI);
     ctx.fillStyle = '#fff';

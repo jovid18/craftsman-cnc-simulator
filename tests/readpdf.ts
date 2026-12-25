@@ -17,13 +17,12 @@ console.log = console.warn = console.error = () => {};
 type Reading = { result: ReadResult<unknown>; nc: string };
 
 function readMill(request: ReadRequest): Reading {
-  let nc = '';
-  const result = readMillingDrawing(request, structuredClone(DEF_SET), (project, settings) => {
-    const build = buildMilling(project, settings);
-    if (build.ok) nc = build.program.text;
-    return build;
-  });
-  return { result, nc };
+  const result = readMillingDrawing(request);
+  if (!result.project) return { result, nc: '' };
+  const build = buildMilling(result.project, structuredClone(DEF_SET));
+  if (build.ok) return { result, nc: build.program.text };
+  const fail = `읽은 형상으로 공구 경로를 만들지 못했습니다. ${build.errors.join(' ')}`;
+  return { result: { ...result, fail, issues: [], project: null }, nc: '' };
 }
 
 function readLathe(request: ReadRequest): Reading {

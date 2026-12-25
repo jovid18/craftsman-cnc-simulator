@@ -2,6 +2,9 @@ import type { ReactNode } from 'react';
 import type { Playback } from '@/app/hooks/use-playback';
 import type { Simulation } from '@/app/services/simulation';
 
+// 실제 가공 시간보다 몇 배 빠르게 보여 줄지
+const SPEEDS = [1, 5, 10, 20, 50, 100, 300];
+
 export interface SimulationTool {
   no: number;
   name: string;
@@ -15,7 +18,6 @@ export function ToolPill({ no, pill }: { no: number; pill: string }) {
 export function PlaybackBar({
   sim,
   playback,
-  speeds,
   speed,
   onSpeed,
   tools,
@@ -23,7 +25,6 @@ export function PlaybackBar({
 }: {
   sim: Simulation;
   playback: Playback;
-  speeds: readonly (readonly [speed: number, name: string])[];
   speed: number;
   onSpeed: (speed: number) => void;
   tools: SimulationTool[];
@@ -68,9 +69,9 @@ export function PlaybackBar({
           <label>
             속도{' '}
             <select value={speed} onChange={(e) => onSpeed(+e.target.value)}>
-              {speeds.map(([v, name]) => (
+              {SPEEDS.map((v) => (
                 <option key={v} value={v}>
-                  {name}
+                  {v}배
                 </option>
               ))}
             </select>

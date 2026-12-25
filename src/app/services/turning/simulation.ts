@@ -67,7 +67,7 @@ export function sweepMotion(S: RadialStock, m: TurningMotion, a: Pt, b: Pt, tool
 }
 
 // 직접 고친 G코드는 해석하지 못할 수 있다. 그때는 까닭을 경고로 알린다
-function runProgram(text: string, env: MachineEnv): RunResult {
+export function runProgram(text: string, env: MachineEnv): RunResult {
   try {
     return runNC(text, env);
   } catch (e) {

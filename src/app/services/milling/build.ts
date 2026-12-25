@@ -1,6 +1,7 @@
 import type { MillingProject, MillingSettings, Point } from '@/app/models/milling-project';
 import { generate, type GeneratedNc } from './gcode';
 import { checkChain, outerLoops } from './geometry';
+import { toolBlocks } from '../simulation';
 import { type ParsedNc, parseNC } from './nc-parser';
 import { type ToolEntry, toolList } from './settings';
 import { cutMotion, type CutTools, type HeightMap, makeStock, RES_MM, type TargetMap, targetMap } from './stock';
@@ -83,13 +84,18 @@ function checkMachining(prj: MillingProject, S: HeightMap, T: TargetMap): Machin
   return { over, under, maxU, rapid: S.rapidHits, rapidLines: [...S.rapidLines], holeOk };
 }
 
-function machine(project: MillingProject, settings: MillingSettings): MillingProgram {
-  const { tp, ...nc } = generate(project, settings);
-  const parsed = parseNC(nc.text, settings);
+// G코드를 끝까지 돌려 보고 형상과 비교한다
+function runProgram(project: MillingProject, settings: MillingSettings, text: string) {
+  const parsed = parseNC(text, settings);
   const tools = cutTools(settings);
   const stock = makeStock(project),
     target = targetMap(project, stock);
   for (const m of parsed.mot) cutMotion(stock, m, 0, 1, tools);
+  return { parsed, tools, target, check: checkMachining(project, stock, target) };
+}
+
+function machine(project: MillingProject, settings: MillingSettings): MillingProgram {
+  const { tp, ...nc } = generate(project, settings);
   return {
     ...nc,
     warn: nc.warn.concat(project.importWarn || []),
@@ -99,10 +105,28 @@ function machine(project: MillingProject, settings: MillingSettings): MillingPro
     },
     project,
     settings,
-    parsed,
-    tools,
-    target,
-    check: checkMachining(project, stock, target),
+    ...runProgram(project, settings, nc.text),
+  };
+}
+
+export const millingTool = (line: string): number | null => {
+  const m = /M0?6/.test(line) && line.match(/T(\d+)/);
+  return m ? Number(m[1]) : null;
+};
+
+// 사람이 고친 G코드로 프로그램을 바꾼다
+export function editMilling(program: MillingProgram, text: string): MillingProgram {
+  const { project, settings, blocks } = program,
+    lines = text.split(/\r?\n/);
+  return {
+    ...program,
+    text,
+    lines,
+    blocks: toolBlocks(lines, millingTool).map((b) => {
+      const same = blocks.find((o) => o.tool === b.tool);
+      return { ...b, name: same?.name ?? toolOf(settings, b.tool).name, desc: same?.desc ?? '' };
+    }),
+    ...runProgram(project, settings, text),
   };
 }
 
