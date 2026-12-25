@@ -1,4 +1,4 @@
-import { editMilling } from './milling/build';
+import { checkWritten, editMilling } from './milling/build';
 import { readMillingDrawing } from './milling/read-drawing';
 import { openMilling } from './preset-gcode/saved-milling';
 import { readTurningDrawing } from './turning/read-drawing';
@@ -7,6 +7,7 @@ import { readTurningDrawing } from './turning/read-drawing';
 export const tasks = {
   buildMilling: openMilling,
   editMilling,
+  checkMilling: checkWritten,
   readMilling: readMillingDrawing,
   readTurning: readTurningDrawing,
 };

@@ -13,7 +13,7 @@ export function checkMilling(from: number, to: number) {
     const build = buildMilling(project, structuredClone(DEF_SET));
     if (!build.ok) throw new Error(build.errors.join());
     expect(build.program.text.split('\n')).toEqual(expected[no - 1]);
-    expect(build.program.check).toMatchObject({ rapid: 0, over: 0 });
+    expect(build.program.check).toMatchObject({ rapid: 0, walls: [], floors: [] });
     // 미리 만들어 둔 것으로 열어도 결과가 같다
     expect(savedMilling(project, mergeSet(null))).toBeDefined();
     expect(openMilling(project, mergeSet(null))).toEqual(build);

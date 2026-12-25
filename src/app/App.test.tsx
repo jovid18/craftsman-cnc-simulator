@@ -250,6 +250,68 @@ describe('선반 화면', () => {
   });
 });
 
+describe('밀링 직접 작성', () => {
+  const start = async (no: number) => {
+    history.replaceState(null, '', `${BASE}mill/drawing`);
+    render(<App />);
+    await userEvent.click(screen.getByRole('button', { name: '직접 작성' }));
+    await userEvent.click(screen.getByRole('button', { name: `${no}번` }));
+    return own();
+  };
+  const own = () => screen.findByLabelText<HTMLTextAreaElement>('내가 쓴 G코드', {}, { timeout: 30_000 });
+  const fill = async (value: string) => fireEvent.change(await own(), { target: { value } });
+  const answer = expectedMilling[28].filter(Boolean).join('\n');
+  const button = (name: string) => screen.getByRole('button', { name });
+
+  it('빈 칸에서 시작하고, 정답과 좌표는 보이지 않는다', async () => {
+    expect(await start(29)).toHaveValue('');
+    expect(tab(/G코드/)).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('img', { name: '연습용 도면' })).toHaveTextContent('외곽 깊이 4');
+    expect(button('검사')).toBeDisabled();
+    for (const name of [/형상/, /가공 시뮬레이션/]) expect(tab(name)).toBeDisabled();
+    expect(document.querySelector('.milling')).not.toHaveTextContent('G43 Z20.0 H05');
+  });
+
+  it('검사한 결과를 누르면 그 줄로 가고, 바르게 쓰면 모두 정상이다', async () => {
+    await start(29);
+    await fill(answer.replace('G43 Z20.0 H05', 'Z20.0'));
+    await userEvent.click(button('검사'));
+    await userEvent.click(
+      await screen.findByRole('button', { name: /공구 길이 보정이 없습니다/ }, { timeout: 30_000 }),
+    );
+    const area = await own();
+    expect(area).toHaveFocus();
+    expect(area.value.slice(area.selectionStart, area.selectionEnd)).toMatch(/^G1 Z-/);
+    await fill(answer);
+    expect(screen.getByText(/다시 누르세요/)).toBeVisible();
+    await userEvent.click(button('검사'));
+    await waitFor(
+      () => expect(document.querySelector('.milling .writeresult')).toHaveTextContent(/검사 \d+개 모두 정상/),
+      {
+        timeout: 5000,
+      },
+    );
+    await userEvent.click(tab(/가공 시뮬레이션/));
+    expect(screen.getByLabelText('G코드 줄')).toHaveTextContent('G43 Z20.0 H05');
+  });
+
+  it('정답은 묻고 나서 열고, 쓴 내용은 도면마다 남는다', async () => {
+    await start(29);
+    await fill('G40 G49 G80');
+    await userEvent.click(button('정답 열기'));
+    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: '정답 열기' }));
+    expect(screen.getByText(/G43 Z20.0 H05/)).toBeVisible();
+    expect(tab(/형상/)).toBeEnabled();
+    await userEvent.click(tab(/도면 입력/));
+    await userEvent.click(button('28번'));
+    expect(await own()).toHaveValue('');
+    cleanup();
+    render(<App />);
+    await userEvent.click(button('29번'));
+    expect(await own()).toHaveValue('G40 G49 G80');
+  });
+});
+
 describe('선반 직접 작성', () => {
   const start = async () => {
     history.replaceState(null, '', `${BASE}lathe/drawing`);
@@ -362,13 +424,30 @@ describe('밀링과 선반의 화면 구성', () => {
     expect(milling.map((t) => (t === '엣지캠 설정' ? '절삭 조건' : t))).toEqual(turning);
   });
 
-  // 선반은 시험에서 G코드를 손으로 써야 하고, 밀링은 CAM을 써도 된다
-  it('직접 작성은 선반에만 있다', async () => {
-    history.replaceState(null, '', `${BASE}mill/drawing`);
-    render(<App />);
-    expect(visible('main button')).not.toContain('직접 작성');
-    await userEvent.click(machine('선반'));
-    expect(visible('main button')).toContain('직접 작성');
+  it('직접 작성의 단추와 카드가 같다. 단계를 고르는 단추만 선반에 있다', async () => {
+    const look = async (url: string, preset: string) => {
+      history.replaceState(null, '', url);
+      const view = render(<App />);
+      const pick = visible('.modepicker button');
+      await userEvent.click(screen.getByRole('button', { name: '직접 작성' }));
+      await userEvent.click(screen.getByRole('button', { name: preset }));
+      await waitFor(() => expect(visible('.writebar')).toHaveLength(1), { timeout: 30_000 });
+      const found = {
+        pick,
+        locked: visible('nav.tabs button:disabled').map((t) => t.slice(0, 1)),
+        bar: visible('.writebar button'),
+        code: visible('.writeside .nchead > .row:last-child button'),
+        drawing: visible('.writecode .nchead b')[0],
+        steps: visible('.choice button').length,
+      };
+      view.unmount();
+      localStorage.clear();
+      return found;
+    };
+    const milling = await look(`${BASE}mill/drawing`, '29번'),
+      turning = await look(`${BASE}lathe/drawing`, '1번');
+    expect(milling).toEqual({ ...turning, steps: 0 });
+    expect(turning.steps).toBe(2);
   });
 
   it('형상과 G코드에서 다음 단계로 가는 단추가 같다', async () => {

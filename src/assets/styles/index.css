@@ -765,6 +765,26 @@ pre.nc.ncside {
   stroke: #fff;
   stroke-width: 1.1;
 }
+.sheet .stock,
+.sheet .swatch {
+  fill: #fff;
+  stroke: #7d8798;
+  stroke-width: 0.25;
+}
+.sheet .hole {
+  fill: #f7d9d4;
+  stroke: #d8452f;
+  stroke-width: 0.35;
+}
+.sheet .origin {
+  fill: #d9485f;
+}
+.sheet .pocket {
+  fill: #1f4f9a;
+}
+.sheet .pocket text {
+  fill: #1f4f9a;
+}
 .sheet .note {
   text-anchor: start;
   fill: #55627a;

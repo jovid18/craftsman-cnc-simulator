@@ -2,17 +2,32 @@ import type { MillingProject, MillingSettings, Point } from '@/app/models/millin
 import { generate, type GeneratedNc } from './gcode';
 import { checkChain, outerLoops } from './geometry';
 import { toolBlocks } from '../simulation';
-import { type ParsedNc, parseNC } from './nc-parser';
+import { type Motion, type ParsedNc, parseNC } from './nc-parser';
 import { type ToolEntry, toolList } from './settings';
 import { cutMotion, type CutTools, type HeightMap, makeStock, RES_MM, type TargetMap, targetMap } from './stock';
+import { checkWalls, type WallGap } from './walls';
 
+/** 바닥 높이가 도면과 다른 곳. size는 어긋난 높이(mm) */
+export interface FloorGap extends WallGap {
+  area: number;
+}
+export interface HoleCheck {
+  x: number;
+  y: number;
+  d: number;
+  /** 구멍 중심에서 벗어난 거리. 뚫지 않았으면 null */
+  off: number | null;
+  through: boolean;
+  /** 센터드릴을 먼저 찍었다 */
+  centered: boolean;
+  line: number | null;
+}
 export interface MachiningCheck {
-  over: number;
-  under: number;
-  maxU: number;
+  walls: WallGap[];
+  floors: FloorGap[];
+  holes: HoleCheck[];
   rapid: number;
   rapidLines: number[];
-  holeOk: boolean;
 }
 export interface PathSummary {
   outer: { offs: number[]; startX: number } | null;
@@ -52,12 +67,19 @@ export function checkShape(prj: MillingProject): string[] {
   ];
 }
 
-// 끝까지 가공한 결과를 형상과 비교한다. 형상의 경계 0.5mm는 뺀다
-function checkMachining(prj: MillingProject, S: HeightMap, T: TargetMap): MachiningCheck {
-  let over = 0,
-    under = 0,
-    maxU = 0;
+// 칸의 크기 때문에 생기는 얼룩은 이보다 작다
+const SPOT_CELLS = 12;
+
+// 끝까지 가공한 결과를 형상과 비교한다. 옆면은 checkWalls가 정확히 재므로 바닥은 경계 0.5mm를 빼고 본다
+function checkMachining(
+  prj: MillingProject,
+  S: HeightMap,
+  T: TargetMap,
+  motions: Motion[],
+  tools: CutTools,
+): MachiningCheck {
   const { nx, ny } = S;
+  const wrong = new Int8Array(nx * ny);
   for (let j = 2; j < ny - 2; j++)
     for (let i = 2; i < nx - 2; i++) {
       const k = j * nx + i;
@@ -70,18 +92,74 @@ function checkMachining(prj: MillingProject, S: HeightMap, T: TargetMap): Machin
           }
       if (!same || T.feat[k] === 3) continue;
       const d = S.h[k] - T.tg[k];
-      if (d > 0.01) {
-        under++;
-        maxU = Math.max(maxU, d);
-      }
-      if (d < -0.01) over++;
+      wrong[k] = d > 0.01 ? 1 : d < -0.01 ? -1 : 0;
     }
-  const holeOk = (prj.holes || []).every((h) => {
-    const i = Math.floor(h.x / RES_MM),
-      j = Math.floor(h.y / RES_MM);
-    return S.h[j * nx + i] <= -S.T + 1e-6;
+  const cell = (x: number, y: number) => Math.floor(y / RES_MM) * nx + Math.floor(x / RES_MM);
+  return {
+    walls: checkWalls(prj, motions, tools, (x, y, z) => Math.abs(S.h[cell(x, y)] - z) < 0.02),
+    floors: spots(prj, S, T, wrong),
+    holes: checkHoles(prj, motions, tools),
+    rapid: S.rapidHits,
+    rapidLines: [...S.rapidLines],
+  };
+}
+
+// 붙어 있는 칸을 한 곳으로 묶는다
+function spots(prj: MillingProject, S: HeightMap, T: TargetMap, wrong: Int8Array): FloorGap[] {
+  const { nx } = S,
+    found: FloorGap[] = [],
+    pockets = prj.pockets?.length ?? 0,
+    gap = (k: number) => Math.abs(S.h[k] - T.tg[k]);
+  for (let start = 0; start < wrong.length; start++) {
+    const kind = wrong[start],
+      feat = T.feat[start];
+    if (!kind) continue;
+    wrong[start] = 0;
+    const cells = [start];
+    for (let n = 0; n < cells.length; n++)
+      for (const q of [cells[n] - 1, cells[n] + 1, cells[n] - nx, cells[n] + nx])
+        if (wrong[q] === kind && T.feat[q] === feat) {
+          wrong[q] = 0;
+          cells.push(q);
+        }
+    if (cells.length < SPOT_CELLS) continue;
+    const worst = cells.reduce((a, b) => (gap(b) > gap(a) + 1e-3 ? b : a)),
+      line = S.line[worst];
+    found.push({
+      kind: kind > 0 ? 'under' : 'over',
+      name: feat === 0 ? '윗면' : feat === 1 ? '외곽 바닥' : pockets > 1 ? `포켓 ${feat - 3} 바닥` : '포켓 바닥',
+      x: ((worst % nx) + 0.5) * RES_MM,
+      y: (Math.floor(worst / nx) + 0.5) * RES_MM,
+      size: gap(worst),
+      area: cells.length * RES_MM * RES_MM,
+      line: line < 0 ? null : line,
+    });
+  }
+  return found.sort((a, b) => b.area - a.area);
+}
+
+// 구멍마다 드릴이 어디로 얼마나 들어갔는지 본다
+function checkHoles(prj: MillingProject, motions: Motion[], tools: CutTools): HoleCheck[] {
+  const kindOf = (m: Motion) => tools[m.tool]?.kind,
+    plunges = motions.filter((m) => m.type === 'feed' && m.to.z < 0 && m.to.z < m.from.z);
+  return (prj.holes ?? []).map(({ x, y, d }) => {
+    const away = (m: Motion) => Math.hypot(m.to.x - x, m.to.y - y),
+      near = plunges.filter((m) => ['dr', 'fl'].includes(kindOf(m)) && away(m) < d / 2);
+    if (!near.length) return { x, y, d, off: null, through: false, centered: false, line: null };
+    const deepest = near.reduce((a, b) => (b.to.z < a.to.z ? b : a)),
+      { d: size, ang = 0 } = tools[deepest.tool],
+      tip = ang > 0 && ang < 180 ? size / 2 / Math.tan((ang * Math.PI) / 360) : 0,
+      before = plunges.slice(0, plunges.indexOf(near[0]));
+    return {
+      x,
+      y,
+      d,
+      off: away(deepest),
+      through: deepest.to.z + tip <= -prj.stock.t + 0.01,
+      centered: before.some((m) => kindOf(m) === 'cd' && away(m) < 0.05),
+      line: deepest.line,
+    };
   });
-  return { over, under, maxU, rapid: S.rapidHits, rapidLines: [...S.rapidLines], holeOk };
 }
 
 // G코드를 끝까지 돌려 보고 형상과 비교한다
@@ -91,7 +169,7 @@ function runProgram(project: MillingProject, settings: MillingSettings, text: st
   const stock = makeStock(project),
     target = targetMap(project, stock);
   for (const m of parsed.mot) cutMotion(stock, m, 0, 1, tools);
-  return { parsed, tools, target, check: checkMachining(project, stock, target) };
+  return { parsed, tools, target, check: checkMachining(project, stock, target, parsed.mot, tools) };
 }
 
 /** 형상과 설정에서 만든 G코드. 만드는 시간의 대부분이 여기에 든다 */
@@ -138,6 +216,12 @@ export function editMilling(program: MillingProgram, text: string): MillingProgr
     ...runProgram(project, settings, text),
   };
 }
+
+// 빈 칸에 직접 쓴 G코드. 정답을 만들 때의 안내는 빼고 형상의 안내만 남긴다
+export const checkWritten = (program: MillingProgram, text: string): MillingProgram => ({
+  ...editMilling(program, text),
+  warn: program.project.importWarn ?? [],
+});
 
 // 형상 + 설정 → G코드와 검사 결과. 만들지 못하면 까닭을 돌려준다.
 // 미리 만들어 둔 G코드(saved)가 있으면 그것을 쓰되, 검사는 언제나 새로 한다

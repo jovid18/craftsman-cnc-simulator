@@ -11,6 +11,8 @@ export interface HeightMap {
   ny: number;
   h: Float32Array;
   tid: Uint8Array;
+  /** 칸마다 마지막으로 깎은 G코드 줄 */
+  line: Int32Array;
   rapidHits: number;
   rapidLines: Set<number>;
 }
@@ -37,6 +39,7 @@ export function makeStock(prj: MillingProject): HeightMap {
     ny,
     h: new Float32Array(nx * ny).fill(top),
     tid: new Uint8Array(nx * ny),
+    line: new Int32Array(nx * ny).fill(-1),
     rapidHits: 0,
     rapidLines: new Set(),
   };
@@ -116,6 +119,7 @@ export function stamp(S: HeightMap, x: number, y: number, z: number, tool: CutTo
         if (rapid && S.h[k] - zz > 0.05 && S.h[k] > -S.T) hit = true;
         S.h[k] = zz;
         S.tid[k] = tool.no;
+        S.line[k] = line;
       }
     }
   }
