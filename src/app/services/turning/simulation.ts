@@ -28,6 +28,7 @@ export function machineEnv(prj: TurningProject, op: Operation): MachineEnv {
   const jaw = op === 1 ? { z: Math.max(CHUCK_Z - 8, -(s.stockL - e1) + 12), r: R } : { z: -(Lp - L1) - 3, r: grip };
   const tools: ToolMap = {};
   for (const k of ['rough', 'finish', 'groove', 'thread'] as const) tools[s.tools[k].t] = k;
+  Object.assign(tools, prj.moreTools);
   return {
     zmin: -(s.stockL + 12),
     zmax: Math.max(15, s.stockL - Lp + 8),

@@ -186,37 +186,89 @@ main.grader > .side:not([hidden]) {
     height: 300px;
   }
 }
-.conditions {
+/* ① 왼쪽은 소재, 오른쪽은 공구 */
+.setup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 48px;
+}
+.setup input,
+.setup select,
+.missingtool input,
+.missingtool select {
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+}
+.setup input,
+.missingtool input {
+  width: 68px;
+  text-align: right;
+}
+.stock {
   display: grid;
   gap: 8px;
+  padding-top: 4px;
 }
-.conditions .row {
-  gap: 8px 16px;
-}
-.conditions label,
-.toolcell {
-  display: inline-flex;
-  gap: 5px;
+.stock label {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 8px;
   align-items: center;
 }
-.conditions input {
-  width: 64px;
-  padding: 3px 6px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
+.tools {
+  margin-bottom: 8px;
+  border-collapse: collapse;
 }
-.conditions select {
-  padding: 3px 4px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
+.tools th {
+  padding: 4px 12px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
 }
-.toolcell {
-  padding: 4px 6px;
-  border: 1px solid var(--line2);
-  border-radius: 8px;
+.tools td {
+  height: 40px;
+  padding: 0 12px;
+  border-top: 1px solid var(--line2);
+  white-space: nowrap;
 }
-.toolcell input {
+.tools td input {
+  margin-right: 6px;
+}
+.tools td:first-child input {
   width: 52px;
+  margin-left: 6px;
+}
+.tools .users {
+  min-width: 124px;
+}
+.tools .tag {
+  margin-right: 4px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+}
+.tools .clash {
+  background: var(--err-soft);
+}
+.tools .clash b {
+  color: var(--err);
+}
+.tools .clash td:first-child input {
+  border-color: var(--err);
+}
+.tools .missing {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.missingtool .row {
+  margin-top: 6px;
+  color: var(--ink);
 }
 .verdict b {
   font-size: 17px;

@@ -1,6 +1,7 @@
 import type { ExtraTool, MillingProject, MillingSettings, MillingStock } from '@/app/models/milling-project';
 import { type Inspection, SAME_MM, shorten, TimingLog } from '../grading';
 import type { Check } from '../simulation';
+import type { Tool, ToolKind } from '../tool-list';
 import { cutTools } from './build';
 import { warning } from './check';
 import { type Motion, parseNC, posAt } from './nc-parser';
@@ -8,17 +9,28 @@ import { mergeSet, XTYPES } from './settings';
 import { cutMotion, type CutTools, type HeightMap, makeStock } from './stock';
 import { Surface } from './surface';
 
-export type GradeToolKind = 'spot' | 'drill' | 'fin';
-export interface GradeTool {
-  no: number;
-  kind: GradeToolKind;
-  d: number;
-}
+export type GradeToolKind = 'spot' | 'drill' | 'fin' | 'tap' | 'ream' | 'cbore' | 'face';
+export type GradeTool = Tool<GradeToolKind> & { d: number };
 export interface MillingJob {
   stock: Required<MillingStock>;
   tools: GradeTool[];
 }
-export const GRADE_TOOLS: Record<GradeToolKind, string> = { spot: '센터드릴', drill: '드릴', fin: '엔드밀' };
+const KINDS: [GradeToolKind, string][] = [
+  ['spot', '센터드릴'],
+  ['drill', '드릴'],
+  ['fin', '엔드밀'],
+  ['tap', '탭'],
+  ['ream', '리머'],
+  ['cbore', '카운터보어'],
+  ['face', '페이스 밀'],
+];
+export const MILLING_TOOLS: ToolKind<GradeToolKind>[] = KINDS.map(([kind, name]) => ({
+  kind,
+  name,
+  d: XTYPES[kind].def.d,
+  makes: kind === 'spot' || kind === 'drill' || kind === 'fin',
+}));
+const NAMES = new Map(KINDS);
 
 // 교재값
 export const defaultMillingJob = (): MillingJob => ({
@@ -82,7 +94,7 @@ export function runMilling(job: MillingJob, text: string): MillingRun {
     parsed = parseNC(text, settings),
     stock = makeStock(project),
     log = new TimingLog();
-  cutAll(stock, parsed.mot, tools, new Map(job.tools.map((t) => [t.no, GRADE_TOOLS[t.kind]])), log);
+  cutAll(stock, parsed.mot, tools, new Map(job.tools.map((t) => [t.no, NAMES.get(t.kind)!])), log);
 
   const hits = [...stock.rapidLines].map((row): Check => [
       'err',

@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useConfirm } from '@/app/components/ConfirmDialog';
 import { DrawingView, PresetGrid, ReadPanel } from '@/app/components/DrawingTab';
 import { type DrawingSource, useDrawing } from '@/app/hooks/use-drawing';
@@ -20,7 +20,7 @@ export type OpenDrawing<Project> = { source: DrawingSource } | { project: Projec
 type Status<Job, Project> =
   | { kind: 'making' }
   | { kind: 'failed'; error: string }
-  | { kind: 'made'; from: Project; notes: MadeAnswer<Job>['notes'] };
+  | { kind: 'made'; from: Project; notes: MadeAnswer<Job>['notes']; again: boolean };
 
 // 도면 PDF를 읽거나 공개도면을 골라 모의 정답 칸을 채운다. PDF는 읽은 결과를 사람이 확인해야 G코드가 나온다
 export function DrawingToAnswer<Job, Project>({
@@ -30,6 +30,8 @@ export function DrawingToAnswer<Job, Project>({
   presets,
   job,
   written,
+  tools,
+  untouched,
   onMade,
   onStale,
   onShow,
@@ -37,7 +39,12 @@ export function DrawingToAnswer<Job, Project>({
   job: Job;
   /** 모의 정답 칸에 사람이 쓴 것이 있다 */
   written: boolean;
-  onMade: (made: MadeAnswer<Job>) => void;
+  /** 정답을 만들 때 쓰는 공구. 번호가 겹쳐서 만들 수 없으면 비어 있다 */
+  tools: string;
+  /** 모의 정답 칸이 여기서 만든 그대로다 */
+  untouched: boolean;
+  /** again이면 공구가 바뀌어 다시 만든 것이다 */
+  onMade: (made: MadeAnswer<Job>, again: boolean) => void;
   /** 만든 정답이 지금 읽은 도면과 맞지 않게 되었다 */
   onStale: () => void;
   onShow: (drawing: OpenDrawing<Project> | null) => void;
@@ -48,6 +55,8 @@ export function DrawingToAnswer<Job, Project>({
   /** 고른 공개도면 번호. PDF를 열었으면 0 */
   const [preset, setPreset] = useState(0);
   const made = useRef(false);
+  /** 지금의 정답을 만든 도면과 공구 */
+  const basis = useRef<{ project: Project; tools: string } | null>(null);
   // 만드는 사이에 다른 도면을 고르면 앞의 결과는 버린다
   const turn = useRef(0);
   const { ask, dialog } = useConfirm();
@@ -71,7 +80,7 @@ export function DrawingToAnswer<Job, Project>({
 
   const mayReplace = async () =>
     !written || (await ask('모의 정답 칸에 있는 G코드를 지우고 도면에서 만든 것으로 바꿀까요?', '바꾸기'));
-  const fill = async (project: Project) => {
+  const fill = async (project: Project, again = false) => {
     const mine = ++turn.current;
     made.current = false;
     setStatus({ kind: 'making' });
@@ -79,13 +88,22 @@ export function DrawingToAnswer<Job, Project>({
       const result = await make(project, job);
       if (mine !== turn.current) return;
       made.current = true;
-      onMade(result);
-      setStatus({ kind: 'made', from: project, notes: result.notes });
+      basis.current = { project, tools };
+      onMade(result, again);
+      setStatus({ kind: 'made', from: project, notes: result.notes, again });
     } catch (e) {
       if (mine !== turn.current) return;
       setStatus({ kind: 'failed', error: e instanceof Error ? e.message : String(e) });
     }
   };
+  // 공구가 바뀌면 정답의 G코드도 달라진다. 사람이 고치지 않았으면 다시 만든다
+  const remake = useEffectEvent(() => {
+    const last = basis.current;
+    if (!tools || !untouched || !last || last.project !== project || last.tools === tools) return;
+    basis.current = { project: last.project, tools };
+    void fill(last.project, true);
+  });
+  useEffect(() => remake(), [tools, untouched]);
   const fillFromDrawing = async () => {
     if (!project || !(await mayReplace())) return;
     if (!preset) drawing.confirm();
@@ -178,7 +196,11 @@ export function DrawingToAnswer<Job, Project>({
           )
         ) : (
           <>
-            <div className="msg ok">② 모의 정답에 G코드를 넣었습니다. 소재 크기도 도면대로 바꿨습니다.</div>
+            <div className="msg ok">
+              {status.again
+                ? '바뀐 공구로 ② 모의 정답의 G코드를 다시 만들었습니다.'
+                : '② 모의 정답에 G코드를 넣었습니다. 소재 크기도 도면대로 바꿨습니다.'}
+            </div>
             {status.notes.map(([level, text]) => (
               <div key={text} className={`msg ${level}`}>
                 {text}

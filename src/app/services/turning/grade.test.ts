@@ -66,3 +66,13 @@ describe('선반 결과물 비교', () => {
   it('공구 표에 없는 공구를 알린다', () =>
     expect(errors(job, change(1, /T0101/g, 'T0202'))).toContain('T02는 공구 표에 없는 공구입니다'));
 });
+
+it('같은 종류의 공구를 둘 써도 채점한다', () => {
+  const { job, texts } = setup(1),
+    second = { ...texts, 2: texts[2].replaceAll('T0100', 'T0200').replaceAll('T0101', 'T0202') },
+    more: TurningJob = { ...job, tools: [...job.tools, { no: 2, kind: 'rough' }] };
+  expect(second[2]).not.toBe(texts[2]);
+  expect(errors(job, second)).toContain('T02는 공구 표에 없는 공구입니다');
+  expect(errors(more, second)).toBe('');
+  expect(hasError(grade(more, texts, second).checks)).toBe(false);
+});

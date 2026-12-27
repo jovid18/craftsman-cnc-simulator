@@ -19,6 +19,7 @@
 - 채점기는 도면 PDF나 공개도면(`models/*-presets.json`)에서 모의 정답을 만들 수 있다. 판독과 생성은 앱의 것을 쓰고 `make-answer.ts`가 이어, 교재 방식 G코드에 `suggest.ts`의 추천을 모두 넣은 정답을 낸다. PDF는 여기서도 사람이 확인해야 G코드가 나온다. HTML 하나라 Worker 파일을 불러올 수 없어서, 빌드가 `create-worker.ts`를 `create-worker.inline.ts`로 바꿔 넣는다.
 - 채점기의 추천은 `services/suggest.ts`와 기계마다의 `suggest.ts`가 만든다. 고친 G코드를 다시 가공해 에러가 없고 결과가 같을 때만 내놓는다. 윤곽을 도는 중간에 G00을 끼우거나 소재에 바싹 붙어 급속이송하는 추천은 하지 않는다.
 - 학생이 틀린 줄 밑의 정답 줄은 `services/answer-lines.ts`가 찾는다. 글자가 다른 줄 가운데, 정답의 줄로 바꿔 다시 가공해야만 합격하는 것만 내놓는다.
+- 채점기의 공구 표는 `services/tool-list.ts`와 `screens/grader/ToolTable.tsx`다. 두 기계가 함께 쓰고, 고를 수 있는 종류만 기계마다의 `grade.ts`에 있다. 정답과 학생은 같은 표로 가공한다. 정답과 다른 공구를 써도 결과가 같으면 합격이다. 결과는 그 G코드가 쓰는 공구가 바뀔 때만 지운다.
 - `@ts-nocheck`가 붙은 파일은 HTML의 판독·STEP 계산을 그대로 옮긴 것이다. 타입 대신 채점이 지킨다.
 - `models/*-presets.json`은 공개도면의 형상과 치수다. PDF 판독과 별개라서, 판독 코드를 고쳐도 바뀌지 않고 채점도 검사하지 않는다. 밀링 5번 R6의 중심은 도면에 치수가 없어 그림대로 X7 Y63으로 정했다.
 
