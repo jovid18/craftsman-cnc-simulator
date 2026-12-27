@@ -8,7 +8,7 @@ const path = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 const NAMES: Record<string, string> = { milling: '채점기_밀링', turning: '채점기_선반' };
 
 // 인터넷 없이 더블클릭으로 열 수 있게 코드와 스타일을 HTML 하나에 넣는다
-const oneFile = (name = '채점기'): Plugin => ({
+const oneFile = (name = '채점기_통합'): Plugin => ({
   name: 'one-file',
   enforce: 'post',
   generateBundle: {

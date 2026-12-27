@@ -24,7 +24,7 @@ jobs:
       - run: npm run build
       - run: npm run build:grader
       # 통합 채점기를 /grader 주소로 함께 배포한다
-      - run: cp dist-grader/채점기.html dist/grader.html
+      - run: cp dist-grader/채점기_통합.html dist/grader.html
       - if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
         with:
