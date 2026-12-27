@@ -4,8 +4,11 @@ import { defineConfig, type Plugin } from 'vite';
 
 const path = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
+// --mode로 한 기계만 있는 판을 만든다. 없으면 둘 다 있는 판이다
+const NAMES: Record<string, string> = { milling: '채점기_밀링', turning: '채점기_선반' };
+
 // 인터넷 없이 더블클릭으로 열 수 있게 코드와 스타일을 HTML 하나에 넣는다
-const oneFile: Plugin = {
+const oneFile = (name = '채점기'): Plugin => ({
   name: 'one-file',
   enforce: 'post',
   generateBundle: {
@@ -32,15 +35,15 @@ const oneFile: Plugin = {
       }
       delete bundle['grader.html'];
       if (page.includes('__VITE_PRELOAD__')) throw new Error('Vite가 채우지 않은 자리가 남았습니다');
-      this.emitFile({ type: 'asset', fileName: '채점기.html', source: page });
+      this.emitFile({ type: 'asset', fileName: `${name}.html`, source: page });
     },
   },
-};
+});
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   root: 'src',
   base: './',
-  plugins: [react(), oneFile],
+  plugins: [react(), oneFile(NAMES[mode])],
   resolve: {
     alias: [
       { find: '@', replacement: path('./src') },
@@ -49,10 +52,10 @@ export default defineConfig({
   },
   build: {
     outDir: path('./dist-grader'),
-    emptyOutDir: true,
+    emptyOutDir: !NAMES[mode],
     // PDF를 읽는 작업자도 HTML 안에 넣는다
     assetsInlineLimit: Number.MAX_SAFE_INTEGER,
     chunkSizeWarningLimit: 10_000,
     rolldownOptions: { input: path('./src/grader.html'), output: { codeSplitting: false } },
   },
-});
+}));

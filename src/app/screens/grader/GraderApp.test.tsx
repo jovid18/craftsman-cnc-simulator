@@ -237,3 +237,14 @@ it('드릴 지름이 도면과 다르면, 정답 화면으로 넘어가도 알�
   await press('1번');
   await waitFor(() => expect(visible('모의 정답')).toHaveTextContent('구멍은 Ø8인데 드릴은 Ø6'), { timeout: 20_000 });
 }, 30_000);
+
+it.each([
+  ['밀링', 'milling', '모의 정답 G코드'],
+  ['선반', 'turning', '모의 정답 G코드 2차'],
+] as const)('%s만 있는 채점기에는 기계를 고르는 단추가 없다', (name, machine, area) => {
+  render(<GraderApp machines={[machine]} />);
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(`${name} G코드 채점기`);
+  expect(screen.queryByRole('group', { name: '기계 선택' })).toBeNull();
+  expect(screen.getByLabelText(area)).toBeInTheDocument();
+  expect(screen.getAllByRole('region', { name: '도면으로 정답 만들기' })).toHaveLength(1);
+});
