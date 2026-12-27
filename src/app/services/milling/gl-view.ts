@@ -5,6 +5,15 @@ import { type HeightMap, RES_MM } from './stock';
 
 export type Vec3 = [number, number, number];
 type ColorFn = (cell: number) => Vec3;
+export interface Mesh {
+  NX: number;
+  NY: number;
+  pos: Float32Array;
+  nrm: Float32Array;
+  col: Float32Array;
+  /** 돌려 볼 때의 가운데 */
+  center: Vec3;
+}
 
 export function mat4mul(a: Float32Array, b: Float32Array) {
   const o = new Float32Array(16);
@@ -83,6 +92,8 @@ export const COLORS: Record<ToolColorKey, Vec3> = {
   x4: [0.62, 0.42, 0.2],
   x5: [0.45, 0.5, 0.12],
 };
+/** 채점기에서 정답과 다른 곳 */
+export const RED: Vec3 = [0.95, 0.15, 0.17];
 export const colHex = (k: ToolColorKey) => {
   const c = COLORS[k] || COLORS[5];
   return (
@@ -189,6 +200,7 @@ export class GLView {
   // 형상이 없을 때 빈 화면으로 되돌린다
   clear() {
     this.S = null;
+    this.nIdx = 0;
     this.lines = null;
     this.tool = null;
     this.toolDef = null;
@@ -197,7 +209,6 @@ export class GLView {
   }
 
   setStock(S: HeightMap, colorFn: ColorFn) {
-    const gl = this.gl;
     if (!this.ok) return;
     this.S = S;
     this.colorFn = colorFn;
@@ -209,7 +220,22 @@ export class GLView {
     this.pos = new Float32Array(NX * NY * 3);
     this.nrm = new Float32Array(NX * NY * 3);
     this.col = new Float32Array(NX * NY * 3);
-    const idx = new Uint32Array((NX - 1) * (NY - 1) * 6);
+    this.setGrid(NX, NY);
+    this.update();
+  }
+
+  // 높이 대신 점을 직접 준 모양. 점은 NX개씩 NY줄이다
+  setMesh({ NX, NY, pos, nrm, col, center }: Mesh) {
+    if (!this.ok) return;
+    this.S = null;
+    this.cam.tg = center;
+    this.setGrid(NX, NY);
+    this.upload(pos, nrm, col);
+  }
+
+  private setGrid(NX: number, NY: number) {
+    const gl = this.gl,
+      idx = new Uint32Array((NX - 1) * (NY - 1) * 6);
     let q = 0;
     for (let j = 0; j < NY - 1; j++)
       for (let i = 0; i < NX - 1; i++) {
@@ -228,7 +254,18 @@ export class GLView {
     this.bPos = gl.createBuffer();
     this.bNrm = gl.createBuffer();
     this.bCol = gl.createBuffer();
-    this.update();
+  }
+
+  private upload(pos: Float32Array, nrm: Float32Array, col: Float32Array) {
+    const gl = this.gl;
+    for (const [buffer, data] of [
+      [this.bPos, pos],
+      [this.bNrm, nrm],
+      [this.bCol, col],
+    ] as const) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
+    }
   }
 
   update() {
@@ -238,8 +275,7 @@ export class GLView {
       NY = this.NY,
       P = this.pos,
       N = this.nrm,
-      C = this.col,
-      gl = this.gl;
+      C = this.col;
     for (let j = 0; j < NY; j++) {
       const y = j === 0 ? 0 : j === NY - 1 ? S.H : (j - 0.5) * RES_MM;
       for (let i = 0; i < NX; i++) {
@@ -274,12 +310,7 @@ export class GLView {
         N[v + 1] = n[1];
         N[v + 2] = n[2];
       }
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.bPos);
-    gl.bufferData(gl.ARRAY_BUFFER, P, gl.DYNAMIC_DRAW);
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.bNrm);
-    gl.bufferData(gl.ARRAY_BUFFER, N, gl.DYNAMIC_DRAW);
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.bCol);
-    gl.bufferData(gl.ARRAY_BUFFER, C, gl.DYNAMIC_DRAW);
+    this.upload(P, N, C);
   }
 
   setLines(arr: number[] | null) {
@@ -380,7 +411,7 @@ export class GLView {
     };
     gl.useProgram(this.pm);
     gl.uniformMatrix4fv(gl.getUniformLocation(this.pm, 'M'), false, M);
-    if (this.S) {
+    if (this.nIdx) {
       gl.uniform3f(gl.getUniformLocation(this.pm, 'off'), 0, 0, 0);
       attr(this.pm, 'p', this.bPos, 3);
       attr(this.pm, 'n', this.bNrm, 3);

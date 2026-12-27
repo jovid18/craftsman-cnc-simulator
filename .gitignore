@@ -1,4 +1,5 @@
 node_modules/
 dist/
+dist-grader/
 tests/.build/
 __pycache__/

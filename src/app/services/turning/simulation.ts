@@ -96,7 +96,13 @@ export function initialStock(prj: TurningProject, op: Operation, op1Text: string
   if (op === 1) return S1;
   for (const m of runProgram(op1Text, env1).mot)
     for (let i = 1; i < m.pts.length; i++) sweepMotion(S1, m, m.pts[i - 1], m.pts[i], env1.tools);
-  const env = machineEnv(prj, 2),
+  return turnOver(prj, S1);
+}
+
+// 1차를 깎은 소재를 돌려 물린다
+export function turnOver(prj: TurningProject, S1: RadialStock): RadialStock {
+  const s = prj.s,
+    env = machineEnv(prj, 2),
     S = makeStock(env.zmin, env.zmax, STOCK_STEP);
   for (let i = 0; i < S.n; i++) {
     const z1 = -s.partL - (S.zmin + i * S.dz),

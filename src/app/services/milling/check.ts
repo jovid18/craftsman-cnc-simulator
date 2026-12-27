@@ -57,7 +57,7 @@ function holeChecks({ check, project }: MillingProgram): Check[] {
 }
 
 // 줄 번호가 있으면 그 줄로 갈 수 있다
-const warning = (text: string): Check => {
+export const warning = (text: string): Check => {
   const row = text.match(/^(\d+)행: /) ?? text.match(/줄에 소수점이 없습니다 \((\d+)/);
   return row ? ['warn', text, { line: Number(row[1]) - 1 }] : ['warn', text];
 };

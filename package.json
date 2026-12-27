@@ -10,6 +10,7 @@
     "start:dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "build:grader": "vite build --config vite.grader.config.ts",
     "build:reader": "vite build --config vite.reader.config.ts",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --deny-warnings src tests *.ts",
