@@ -80,6 +80,9 @@ it('선반: 1차와 2차를 채점하고, 틀린 줄이 있는 단계를 바로 
   await press(STUDENT);
   await press('채점');
   expect(verdict('학생')).toHaveTextContent('불합격');
+  // 잘못 쓴 줄을 먼저 가리키고, 그 때문에 틀린 곳이 다음이다
+  expect(screen.getByRole('button', { name: /^2차 \d+행: 정답과 다르게 썼습니다/ })).toBeInTheDocument();
+  await press('다음 ›');
   expect(screen.getByRole('button', { name: /더 깎음 – 2차/ })).toBeInTheDocument();
   expect(within(visible('학생')).getByRole('button', { name: '2차' })).toHaveAttribute('aria-pressed', 'true');
   expect(visible('학생').querySelector('.bad')).toHaveTextContent('더 깎음');
@@ -247,4 +250,37 @@ it.each([
   expect(screen.queryByRole('group', { name: '기계 선택' })).toBeNull();
   expect(screen.getByLabelText(area)).toBeInTheDocument();
   expect(screen.getAllByRole('region', { name: '도면으로 정답 만들기' })).toHaveLength(1);
+});
+
+it('학생이 틀린 줄 밑에 정답의 줄을 보여 준다', async () => {
+  render(<GraderApp />);
+  const code = milling[1].join('\n'),
+    right = 'G2 X68.536 Y5.465 R5.0',
+    at = code.lastIndexOf(right),
+    row = code.slice(0, at).split('\n').length;
+  type('모의 정답 G코드', code);
+  type('학생 G코드', code.slice(0, at) + 'G2 X68.536 Y5.465 R532.0' + code.slice(at + right.length));
+  await press(ANSWER);
+  await press('정답 검사');
+  await press(STUDENT);
+  await press('채점');
+  expect(verdict('학생')).toHaveTextContent('불합격');
+  expect(shown('학생', row)).toHaveTextContent(/−G2 X68\.536 Y5\.465 R532\.0더 깎음.*\+G2 X68\.536 Y5\.465 R5\.0정답$/);
+  // 학생 G코드는 그대로다
+  expect(screen.getByLabelText<HTMLTextAreaElement>('학생 G코드').value).toContain('R532.0');
+});
+
+it('다른 줄에서 드러난 실수도 잘못 쓴 줄과 빠뜨린 줄을 가리킨다', async () => {
+  render(<GraderApp />);
+  const lines = MILL.split('\n'),
+    drill = lines.findIndex((l) => l.includes('G83'));
+  type('모의 정답 G코드', MILL);
+  type('학생 G코드', lines.toSpliced(drill, 1).join('\n'));
+  await press(ANSWER);
+  await press('정답 검사');
+  await press(STUDENT);
+  await press('채점');
+  expect(within(visible('학생')).getByRole('button', { name: `${drill}행 다음에 빠뜨린 줄이 있습니다` })).toBeVisible();
+  expect(shown('학생', drill).querySelector('.new')).toHaveTextContent(/G83.*빠뜨린 줄$/);
+  expect(shown('학생', drill).querySelector('.old')).toBeNull();
 });

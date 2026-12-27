@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { Suggestion } from '@/app/services/suggest';
 import { adviceTitle, type LineMark } from './line-notes';
 
-// 검사한 G코드. 틀린 곳은 그 줄 옆에, 추천은 바꿀 줄을 바로 밑에 보여 준다. 줄을 누르면 고칠 수 있다
+// 검사한 G코드. 틀린 곳은 그 줄 옆에, 추천과 정답의 줄은 바로 밑에 보여 준다. 줄을 누르면 고칠 수 있다
 export function MarkedCode({
   label,
   text,
@@ -32,7 +32,9 @@ export function MarkedCode({
     <div ref={box} className="markedcode" role="group" aria-label={label}>
       {text.split(/\r?\n/).map((code, i) => {
         const { problems = [], change, picks = [] } = marks.get(i) ?? {},
-          state = [problems.length && 'bad', change && 'old', go?.line === i && 'now'].filter(Boolean).join(' ');
+          state = [problems.length && 'bad', change && !change.keep && 'old', go?.line === i && 'now']
+            .filter(Boolean)
+            .join(' ');
         return (
           <div key={i} data-line={i} title="누르면 고칠 수 있습니다" onClick={() => onPick(i)}>
             {picks.map((item) => (
@@ -60,7 +62,7 @@ export function MarkedCode({
             ))}
             <div className={`line ${state}`}>
               <i>{i + 1}</i>
-              <i>{change && '−'}</i>
+              <i>{change && !change.keep && '−'}</i>
               <code>{code}</code>
               {problems.map((p) => (
                 <b key={p.text} className={p.level}>
@@ -76,6 +78,7 @@ export function MarkedCode({
                 <code>
                   <Changed before={change.before} after={next} />
                 </code>
+                {!k && change.answer && <span className="link">{change.answer}</span>}
               </div>
             ))}
           </div>

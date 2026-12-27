@@ -5,8 +5,9 @@ import { Paper } from '@/app/components/WritingTab';
 import { clock, hasError, idleSeconds, type Inspection, type MadeAnswer, timeChecks } from '@/app/services/grading';
 import type { Operation } from '@/app/models/turning-project';
 import { type AnswerDrawing, DrawingToAnswer, type OpenDrawing } from './DrawingToAnswer';
-import { type LineNote, lineMarks, lineNotes } from './line-notes';
+import { type LineNote, lineMarks, lineNotes, withAnswerLines } from './line-notes';
 import { MarkedCode } from './MarkedCode';
+import { type AnswerLines, answerLines } from '@/app/services/answer-lines';
 import type { Suggestion, Suggestions, SuggestionSpot } from '@/app/services/suggest';
 import type { Check, CheckPlace } from '@/app/services/simulation';
 
@@ -28,6 +29,8 @@ interface Graded<Run, Gap> {
   advice: Suggestions;
   checks: Check[];
   gaps: Gap[];
+  /** 틀렸을 때, 이 줄로 바꾸면 합격하는 정답의 줄 */
+  fixes: AnswerLines[];
 }
 const matches = (list: SuggestionSpot[]) => (s: SuggestionSpot) =>
   list.some((x) => x.kind === s.kind && x.op === s.op && x.from === s.from && x.tool === s.tool);
@@ -81,8 +84,14 @@ export function Grader<Job, Run extends Inspection, Gap, Project>({
     ),
     studentNotes = useMemo(
       () =>
-        graded && studentAdvice ? lineNotes([...graded.run.errors, ...graded.checks], studentAdvice.items, ops) : NONE,
-      [graded, studentAdvice, ops],
+        graded && studentAdvice
+          ? withAnswerLines(
+              lineNotes([...graded.run.errors, ...graded.checks], studentAdvice.items, ops),
+              graded.fixes,
+              texts.student,
+            )
+          : NONE,
+      [graded, studentAdvice, ops, texts.student],
     ),
     paper: View[] = opened
       ? [
@@ -153,8 +162,20 @@ export function Grader<Job, Run extends Inspection, Gap, Project>({
     setIgnored({ ...ignored, [who]: [...ignored[who], ...items] });
   const gradeStudent = () => {
     if (!answer) return;
-    const student = run(job, texts.student);
-    setGraded({ run: student, advice: suggest(job, texts.student, student, answer), ...compare(job, answer, student) });
+    const student = run(job, texts.student),
+      { checks, gaps } = compare(job, answer, student),
+      passes = (t: Texts) => {
+        const done = run(job, t);
+        return !hasError(done.errors) && !hasError(compare(job, answer, done).checks);
+      },
+      wrong = hasError(student.errors) || hasError(checks);
+    setGraded({
+      run: student,
+      advice: suggest(job, texts.student, student, answer),
+      checks,
+      gaps,
+      fixes: wrong ? answerLines(texts.student, texts.answer, passes) : [],
+    });
   };
   return (
     <>
