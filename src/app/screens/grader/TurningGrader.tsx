@@ -3,18 +3,18 @@ import { NumberField } from '@/app/components/NumberField';
 import { useCanvas } from '@/app/hooks/use-canvas';
 import { fitCanvas } from '@/app/libs/canvas';
 import { runTask } from '@/app/libs/worker';
-import type { TurningProject, TurningToolKey } from '@/app/models/turning-project';
+import type { TurningProject } from '@/app/models/turning-project';
 import {
   compareTurning,
   defaultTurningJob,
   lastOp,
   runTurning,
+  TURNING_TOOLS,
   type TurningGap,
   type TurningJob,
   type TurningRun,
 } from '@/app/services/turning/grade';
 import { drawSimulation, fitView } from '@/app/services/turning/simulation-view';
-import { TOOL_NAMES } from '@/app/services/turning/tool-names';
 import { makeTurningAnswer } from '@/app/services/turning/make-answer';
 import { wrongTurningDrawing } from '@/app/services/turning/read-drawing';
 import { suggestTurning } from '@/app/services/turning/suggest';
@@ -35,6 +35,7 @@ const SIZES = [
 
 const GRADING: Grading<TurningJob, TurningRun, TurningGap, TurningProject> = {
   ops: [1, 2],
+  tools: TURNING_TOOLS,
   run: (job, texts) => runTurning(job, texts),
   compare: compareTurning,
   suggest: (job, texts, run, answer) => suggestTurning(job, texts, run, answer?.timing),
@@ -68,32 +69,13 @@ export function TurningGrader() {
       job={job}
       onJob={setJob}
       grading={GRADING}
-      conditions={
-        <div className="conditions">
-          <div className="row">
-            {SIZES.map(([key, name]) => (
-              <label key={key}>
-                {name}
-                <NumberField value={job[key]} min={0} onCommit={(v) => v > 0 && setJob({ ...job, [key]: v })} />
-                mm
-              </label>
-            ))}
-          </div>
-          <div className="row">
-            {(Object.keys(job.tools) as TurningToolKey[]).map((key) => (
-              <label key={key}>
-                {TOOL_NAMES[key]} T
-                <NumberField
-                  value={job.tools[key]}
-                  onCommit={(no) =>
-                    Number.isInteger(no) && no > 0 && setJob({ ...job, tools: { ...job.tools, [key]: no } })
-                  }
-                />
-              </label>
-            ))}
-          </div>
-        </div>
-      }
+      stock={SIZES.map(([key, name]) => (
+        <label key={key}>
+          {name}
+          <NumberField value={job[key]} min={0} onCommit={(v) => v > 0 && setJob({ ...job, [key]: v })} />
+          mm
+        </label>
+      ))}
     />
   );
 }

@@ -62,6 +62,8 @@ export interface TurningSettings {
   end2: string;
 }
 export interface TurningProject {
+  /** 채점기에서 같은 종류를 더 쓸 때, 공구 번호마다의 종류 */
+  moreTools?: Record<number, TurningToolKey>;
   no?: number;
   s: TurningSettings;
   op1: { segs: Segment[]; grooves: Groove[] };

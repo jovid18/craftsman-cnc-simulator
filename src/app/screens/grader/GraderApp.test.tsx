@@ -59,7 +59,7 @@ it('소재를 바꾸면 앞의 결과를 지운다', async () => {
   type('모의 정답 G코드', MILL);
   await press(ANSWER);
   await press('정답 검사');
-  await press('① 소재와 도면');
+  await press('① 소재·공구·도면');
   const width = screen.getByLabelText(/가로 X/);
   await userEvent.clear(width);
   await userEvent.type(width, '80{Enter}');
@@ -136,7 +136,7 @@ it.each([
     // 도면에서 만든 정답에는 추천할 것도, 되돌릴 것도 없다
     expect(visible('모의 정답')).not.toHaveTextContent('추천');
     // 만든 그대로면 묻지 않고 다음 도면으로 바꾼다
-    await press('① 소재와 도면');
+    await press('① 소재·공구·도면');
     await press('공개도면 고르기');
     await press('1번');
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -219,7 +219,7 @@ it('고른 도면을 정답과 학생 화면에서도 본다', async () => {
   await press('선반');
   await press(ANSWER);
   expect(within(visible('모의 정답')).queryByRole('button', { name: '도면' })).toBeNull();
-  await press('① 소재와 도면');
+  await press('① 소재·공구·도면');
   await press('공개도면 고르기');
   await press('1번');
   await waitFor(() => expect(verdict('모의 정답')).not.toBeNull(), { timeout: 20_000 });
@@ -284,3 +284,114 @@ it('다른 줄에서 드러난 실수도 잘못 쓴 줄과 빠뜨린 줄을 가�
   expect(shown('학생', drill).querySelector('.new')).toHaveTextContent(/G83.*빠뜨린 줄$/);
   expect(shown('학생', drill).querySelector('.old')).toBeNull();
 });
+
+const setNumber = async (label: string, value: string) => {
+  const field = screen.getAllByLabelText(label).find((f) => !f.closest('[hidden]'))!;
+  await userEvent.clear(field);
+  await userEvent.type(field, `${value}{Enter}`);
+};
+const toolRows = () =>
+  within(visible('공구'))
+    .getAllByRole('row')
+    .slice(1)
+    .map(
+      (r) =>
+        [...r.querySelectorAll('input')].map((f) => f.value).join('/') +
+        r.lastElementChild!.previousElementSibling!.textContent,
+    );
+
+it.each([
+  ['밀링', MILL, '', ['1/3정답', '3/8정답', '5/10정답학생']],
+  ['선반', turning[0].op1.join('\n'), ' 1차', ['1정답', '3', '5정답', '7']],
+])('%s: 공구마다 어느 G코드가 쓰는지 보여 준다', async (machine, code, op, rows) => {
+  render(<GraderApp />);
+  await press(machine);
+  type(`모의 정답 G코드${op}`, code);
+  if (machine === '밀링') type('학생 G코드', 'T05 M06');
+  expect(toolRows()).toEqual(rows);
+});
+
+it('학생만 쓰는 공구는 채점 화면에서 넣고 바로 다시 채점한다', async () => {
+  render(<GraderApp />);
+  type('모의 정답 G코드', MILL);
+  type('학생 G코드', MILL.replaceAll('T05', 'T07').replaceAll('H05', 'H07'));
+  await press(ANSWER);
+  await press('정답 검사');
+  await press(STUDENT);
+  await press('채점');
+  expect(verdict('학생')).toHaveTextContent('불합격');
+  const add = within(within(visible('학생')).getByRole('group', { name: 'T07 추가' }));
+  // 정답에만 있는 공구를 먼저 골라 둔다
+  expect(add.getByLabelText('T07 종류')).toHaveDisplayValue('엔드밀');
+  expect(visible('학생')).not.toHaveTextContent('가공하지 않았습니다');
+  await userEvent.click(add.getByRole('button', { name: '추가하고 다시 채점' }));
+  expect(verdict('학생')).toHaveTextContent(/^합격/);
+  await press('① 소재·공구·도면');
+  expect(toolRows()).toEqual(['1/3정답학생', '3/8정답학생', '5/10정답', '7/10학생']);
+});
+
+it('선반도 학생이 더 쓴 공구를 넣고 채점한다', async () => {
+  render(<GraderApp />);
+  await press('선반');
+  const [op1, op2] = [turning[0].op1.join('\n'), turning[0].op2.join('\n')];
+  type('모의 정답 G코드 1차', op1);
+  type('모의 정답 G코드 2차', op2);
+  type('학생 G코드 1차', op1);
+  type('학생 G코드 2차', op2.replaceAll('T0100', 'T0200').replaceAll('T0101', 'T0202'));
+  await press(ANSWER);
+  await press('정답 검사');
+  await press(STUDENT);
+  await press('채점');
+  expect(verdict('학생')).toHaveTextContent('불합격');
+  await press('추가하고 다시 채점');
+  expect(verdict('학생')).toHaveTextContent(/^합격/);
+});
+
+it('공구 번호가 겹치면 그 줄에 알리고, 고칠 때까지 검사하지 않는다', async () => {
+  render(<GraderApp />);
+  type('모의 정답 G코드', MILL);
+  await press('+ 공구 추가');
+  await setNumber('공구 4 번호', '5');
+  expect(toolRows().filter((r) => r.includes('번호가 겹칩니다'))).toHaveLength(2);
+  await press(ANSWER);
+  expect(screen.getByRole('button', { name: '정답 검사' })).toBeDisabled();
+  await press('공구 고치기');
+  await press('공구 4 삭제');
+  await press(ANSWER);
+  await press('정답 검사');
+  expect(verdict('모의 정답')).toHaveTextContent('정답으로 쓸 수 있습니다');
+});
+
+it('직접 쓴 정답은 공구를 바꿔 모양이 달라지면 알린다', async () => {
+  render(<GraderApp />);
+  type('모의 정답 G코드', MILL);
+  await press(ANSWER);
+  await press('정답 검사');
+  expect(visible('모의 정답')).not.toHaveTextContent('앞의 검사와 달라졌습니다');
+  await press('① 소재·공구·도면');
+  await setNumber('공구 3 지름', '8');
+  await press(ANSWER);
+  expect(verdict('모의 정답')).toBeNull();
+  await press('정답 검사');
+  expect(visible('모의 정답')).toHaveTextContent('앞의 검사와 달라졌습니다');
+});
+
+it('도면에서 만든 정답은 공구를 바꾸면 그 공구로 다시 만든다', async () => {
+  render(<GraderApp />);
+  await press('공개도면 고르기');
+  await press('1번');
+  await waitFor(() => expect(verdict('모의 정답')).not.toBeNull(), { timeout: 20_000 });
+  const area = screen.getByLabelText<HTMLTextAreaElement>('모의 정답 G코드'),
+    first = area.value;
+  await press('① 소재·공구·도면');
+  // 정답이 쓰지 않는 공구를 더하면 다시 검사하지 않아도 된다
+  await press('+ 공구 추가');
+  expect(screen.getAllByRole('button', { name: STUDENT })[0]).toBeEnabled();
+  await setNumber('공구 3 번호', '9');
+  await waitFor(() => expect(area.value).toContain('T09'), { timeout: 20_000 });
+  expect(area.value).not.toBe(first);
+  // 보던 화면에 머문다
+  expect(visible('도면으로 정답 만들기')).toHaveTextContent('바뀐 공구로 ② 모의 정답의 G코드를 다시 만들었습니다');
+  await press(ANSWER);
+  expect(verdict('모의 정답')).toHaveTextContent('정답으로 쓸 수 있습니다');
+}, 30_000);

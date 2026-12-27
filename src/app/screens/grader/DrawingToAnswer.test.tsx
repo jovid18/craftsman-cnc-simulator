@@ -46,6 +46,8 @@ async function open({
       presets={[7, 8].map((no) => ({ project: { fixes: no }, thumbnail: null }))}
       job="처음 소재"
       written={written}
+      tools="처음 공구"
+      untouched
       onMade={onMade}
       onStale={onStale}
       onShow={onShow}
@@ -62,7 +64,7 @@ it('확인할 곳을 확인하기 전에는 G코드를 만들지 않는다', asy
   expect(screen.getByText('치수가 어긋납니다')).toBeInTheDocument();
   expect(make).not.toHaveBeenCalled();
   await userEvent.click(confirm);
-  await waitFor(() => expect(onMade).toHaveBeenCalledExactlyOnceWith(made));
+  await waitFor(() => expect(onMade).toHaveBeenCalledExactlyOnceWith(made, false));
   expect(make).toHaveBeenCalledWith({ fixes: 0 }, '처음 소재');
   expect(screen.getByText('살펴볼 것')).toBeInTheDocument();
   // ①의 값을 고친 뒤 다시 만들 수 있다
@@ -111,7 +113,7 @@ it('만들지 못하면 까닭을 알리고 정답을 건드리지 않는다', a
 it('공개도면을 고르면 바로 만들고, PDF를 열면 앞의 정답이라고 알린다', async () => {
   const { make, onMade, onStale, onShow } = await open({ pdf: false });
   await pick(2);
-  await waitFor(() => expect(onMade).toHaveBeenCalledExactlyOnceWith(made));
+  await waitFor(() => expect(onMade).toHaveBeenCalledExactlyOnceWith(made, false));
   expect(make).toHaveBeenCalledWith({ fixes: 8 }, '처음 소재');
   expect(screen.getByText('공개도면 2번')).toBeInTheDocument();
   expect(onShow).toHaveBeenLastCalledWith({ project: { fixes: 8 } });
@@ -138,7 +140,7 @@ it('만드는 사이에 다른 도면을 고르면 앞의 결과를 버린다', 
   await pick(2);
   const second = { ...made, job: '둘째' };
   finish[1](second);
-  await waitFor(() => expect(onMade).toHaveBeenCalledExactlyOnceWith(second));
+  await waitFor(() => expect(onMade).toHaveBeenCalledExactlyOnceWith(second, false));
   finish[0](made);
   await new Promise((r) => setTimeout(r));
   expect(onMade).toHaveBeenCalledOnce();

@@ -1,4 +1,13 @@
-import { Fragment, type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  type Dispatch,
+  Fragment,
+  type ReactNode,
+  type SetStateAction,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { CodeArea } from '@/app/components/ProgramEditor';
 import { Tabs } from '@/app/components/Tabs';
 import { Paper } from '@/app/components/WritingTab';
@@ -7,6 +16,8 @@ import type { Operation } from '@/app/models/turning-project';
 import { type AnswerDrawing, DrawingToAnswer, type OpenDrawing } from './DrawingToAnswer';
 import { type LineNote, lineMarks, lineNotes, withAnswerLines } from './line-notes';
 import { MarkedCode } from './MarkedCode';
+import { MissingTool, toolNo, ToolTable } from './ToolTable';
+import { calledTools, clashes, makingTools, type Tool, type ToolKind } from '@/app/services/tool-list';
 import { type AnswerLines, answerLines } from '@/app/services/answer-lines';
 import type { Suggestion, Suggestions, SuggestionSpot } from '@/app/services/suggest';
 import type { Check, CheckPlace } from '@/app/services/simulation';
@@ -15,6 +26,8 @@ export type Texts = Record<Operation, string>;
 export interface Grading<Job, Run, Gap, Project> {
   /** 밀링은 1, 선반은 1차와 2차 */
   ops: Operation[];
+  /** 고를 수 있는 공구 종류 */
+  tools: ToolKind[];
   run: (job: Job, texts: Texts) => Run;
   compare: (job: Job, answer: Run, student: Run) => { checks: Check[]; gaps: Gap[] };
   /** 시간을 줄이는 추천. 학생에게는 정답의 이송도 알려 준다 */
@@ -25,6 +38,7 @@ export interface Grading<Job, Run, Gap, Project> {
 }
 type View = [name: string, view: ReactNode];
 interface Graded<Run, Gap> {
+  basis: string;
   run: Run;
   advice: Suggestions;
   checks: Check[];
@@ -37,26 +51,33 @@ const matches = (list: SuggestionSpot[]) => (s: SuggestionSpot) =>
 /** 무시한 것을 뺀 추천 */
 const without = (advice: Suggestions, ignored: SuggestionSpot[]) =>
   ignored.length ? advice.pick((s) => !matches(ignored)(s)) : advice;
+/** 이 G코드의 결과를 정하는 소재와 공구. 쓰지 않는 공구는 바뀌어도 결과가 같다 */
+const basisOf = <Job extends { tools: Tool[] }>(job: Job, texts: Texts) => {
+  const called = calledTools(texts);
+  return JSON.stringify({ ...job, tools: job.tools.filter((t) => called.includes(t.no)) });
+};
+const stockOf = (job: object) => JSON.stringify({ ...job, tools: null });
 const EMPTY: Texts = { 1: '', 2: '' };
 const NONE: LineNote[] = [];
 const TABS = [
-  ['job', '① 소재와 도면'],
+  ['job', '① 소재·공구·도면'],
   ['answer', '② 모의 정답'],
   ['student', '③ 학생 채점'],
 ] as const;
 type Tab = (typeof TABS)[number][0];
 
 // 모의 정답을 먼저 검사하고, 에러가 없을 때 학생 G코드를 채점한다.
-// 소재나 공구(job)가 바뀌면 앞의 결과를 지운다
-export function Grader<Job, Run extends Inspection, Gap, Project>({
-  conditions,
+// 소재나 쓰는 공구가 바뀌면 앞의 결과를 지운다
+export function Grader<Job extends { tools: Tool[] }, Run extends Inspection, Gap, Project>({
+  stock,
   job,
   onJob,
-  grading: { ops, run, compare, suggest, views, drawing },
+  grading: { ops, tools: kinds, run, compare, suggest, views, drawing },
 }: {
-  conditions: ReactNode;
+  /** 소재 크기를 넣는 칸 */
+  stock: ReactNode;
   job: Job;
-  onJob: (job: Job) => void;
+  onJob: Dispatch<SetStateAction<Job>>;
   grading: Grading<Job, Run, Gap, Project>;
 }) {
   const [tab, setTab] = useState<Tab>('job');
@@ -69,11 +90,25 @@ export function Grader<Job, Run extends Inspection, Gap, Project>({
   /** 고른 추천만 넣으면 결과가 달라져서 적용하지 않았다 */
   const [refused, setRefused] = useState(false);
   /** start는 사람이 검사를 시작할 때마다 바뀐다. 추천을 적용한 뒤의 검사에서는 그대로다 */
-  const [answerRun, setAnswer] = useState<{ job: Job; run: Run; advice: Suggestions; start: object } | null>(null);
+  const [answerRun, setAnswer] = useState<{
+    job: Job;
+    basis: string;
+    run: Run;
+    advice: Suggestions;
+    start: object;
+    /** 공구를 바꾸고 다시 검사했더니 모양이 달라졌다 */
+    moved: boolean;
+  } | null>(null);
   const [opened, setOpened] = useState<OpenDrawing<Project> | null>(null);
   const [graded, setGraded] = useState<Graded<Run, Gap> | null>(null);
-  const answer = answerRun && answerRun.job === job ? answerRun.run : null,
-    result = answer && graded,
+  const twice = clashes(job.tools),
+    used = useMemo(
+      () => ({ answer: calledTools(texts.answer), student: calledTools(texts.student) }),
+      [texts.answer, texts.student],
+    ),
+    missing = (list: number[]) => list.filter((no) => !job.tools.some((t) => t.no === no)),
+    answer = !twice.length && answerRun?.basis === basisOf(job, texts.answer) ? answerRun.run : null,
+    result = answer && graded?.basis === basisOf(job, texts.student) ? graded : null,
     ready = answer && !hasError(answer.errors),
     answerAdvice = useMemo(() => answerRun && without(answerRun.advice, ignored.answer), [answerRun, ignored.answer]),
     studentAdvice = useMemo(() => graded && without(graded.advice, ignored.student), [graded, ignored.student]),
@@ -119,17 +154,28 @@ export function Grader<Job, Run extends Inspection, Gap, Project>({
     setGraded(null);
   };
   const checkAnswer = (by = job, code = texts.answer, done = run(by, code), start: object = {}) => {
-    setAnswer({ job: by, run: done, advice: suggest(by, code, done), start });
+    const basis = basisOf(by, code),
+      // 같은 G코드라도 공구가 바뀌면 다른 모양이 된다. 틀린 정답으로 채점하지 않게 알린다
+      moved =
+        !!answerRun &&
+        code === texts.answer &&
+        basis !== answerRun.basis &&
+        stockOf(by) === stockOf(answerRun.job) &&
+        !hasError(answerRun.run.errors) &&
+        !hasError(done.errors) &&
+        hasError(compare(by, answerRun.run, done).checks);
+    setAnswer({ job: by, basis, run: done, advice: suggest(by, code, done), start, moved });
     setRefused(false);
     setGraded(null);
   };
-  const fill = (next: MadeAnswer<Job>) => {
-    onJob(next.job);
+  const fill = (next: MadeAnswer<Job>, again: boolean) => {
+    // 만드는 사이에 고친 공구는 그대로 둔다
+    onJob((now) => ({ ...next.job, tools: now.tools }));
     setMade(next);
     setIgnored((old) => ({ ...old, answer: [] }));
     setTexts((t) => ({ ...t, answer: next.texts }));
     checkAnswer(next.job, next.texts);
-    setTab('answer');
+    if (!again) setTab('answer');
   };
   // 추천을 넣거나 되돌린다. 사람이 쓴 것이 아니면 다음 도면으로 바꿀 때 묻지 않는다
   const swapAnswer = (next: Texts, nextIgnored: SuggestionSpot[], done?: Run) => {
@@ -160,23 +206,37 @@ export function Grader<Job, Run extends Inspection, Gap, Project>({
   };
   const ignore = (who: 'answer' | 'student') => (items: Suggestion[]) =>
     setIgnored({ ...ignored, [who]: [...ignored[who], ...items] });
-  const gradeStudent = () => {
+  const gradeStudent = (by = job) => {
     if (!answer) return;
-    const student = run(job, texts.student),
-      { checks, gaps } = compare(job, answer, student),
+    const student = run(by, texts.student),
+      { checks, gaps } = compare(by, answer, student),
       passes = (t: Texts) => {
-        const done = run(job, t);
-        return !hasError(done.errors) && !hasError(compare(job, answer, done).checks);
+        const done = run(by, t);
+        return !hasError(done.errors) && !hasError(compare(by, answer, done).checks);
       },
       wrong = hasError(student.errors) || hasError(checks);
     setGraded({
+      basis: basisOf(by, texts.student),
       run: student,
-      advice: suggest(job, texts.student, student, answer),
+      advice: suggest(by, texts.student, student, answer),
       checks,
       gaps,
       fixes: wrong ? answerLines(texts.student, texts.answer, passes) : [],
     });
   };
+  const addTool = (tool: Tool, then: (by: Job) => void) => {
+    const next = { ...job, tools: [...job.tools, tool] };
+    onJob(next);
+    then(next);
+  };
+  const clashNote = twice.length > 0 && (
+    <div className="msg err">
+      공구 번호가 겹칩니다: {twice.map(toolNo).join(', ')}{' '}
+      <button type="button" className="small" onClick={() => setTab('job')}>
+        공구 고치기
+      </button>
+    </div>
+  );
   return (
     <>
       <Tabs
@@ -187,14 +247,29 @@ export function Grader<Job, Run extends Inspection, Gap, Project>({
       />
       <main className="grader">
         <section hidden={tab !== 'job'}>
-          <h3>
-            소재와 공구 <span className="muted">G코드에 없는 값입니다. 문제와 다르면 고치세요.</span>
-          </h3>
-          {conditions}
+          <div className="setup">
+            <section aria-label="소재">
+              <h3>소재</h3>
+              <div className="stock">{stock}</div>
+            </section>
+            <section aria-label="공구">
+              <h3>
+                공구 <span className="muted">G코드의 T 번호가 어떤 공구인지 정합니다.</span>
+              </h3>
+              <ToolTable
+                tools={job.tools}
+                kinds={kinds}
+                used={used}
+                onChange={(tools) => onJob((now) => ({ ...now, tools }))}
+              />
+            </section>
+          </div>
           <DrawingToAnswer
             {...drawing}
             job={job}
             written={written(texts.answer) && texts.answer !== made?.texts}
+            tools={twice.length ? '' : JSON.stringify(makingTools(job.tools, kinds))}
+            untouched={!!made && texts.answer === made.texts}
             onMade={fill}
             onShow={setOpened}
             onStale={() => {
@@ -210,7 +285,12 @@ export function Grader<Job, Run extends Inspection, Gap, Project>({
           texts={texts.answer}
           onEdit={(op, text) => edit('answer', op, text)}
           action={
-            <button type="button" className="primary" disabled={!written(texts.answer)} onClick={() => checkAnswer()}>
+            <button
+              type="button"
+              className="primary"
+              disabled={!written(texts.answer) || twice.length > 0}
+              onClick={() => checkAnswer()}
+            >
               정답 검사
             </button>
           }
@@ -221,50 +301,65 @@ export function Grader<Job, Run extends Inspection, Gap, Project>({
           views={[...(answer ? views(answer, []) : []), ...paper]}
           empty="G코드를 넣고 [정답 검사]를 누르면 결과가 나옵니다. 도면이 있으면 ①에서 만들 수 있습니다."
         >
-          {answer && answerAdvice && (
-            <>
-              {ready ? (
-                <Verdict
-                  pass
-                  text="정답으로 쓸 수 있습니다"
-                  note="치수가 도면과 맞는지는 알 수 없습니다. 모양을 도면과 비교하세요."
-                >
-                  <button type="button" className="small" onClick={() => setTab('student')}>
-                    학생 채점하기 →
-                  </button>
-                </Verdict>
-              ) : (
-                <Verdict
-                  pass={false}
-                  text="정답을 먼저 고쳐 주세요"
-                  note="에러가 있으면 학생 G코드를 채점하지 않습니다."
+          {clashNote ||
+            (answer && answerAdvice && (
+              <>
+                {missing(used.answer).map((no) => (
+                  <MissingTool
+                    key={no}
+                    no={no}
+                    kinds={kinds}
+                    again="다시 검사"
+                    onAdd={(t) => addTool(t, checkAnswer)}
+                  />
+                ))}
+                {answerRun!.moved && (
+                  <div className="msg warn" role="alert">
+                    공구를 바꿔서 깎은 모양이 앞의 검사와 달라졌습니다. 도면과 다시 비교하세요.
+                  </div>
+                )}
+                {ready ? (
+                  <Verdict
+                    pass
+                    text="정답으로 쓸 수 있습니다"
+                    note="치수가 도면과 맞는지는 알 수 없습니다. 모양을 도면과 비교하세요."
+                  >
+                    <button type="button" className="small" onClick={() => setTab('student')}>
+                      학생 채점하기 →
+                    </button>
+                  </Verdict>
+                ) : (
+                  <Verdict
+                    pass={false}
+                    text="정답을 먼저 고쳐 주세요"
+                    note="에러가 있으면 학생 G코드를 채점하지 않습니다."
+                  />
+                )}
+                <Rest
+                  checks={[...(made?.texts === texts.answer ? made.notes : []), ...answer.errors.filter(placeless)]}
                 />
-              )}
-              <Rest
-                checks={[...(made?.texts === texts.answer ? made.notes : []), ...answer.errors.filter(placeless)]}
-              />
-              <Time
-                run={answer}
-                advice={answerAdvice}
-                hidden={answerRun!.advice.items.length - answerAdvice.items.length}
-                onShowHidden={() => setIgnored({ ...ignored, answer: [] })}
-                onApply={() => applyAdvice(answerAdvice)}
-              />
-              {refused && (
-                <div className="msg warn" role="alert">
-                  이 추천은 다른 추천과 함께 넣어야 결과물이 같습니다. G코드를 바꾸지 않았습니다.
-                </div>
-              )}
-              {lastApplied?.after === texts.answer && (
-                <div className="msg info">
-                  추천을 적용한 G코드입니다.{' '}
-                  <button type="button" className="small" onClick={undoAdvice}>
-                    방금 적용한 것 되돌리기
-                  </button>
-                </div>
-              )}
-            </>
-          )}
+                <Time
+                  run={answer}
+                  advice={answerAdvice}
+                  hidden={answerRun!.advice.items.length - answerAdvice.items.length}
+                  onShowHidden={() => setIgnored({ ...ignored, answer: [] })}
+                  onApply={() => applyAdvice(answerAdvice)}
+                />
+                {refused && (
+                  <div className="msg warn" role="alert">
+                    이 추천은 다른 추천과 함께 넣어야 결과물이 같습니다. G코드를 바꾸지 않았습니다.
+                  </div>
+                )}
+                {lastApplied?.after === texts.answer && (
+                  <div className="msg info">
+                    추천을 적용한 G코드입니다.{' '}
+                    <button type="button" className="small" onClick={undoAdvice}>
+                      방금 적용한 것 되돌리기
+                    </button>
+                  </div>
+                )}
+              </>
+            ))}
         </Side>
         <Side
           name="학생"
@@ -277,7 +372,7 @@ export function Grader<Job, Run extends Inspection, Gap, Project>({
               type="button"
               className="primary"
               disabled={!ready || !written(texts.student)}
-              onClick={gradeStudent}
+              onClick={() => gradeStudent()}
             >
               채점
             </button>
@@ -290,8 +385,21 @@ export function Grader<Job, Run extends Inspection, Gap, Project>({
         >
           {answer && result && studentAdvice && (
             <>
+              {missing(used.student).map((no) => (
+                <MissingTool
+                  key={no}
+                  no={no}
+                  kinds={kinds}
+                  like={job.tools.find((t) => used.answer.includes(t.no) && !used.student.includes(t.no))}
+                  again="다시 채점"
+                  onAdd={(t) => addTool(t, gradeStudent)}
+                />
+              ))}
               <StudentVerdict errors={result.run.errors} checks={result.checks} />
-              <Rest checks={[...result.run.errors, ...result.checks].filter(placeless)} />
+              {/* 모르는 공구가 있으면 결과가 다른 것은 당연하다. 공구부터 정하게 한다 */}
+              {!missing(used.student).length && (
+                <Rest checks={[...result.run.errors, ...result.checks].filter(placeless)} />
+              )}
               <Time
                 run={result.run}
                 advice={studentAdvice}

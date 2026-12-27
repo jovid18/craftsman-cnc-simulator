@@ -1,6 +1,7 @@
 import type { Operation, TurningProject, TurningToolKey } from '@/app/models/turning-project';
 import { type Inspection, SAME_MM, shorten, TimingLog } from '../grading';
 import type { Check } from '../simulation';
+import type { Tool, ToolKind } from '../tool-list';
 import { lineAt, lineNear, warningChecks } from './check';
 import { fmt } from './geometry';
 import type { TurningMotion } from './nc-runner';
@@ -14,9 +15,14 @@ export interface TurningJob {
   stockL: number;
   partL: number;
   chuckL: number;
-  /** 공구 번호 */
-  tools: Record<TurningToolKey, number>;
+  tools: Tool<TurningToolKey>[];
 }
+const KEYS: TurningToolKey[] = ['rough', 'finish', 'groove', 'thread'];
+export const TURNING_TOOLS: ToolKind<TurningToolKey>[] = KEYS.map((kind) => ({
+  kind,
+  name: TOOL_NAMES[kind],
+  makes: true,
+}));
 // 교재값
 export function defaultTurningJob(): TurningJob {
   const { stockD, stockL, partL, chuckL, tools } = blankProject().s;
@@ -25,7 +31,7 @@ export function defaultTurningJob(): TurningJob {
     stockL,
     partL,
     chuckL,
-    tools: { rough: tools.rough.t, finish: tools.finish.t, groove: tools.groove.t, thread: tools.thread.t },
+    tools: KEYS.map((kind) => ({ no: tools[kind].t, kind })),
   };
 }
 export const isWritten = (text: string) => text.trim() !== '';
@@ -60,7 +66,9 @@ export function turningProject({ tools, ...size }: TurningJob): TurningProject {
   const project = blankProject(),
     { s } = project;
   Object.assign(s, size);
-  for (const key of Object.keys(tools) as TurningToolKey[]) s.tools[key].t = tools[key];
+  // 목록에 없는 종류는 G코드에 쓸 수 없는 번호로 치운다
+  KEYS.forEach((kind, i) => (s.tools[kind].t = tools.find((t) => t.kind === kind)?.no ?? -1 - i));
+  project.moreTools = Object.fromEntries(tools.map((t) => [t.no, t.kind]));
   return project;
 }
 
@@ -98,7 +106,7 @@ function threadCuts(op: Operation, motions: TurningMotion[], shape: RadialStock)
 // 1차와 2차를 끝까지 돌려 에러와 시간을 본다
 export function runTurning(job: TurningJob, texts: ProgramTexts): TurningRun {
   const project = turningProject(job),
-    names = new Map((Object.keys(job.tools) as TurningToolKey[]).map((k) => [job.tools[k], TOOL_NAMES[k]])),
+    names = new Map(job.tools.map((t) => [t.no, TOOL_NAMES[t.kind]])),
     log = new TimingLog(),
     ops = ([1, 2] as const).filter((op) => isWritten(texts[op])),
     sims: TurningRun['sims'] = {},

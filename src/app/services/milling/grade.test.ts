@@ -81,3 +81,20 @@ it.each(presets.map((p, i) => [i + 1, p.stock] as const))(
     expect(hasError(compareMilling(job, run, run).checks)).toBe(false);
   },
 );
+
+// 끝이 평평한 공구는 종류가 달라도 지름만큼 깎는다
+it.each([
+  ['tap', 8, 'G84 G99 Z-12. R5. F250', -12],
+  ['ream', 8, 'G85 G99 Z-12. R5. F60', -12],
+  ['cbore', 14, 'G82 G99 Z-8. R5. P500 F60', -8],
+  ['face', 40, 'G01 Z-1. F200\nX35.', -1],
+] as const)('%s 공구로 깎은 모양을 안다', (kind, d, cut, z) => {
+  const job = { ...JOB, tools: [{ no: 7, kind, d }] },
+    run = runMilling(
+      job,
+      `G90 G54 G40 G49 G80 G17\nT07 M06\nG43 H07 Z20.\nS300 M03\nG00 X30. Y30.\nZ5.\n${cut}\nG80\nG00 Z100.\nM05\nM30`,
+    );
+  expect(run.errors.filter(([level]) => level === 'err')).toEqual([]);
+  expect(run.surface.height(30 + d / 2 - 0.1, 30) <= z).toBe(true);
+  expect(run.surface.height(30, 30 + d / 2 + 0.1)).toBe(0);
+});

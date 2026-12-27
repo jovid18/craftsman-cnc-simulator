@@ -7,9 +7,7 @@ import type { MillingProject } from '@/app/models/milling-project';
 import {
   compareMilling,
   defaultMillingJob,
-  GRADE_TOOLS,
-  type GradeTool,
-  type GradeToolKind,
+  MILLING_TOOLS,
   type MillingGap,
   type MillingJob,
   type MillingRun,
@@ -34,6 +32,7 @@ const SIZES = [
 
 const GRADING: Grading<MillingJob, MillingRun, MillingGap, MillingProject> = {
   ops: [1],
+  tools: MILLING_TOOLS,
   run: (job, texts) => runMilling(job, texts[1]),
   compare: compareMilling,
   suggest: (job, texts, run, answer) => suggestMilling(job, texts[1], run, answer?.timing),
@@ -52,85 +51,22 @@ const GRADING: Grading<MillingJob, MillingRun, MillingGap, MillingProject> = {
 
 export function MillingGrader() {
   const [job, setJob] = useState<MillingJob>(defaultMillingJob);
-  const setTool = (i: number, change: Partial<GradeTool>) =>
-    setJob({ ...job, tools: job.tools.map((t, k) => (k === i ? { ...t, ...change } : t)) });
   return (
     <Grader
       job={job}
       onJob={setJob}
       grading={GRADING}
-      conditions={
-        <div className="conditions">
-          <div className="row">
-            {SIZES.map(([key, name]) => (
-              <label key={key}>
-                {name}
-                <NumberField
-                  value={job.stock[key]}
-                  min={0}
-                  onCommit={(v) =>
-                    (key === 'top' ? v >= 0 : v > 0) && setJob({ ...job, stock: { ...job.stock, [key]: v } })
-                  }
-                />
-                mm
-              </label>
-            ))}
-          </div>
-          <div className="row">
-            {job.tools.map((tool, i) => (
-              <span key={i} className="toolcell">
-                <label>
-                  T
-                  <NumberField
-                    aria-label={`공구 ${i + 1} 번호`}
-                    value={tool.no}
-                    onCommit={(no) => Number.isInteger(no) && no > 0 && setTool(i, { no })}
-                  />
-                </label>
-                <select
-                  aria-label={`공구 ${i + 1} 종류`}
-                  value={tool.kind}
-                  onChange={(e) => setTool(i, { kind: e.target.value as GradeToolKind })}
-                >
-                  {Object.entries(GRADE_TOOLS).map(([kind, name]) => (
-                    <option key={kind} value={kind}>
-                      {name}
-                    </option>
-                  ))}
-                </select>
-                <label>
-                  Ø
-                  <NumberField
-                    aria-label={`공구 ${i + 1} 지름`}
-                    value={tool.d}
-                    onCommit={(d) => d > 0 && setTool(i, { d })}
-                  />
-                </label>
-                <button
-                  type="button"
-                  className="small"
-                  aria-label={`공구 ${i + 1} 빼기`}
-                  onClick={() => setJob({ ...job, tools: job.tools.filter((_, k) => k !== i) })}
-                >
-                  ✕
-                </button>
-              </span>
-            ))}
-            <button
-              type="button"
-              className="small"
-              onClick={() =>
-                setJob({
-                  ...job,
-                  tools: [...job.tools, { no: Math.max(0, ...job.tools.map((t) => t.no)) + 1, kind: 'fin', d: 10 }],
-                })
-              }
-            >
-              + 공구
-            </button>
-          </div>
-        </div>
-      }
+      stock={SIZES.map(([key, name]) => (
+        <label key={key}>
+          {name}
+          <NumberField
+            value={job.stock[key]}
+            min={0}
+            onCommit={(v) => (key === 'top' ? v >= 0 : v > 0) && setJob({ ...job, stock: { ...job.stock, [key]: v } })}
+          />
+          mm
+        </label>
+      ))}
     />
   );
 }

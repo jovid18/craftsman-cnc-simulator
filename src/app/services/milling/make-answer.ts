@@ -14,8 +14,9 @@ export function makeMillingAnswer(project: MillingProject, job: MillingJob): Mad
     first = (kind: GradeToolKind) => job.tools.find((t) => t.kind === kind),
     [spot, drill, end] = [first('spot'), first('drill'), first('fin')],
     holes = project.holes ?? [];
-  if (!end) throw new Error('① 소재와 공구에 엔드밀이 없습니다.');
-  if (holes.length && !(spot && drill)) throw new Error('구멍이 있는 도면입니다. ①에 센터드릴과 드릴을 넣으세요.');
+  if (!end) throw new Error('①의 공구에 엔드밀이 없습니다.');
+  if (holes.length && !(spot && drill))
+    throw new Error('구멍이 있는 도면입니다. ①의 공구에 센터드릴과 드릴을 넣으세요.');
   if (spot) Object.assign(settings.t1, { no: spot.no, d: spot.d });
   if (drill) Object.assign(settings.t3, { no: drill.no, d: drill.d });
   Object.assign(settings.t5, { no: end.no, d: end.d });
@@ -35,7 +36,7 @@ export function makeMillingAnswer(project: MillingProject, job: MillingJob): Mad
   if (other)
     notes.unshift([
       'err',
-      `도면의 구멍은 Ø${other.d}인데 드릴은 Ø${drill.d}입니다. ①에서 드릴 지름을 고치고 다시 만드세요`,
+      `도면의 구멍은 Ø${other.d}인데 드릴은 Ø${drill.d}입니다. ①에서 드릴 지름을 고치세요`,
     ] satisfies Check);
   return { texts: { 1: better, 2: '' }, job: made, notes };
 }
