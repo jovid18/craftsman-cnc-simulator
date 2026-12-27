@@ -92,7 +92,9 @@ it('시간을 줄이는 추천을 코드 옆에 적고 하나씩 넘겨 본다',
   await press(ANSWER);
   await press('정답 검사');
   const answer = within(visible('모의 정답'));
-  expect(shown('모의 정답', 28)).toHaveTextContent(/28−G1 Z-4\.0 F100\.0\+G0 Z-4\.0깎는 것이 없는 길/);
+  expect(shown('모의 정답', 28)).toHaveTextContent(
+    /^깎는 것이 없는 길 · 2줄 함께 바꾸기 · .*28−G1 Z-4\.0 F100\.0\+G0 Z-4\.0$/,
+  );
   expect(answer.getByRole('button', { name: '‹ 이전' })).toBeDisabled();
   await press('다음 ›');
   await press('다음 ›');

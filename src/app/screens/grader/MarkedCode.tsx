@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { Suggestion } from '@/app/services/suggest';
-import type { LineMark } from './line-notes';
+import { adviceTitle, type LineMark } from './line-notes';
 
 // 검사한 G코드. 틀린 곳은 그 줄 옆에, 추천은 바꿀 줄을 바로 밑에 보여 준다. 줄을 누르면 고칠 수 있다
 export function MarkedCode({
@@ -32,31 +32,32 @@ export function MarkedCode({
     <div ref={box} className="markedcode" role="group" aria-label={label}>
       {text.split(/\r?\n/).map((code, i) => {
         const { problems = [], change, picks = [] } = marks.get(i) ?? {},
-          choose = picks.length > 0 && (
-            <span className="choose" onClick={(e) => e.stopPropagation()}>
-              {onApply && (
-                <button
-                  type="button"
-                  className="small"
-                  aria-label={`${i + 1}행 추천 적용`}
-                  onClick={() => onApply(picks)}
-                >
-                  적용
-                </button>
-              )}
-              <button
-                type="button"
-                className="small"
-                aria-label={`${i + 1}행 추천 무시`}
-                onClick={() => onIgnore(picks)}
-              >
-                무시
-              </button>
-            </span>
-          ),
           state = [problems.length && 'bad', change && 'old', go?.line === i && 'now'].filter(Boolean).join(' ');
         return (
           <div key={i} data-line={i} title="누르면 고칠 수 있습니다" onClick={() => onPick(i)}>
+            {picks.map((item) => (
+              <div key={item.kind} className="head" onClick={(e) => e.stopPropagation()}>
+                <span>{adviceTitle(item)}</span>
+                {onApply && (
+                  <button
+                    type="button"
+                    className="small"
+                    aria-label={`${i + 1}행 추천 적용`}
+                    onClick={() => onApply([item])}
+                  >
+                    적용
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="small"
+                  aria-label={`${i + 1}행 추천 무시`}
+                  onClick={() => onIgnore([item])}
+                >
+                  무시
+                </button>
+              </div>
+            ))}
             <div className={`line ${state}`}>
               <i>{i + 1}</i>
               <i>{change && '−'}</i>
@@ -66,12 +67,7 @@ export function MarkedCode({
                   {p.text}
                 </b>
               ))}
-              {change && !change.after.length && (
-                <>
-                  <span className="why">빼세요. {change.why}</span>
-                  {choose}
-                </>
-              )}
+              {change?.link && <span className="link">{change.link}</span>}
             </div>
             {change?.after.map((next, k) => (
               <div key={k} className="line new">
@@ -80,12 +76,6 @@ export function MarkedCode({
                 <code>
                   <Changed before={change.before} after={next} />
                 </code>
-                {k === 0 && (
-                  <>
-                    <span className="why">{change.why}</span>
-                    {choose}
-                  </>
-                )}
               </div>
             ))}
           </div>

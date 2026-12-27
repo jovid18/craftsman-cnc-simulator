@@ -8,7 +8,8 @@ type Level = 'err' | 'warn' | 'tip';
 export interface LineChange {
   before: string;
   after: string[];
-  why: string;
+  /** 떨어져 있는 줄이면, 어느 줄과 한 묶음인지 */
+  link: string;
 }
 /** G코드의 한 곳에 대한 말 */
 export interface LineNote {
@@ -40,6 +41,15 @@ const REASONS: Record<Suggestion['kind'], { full: string; short: string }> = {
   feed: { full: '이송을 정답만큼 올리세요. 공구에 무리가 없는지 확인하세요', short: '정답만큼 빠르게' },
 };
 
+/** 추천 묶음 위에 한 번만 적는 말 */
+export function adviceTitle({ kind, edits, seconds }: Suggestion): string {
+  const many =
+    kind === 'drop'
+      ? `${edits.filter((e) => !e.after).length}줄 빼기`
+      : edits.length > 1 && `${edits.length}줄 함께 바꾸기`;
+  return [REASONS[kind].short, many, `${clock(seconds)} 단축`].filter(Boolean).join(' · ');
+}
+
 function adviceNote(
   item: Suggestion,
   ops: Operation[],
@@ -61,9 +71,9 @@ function adviceNote(
     text: `${where}: ${REASONS[kind].full} (${saved})`,
     rows: edits.map(({ line }, i) => {
       const { before, after } = whole.get(`${op}-${line}`)!;
-      // 첫 줄에는 까닭을, 함께 바꿔야 하는 줄에는 어느 줄 때문인지 적는다
-      const why = i ? `${edits[0].line + 1}행과 함께 바뀝니다` : `${REASONS[kind].short}, ${saved}`;
-      return { line, change: { before, after: after ? after.split('\n') : [], why } };
+      // 까닭은 묶음 위에 있으므로, 앞줄과 떨어진 줄에만 어느 줄과 함께인지 적는다
+      const link = i && line !== edits[i - 1].line + 1 ? `${edits[0].line + 1}행과 함께 바뀝니다` : '';
+      return { line, change: { before, after: after ? after.split('\n') : [], link } };
     }),
   };
 }

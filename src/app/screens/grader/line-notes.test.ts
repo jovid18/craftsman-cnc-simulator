@@ -1,5 +1,5 @@
 import type { Suggestion } from '@/app/services/suggest';
-import { lineMarks, lineNotes } from './line-notes';
+import { adviceTitle, lineMarks, lineNotes } from './line-notes';
 
 const edit = (line: number, before: string, after: string) => ({ op: 1 as const, line, before, after });
 const item = (part: Partial<Suggestion>): Suggestion => ({
@@ -45,4 +45,12 @@ it('틀린 곳을 추천보다 먼저 보이고, 옆에 적는 말에서는 행 
   expect(lineMarks(notes, 2).get(16)?.problems).toEqual([{ level: 'err', text: '더 깎음 – Z-17.0 근처: 정답은 ∅20' }]);
   expect(lineMarks(notes, 1).get(7)?.change?.after).toEqual(['G0 Z3.', 'G1 Z-4.']);
   expect(lineMarks(notes, 1).get(9)?.change?.after).toEqual([]);
+});
+
+it('이유는 묶음에 한 번만 적고, 떨어져 있는 줄에만 어느 줄과 함께인지 적는다', () => {
+  const drop = item({ kind: 'drop', edits: [edit(7, 'G1 Z-4.', ''), edit(8, 'X1.', ''), edit(12, 'X2.', 'X2. F100')] }),
+    marks = lineMarks(lineNotes([], [drop], [1]), 1);
+  expect(adviceTitle(drop)).toBe('이미 지나간 길 · 2줄 빼기 · 4초 단축');
+  expect([7, 8, 12].map((line) => marks.get(line)?.change?.link)).toEqual(['', '', '8행과 함께 바뀝니다']);
+  expect([7, 8, 12].map((line) => marks.get(line)?.picks.length)).toEqual([1, 0, 0]);
 });

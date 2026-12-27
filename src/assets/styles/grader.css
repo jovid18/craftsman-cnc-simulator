@@ -136,24 +136,34 @@ main.grader > .side:not([hidden]) {
   background: var(--accent);
   color: #fff;
 }
-.markedcode .why,
+.markedcode .link,
 .markedcode b {
   margin-left: 2ch;
   font-size: 13px;
   user-select: none;
 }
-.markedcode .choose {
-  display: inline-flex;
-  gap: 4px;
+/* 추천 묶음의 머리. 코드 칸에 맞춰 시작한다 */
+.markedcode .head {
+  display: flex;
+  gap: 6px;
   align-items: center;
-  margin-left: 12px;
+  padding: 3px 12px 3px 70px;
+  border-top: 1px solid var(--line);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: default;
   user-select: none;
 }
-.markedcode .choose button {
-  padding: 0 8px;
+.markedcode .head span {
+  margin-right: 6px;
+}
+.markedcode .head button {
+  padding: 0 9px;
   font-size: 12px;
 }
-.markedcode .why {
+.markedcode .link {
   color: var(--muted);
 }
 /* 추천의 빨간 줄과 헷갈리지 않게 틀린 곳은 글자 바탕까지 칠한다 */
