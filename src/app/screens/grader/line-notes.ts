@@ -1,15 +1,20 @@
 import type { Operation } from '@/app/models/turning-project';
+import type { AnswerLines } from '@/app/services/answer-lines';
 import { clock } from '@/app/services/grading';
 import type { Check, CheckPlace } from '@/app/services/simulation';
 import type { Suggestion } from '@/app/services/suggest';
 
 type Level = 'err' | 'warn' | 'tip';
-/** 한 줄을 이렇게 바꾸라는 추천. after가 비면 줄을 뺀다 */
+/** 한 줄을 이렇게 바꾸라는 말. after가 비면 줄을 뺀다 */
 export interface LineChange {
   before: string;
   after: string[];
   /** 떨어져 있는 줄이면, 어느 줄과 한 묶음인지 */
   link: string;
+  /** 추천이 아니라 정답의 줄이면, 그 옆에 적을 말 */
+  answer?: string;
+  /** 이 줄은 그대로 두고 밑에 줄을 더한다 */
+  keep?: boolean;
 }
 /** G코드의 한 곳에 대한 말 */
 export interface LineNote {
@@ -94,6 +99,47 @@ export function lineNotes(checks: Check[], advice: Suggestion[], ops: Operation[
   return [...found, ...advice.map((item) => adviceNote(item, ops, whole))].sort(
     (a, b) => RANK[a.level] - RANK[b.level] || a.at.op - b.at.op || a.at.line - b.at.line,
   );
+}
+
+/** 틀린 줄 밑에 정답의 줄을 붙인다. 다른 줄에서 드러난 실수면 잘못 쓴 줄에도 표시를 더한다 */
+export function withAnswerLines(notes: LineNote[], found: AnswerLines[], texts: Record<Operation, string>): LineNote[] {
+  const out = notes.map((n) => ({ ...n, rows: [...n.rows] })),
+    twoOps = texts[2].trim() !== '';
+  for (const { op, at, count, lines } of found) {
+    const old = texts[op].split(/\r?\n/),
+      line = count ? at : Math.max(0, at - 1),
+      rows: LineNote['rows'] = Array.from({ length: Math.max(1, count) }, (_, k) => {
+        const last = k === Math.max(1, count) - 1,
+          keep = !count;
+        return {
+          line: line + k,
+          change: {
+            before: keep ? '' : (old[line + k] ?? ''),
+            after: last ? lines : [],
+            link: lines.length ? '' : '정답에는 없는 줄입니다',
+            answer: keep ? '빠뜨린 줄' : '정답',
+            keep,
+          },
+        };
+      }),
+      same = out.find(
+        (n) => n.level === 'err' && n.at.op === op && n.at.line >= line && n.at.line < line + rows.length,
+      ),
+      where = `${twoOps ? `${op}차 ` : ''}${line + 1}행`;
+    if (same) same.rows.push(...rows);
+    else
+      out.push({
+        level: 'err',
+        at: { op, line },
+        text: !count
+          ? `${where} 다음에 빠뜨린 줄이 있습니다`
+          : lines.length
+            ? `${where}: 정답과 다르게 썼습니다`
+            : `${where}: 정답에는 없는 줄입니다`,
+        rows,
+      });
+  }
+  return out.sort((a, b) => RANK[a.level] - RANK[b.level] || a.at.op - b.at.op || a.at.line - b.at.line);
 }
 
 export function lineMarks(notes: LineNote[], op: Operation): Map<number, LineMark> {
