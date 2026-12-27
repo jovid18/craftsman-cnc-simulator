@@ -16,7 +16,7 @@
 - 화면 주소와 탭 이름은 `models/routes.ts`에 있다. 보여 줄 것이 없는 탭은 `Tabs`의 `locked`로 잠근다. 빌드가 주소마다 HTML 파일을 만들어 GitHub Pages에서 바로 열린다.
 - 재생 규칙은 `services/simulation.ts`의 `Simulation`이다. 화면은 이 모양만 알고, 기계마다의 차이는 각 `simulation.ts`가 맡는다.
 - 채점기는 `src/grader.html`에서 시작하는 별도 화면이다. `npm run build:grader`가 HTML 하나로 묶고, GitHub Pages에는 배포하지 않는다. 화면은 `screens/grader/`, 계산은 `services/grading.ts`와 기계마다의 `grade.ts`다. 정답을 직접 쓰면 형상이 없으므로 채점에는 `checkTurning`과 `checkResults`를 쓰지 않고 두 가공 결과를 직접 비교한다. 밀링은 `surface.ts`가 공구 길에서 높이를 바로 구한다. 0.25mm 칸으로는 곧은 옆면의 0.1mm 차이를 놓친다.
-- 채점기는 도면 PDF나 공개도면(`models/*-presets.json`)에서 모의 정답을 만들 수 있다. 판독과 생성은 앱의 것을 쓰고 `make-answer.ts`가 잇는다. PDF는 여기서도 사람이 확인해야 G코드가 나온다. HTML 하나라 Worker 파일을 불러올 수 없어서, 빌드가 `create-worker.ts`를 `create-worker.inline.ts`로 바꿔 넣는다.
+- 채점기는 도면 PDF나 공개도면(`models/*-presets.json`)에서 모의 정답을 만들 수 있다. 판독과 생성은 앱의 것을 쓰고 `make-answer.ts`가 이어, 교재 방식 G코드에 `suggest.ts`의 추천을 모두 넣은 정답을 낸다. PDF는 여기서도 사람이 확인해야 G코드가 나온다. HTML 하나라 Worker 파일을 불러올 수 없어서, 빌드가 `create-worker.ts`를 `create-worker.inline.ts`로 바꿔 넣는다.
 - 채점기의 추천은 `services/suggest.ts`와 기계마다의 `suggest.ts`가 만든다. 고친 G코드를 다시 가공해 에러가 없고 결과가 같을 때만 내놓는다. 윤곽을 도는 중간에 G00을 끼우거나 소재에 바싹 붙어 급속이송하는 추천은 하지 않는다.
 - `@ts-nocheck`가 붙은 파일은 HTML의 판독·STEP 계산을 그대로 옮긴 것이다. 타입 대신 채점이 지킨다.
 - `models/*-presets.json`은 공개도면의 형상과 치수다. PDF 판독과 별개라서, 판독 코드를 고쳐도 바뀌지 않고 채점도 검사하지 않는다. 밀링 5번 R6의 중심은 도면에 치수가 없어 그림대로 X7 Y63으로 정했다.
@@ -51,4 +51,4 @@
 | 판독 코드 | `python3 tests/run.py lathe`와 `mill`을 하나씩 차례로. 동시에 돌리면 컴퓨터가 멈출 만큼 무겁다. 뒤에 `real`을 붙이면 실제 도면만 빠르게 본다 |
 
 - 채점 합격 기준은 `나빠진 쪽: 0`과 `경고 없이 틀린 쪽: 0`이다.
-- `services/preset-gcode/`의 JSON은 기존 HTML이 만든 공개도면 59개의 G코드다. G코드를 일부러 바꿨을 때만 차이를 확인하고 새로 만든다. 밀링 공개도면을 교재값으로 열 때는 화면도 `milling.json`과 `milling-summary.json`(공구 구간·경로 요약·경고)을 그대로 쓴다. 그래서 둘을 함께 새로 만든다. 충돌·과절삭 검사는 저장하지 않고 열 때마다 한다.
+- `services/preset-gcode/`의 `textbook-milling.json`과 `turning.json`은 기존 HTML이 만든 공개도면 59개의 G코드이고, 생성기를 견주는 기준이다. 생성기의 G코드를 일부러 바꿨을 때만 차이를 확인하고 새로 만든다. 밀링 공개도면을 교재값으로 열 때 화면과 채점기가 쓰는 정답은 `milling.json`과 `milling-summary.json`(공구 구간·경로 요약·경고)이다. 교재 방식에 `suggest.ts`의 추천을 모두 넣은 것이라, 기준이나 추천이 바뀌면 둘을 함께 새로 만든다. 설정을 바꾸면 생성기의 교재 방식이 나온다. 충돌·과절삭 검사는 저장하지 않고 열 때마다 한다.

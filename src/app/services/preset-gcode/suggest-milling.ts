@@ -3,7 +3,8 @@ import { hasError } from '../grading';
 import { compareMilling, runMilling } from '../milling/grade';
 import { JOB } from '../milling/grade-samples';
 import { suggestMilling } from '../milling/suggest';
-import programs from './milling.json';
+import saved from './milling.json';
+import programs from './textbook-milling.json';
 
 // 오래 걸려서 네 파일로 나눠 함께 돌린다
 export function checkSuggestions(part: number) {
@@ -26,6 +27,8 @@ export function checkSuggestions(part: number) {
             expect(line.match(/G0?[0-3](?!\d)/g)?.length ?? 0).toBeLessThanOrEqual(1);
           }
       }
+      // 미리 만들어 둔 정답은 교재 방식에 추천을 모두 넣은 것이다
+      expect(found.texts[1].split('\n')).toEqual(saved[no - 1]);
       // 고친 코드에 또 같은 추천을 하지 않는다
       expect(suggestMilling(job, found.texts[1], after).items).toEqual([]);
     },

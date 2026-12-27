@@ -4,6 +4,7 @@ import type { MillingProject } from '@/app/models/milling-project';
 import { hasError } from '../grading';
 import { defaultMillingJob, runMilling } from './grade';
 import { makeMillingAnswer } from './make-answer';
+import { suggestMilling } from './suggest';
 
 const PROJECT = presets[0] as unknown as MillingProject;
 const JOB = defaultMillingJob();
@@ -13,6 +14,15 @@ const withTools = (change: (t: (typeof JOB.tools)[number]) => object) => ({
 });
 
 describe('밀링 도면에서 만든 모의 정답', () => {
+  it.each([
+    ['공개도면', PROJECT, JOB],
+    ['공구 번호를 바꾼 공개도면', PROJECT, withTools((t) => (t.kind === 'fin' ? { no: 2 } : {}))],
+    ['새 도면', { ...PROJECT, name: '새 도면' }, JOB],
+  ])('%s: 처음부터 헛도는 시간을 줄인 G코드라 추천할 것이 없다', (_, project, base) => {
+    const { texts, job } = makeMillingAnswer(project, base);
+    expect(texts[1]).toContain('G98 G81 Z-3.0 R3.0 F100.0');
+    expect(suggestMilling(job, texts[1], runMilling(job, texts[1])).items).toEqual([]);
+  });
   it('도면의 소재 크기를 넣고, 채점기 검사에 걸리지 않는다', () => {
     const { texts, job, notes } = makeMillingAnswer(PROJECT, JOB);
     expect(job.stock).toEqual({ w: 70, h: 69, t: 21, top: 0 });

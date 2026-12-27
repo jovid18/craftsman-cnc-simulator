@@ -7,7 +7,7 @@ import summaries from './milling-summary.json';
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
-// 공개도면을 교재값 그대로 열었을 때의 G코드. 형상이나 설정이 하나라도 다르면 없다
+// 공개도면을 교재값 그대로 열었을 때의 G코드. 교재 방식에서 헛도는 시간을 줄여 두었다. 형상이나 설정이 하나라도 다르면 없다
 export function savedMilling(project: MillingProject, settings: MillingSettings): MadeNc | undefined {
   if (!same(settings, DEF_SET)) return;
   const i = presets.findIndex((p) => same(p, project));

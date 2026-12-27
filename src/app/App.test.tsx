@@ -281,7 +281,8 @@ describe('밀링 직접 작성', () => {
     );
     const area = await own();
     expect(area).toHaveFocus();
-    expect(area.value.slice(area.selectionStart, area.selectionEnd)).toMatch(/^G1 Z-/);
+    // 엔드밀이 처음 깎는 줄
+    expect(area.value.slice(area.selectionStart, area.selectionEnd)).toMatch(/^G2 .*F100\.0$/);
     await fill(answer);
     expect(screen.getByText(/다시 누르세요/)).toBeVisible();
     await userEvent.click(button('검사'));

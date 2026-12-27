@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import milling from '@/app/services/preset-gcode/milling.json';
+import milling from '@/app/services/preset-gcode/textbook-milling.json';
 import turning from '@/app/services/preset-gcode/turning.json';
 import { GraderApp } from './GraderApp';
 
@@ -130,6 +130,8 @@ it.each([
     await waitFor(() => expect(verdict('모의 정답')).toHaveTextContent('정답으로 쓸 수 있습니다'), {
       timeout: 20_000,
     });
+    // 도면에서 만든 정답에는 추천할 것도, 되돌릴 것도 없다
+    expect(visible('모의 정답')).not.toHaveTextContent('추천');
     // 만든 그대로면 묻지 않고 다음 도면으로 바꾼다
     await press('① 소재와 도면');
     await press('공개도면 고르기');
@@ -164,25 +166,6 @@ it('추천을 정답에 모두 넣고, 되돌릴 수 있다', async () => {
   await press(STUDENT);
   expect(verdict('학생')).toBeNull();
 });
-
-it('도면에서 만든 정답에는 추천을 미리 모두 넣고, 교재 방식으로 되돌릴 수 있다', async () => {
-  render(<GraderApp />);
-  await press('공개도면 고르기');
-  await press('1번');
-  await waitFor(() => expect(verdict('모의 정답')).toHaveTextContent('정답으로 쓸 수 있습니다'), { timeout: 20_000 });
-  const area = screen.getByLabelText<HTMLTextAreaElement>('모의 정답 G코드');
-  expect(area.value).toContain('G98 G81 Z-3.0 R3.0 F100.0');
-  expect(screen.queryByRole('button', { name: '추천 모두 적용' })).toBeNull();
-
-  await press('방금 적용한 것 되돌리기');
-  expect(area.value).toBe(MILL.trimEnd());
-  expect(screen.getByRole('button', { name: '추천 모두 적용' })).toBeInTheDocument();
-  // 되돌린 것도 사람이 쓴 것은 아니므로, 다음 도면으로 바꿀 때 묻지 않는다
-  await press('① 소재와 도면');
-  await press('공개도면 고르기');
-  await press('3번');
-  expect(screen.queryByRole('dialog')).toBeNull();
-}, 30_000);
 
 it('추천을 하나씩 적용하거나 무시하고, 무시한 것은 모두 적용에서 뺀다', async () => {
   render(<GraderApp />);
