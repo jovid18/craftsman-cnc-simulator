@@ -114,12 +114,15 @@ export function Grader<Job, Run extends Inspection, Gap, Project>({
     setRefused(false);
     setGraded(null);
   };
+  // 도면에서 만든 교재 방식의 정답에는 추천을 미리 모두 넣는다
   const fill = (next: MadeAnswer<Job>) => {
+    const { items, texts: after } = suggest(next.job, next.texts, run(next.job, next.texts));
     onJob(next.job);
-    setMade(next);
+    setMade({ ...next, texts: after });
+    setApplied(items.length ? [{ before: next.texts, after, ignored: [] }] : []);
     setIgnored((old) => ({ ...old, answer: [] }));
-    setTexts((t) => ({ ...t, answer: next.texts }));
-    checkAnswer(next.job, next.texts);
+    setTexts((t) => ({ ...t, answer: after }));
+    checkAnswer(next.job, after);
     setTab('answer');
   };
   // 추천을 넣거나 되돌린다. 사람이 쓴 것이 아니면 다음 도면으로 바꿀 때 묻지 않는다
