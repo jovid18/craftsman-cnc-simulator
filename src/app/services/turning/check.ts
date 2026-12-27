@@ -86,7 +86,7 @@ function grooveLine({ motions, env }: TurningSimulation, { zl, w }: { zl: number
 }
 
 // 그 자리에 가장 가까운 곳에서 끝나는 절삭 줄
-function lineNear({ motions }: TurningSimulation, z: number, r: number): number | null {
+export function lineNear({ motions }: TurningSimulation, z: number, r: number): number | null {
   let best = 3,
     line: number | null = null;
   for (const m of motions)
@@ -99,7 +99,7 @@ function lineNear({ motions }: TurningSimulation, z: number, r: number): number 
 }
 
 // 그 자리를 지금 지름으로 깎은 줄
-function lineAt({ motions }: TurningSimulation, z: number, r: number): number | null {
+export function lineAt({ motions }: TurningSimulation, z: number, r: number): number | null {
   let best = 0.15,
     line: number | null = null;
   for (const m of motions)
@@ -156,7 +156,7 @@ function shapeChecks(sim: TurningSimulation, prims: Prim[]): Record<ShapeGap['ki
 }
 
 // 같은 말이 줄마다 되풀이되면 다른 문제를 덮으므로 하나로 묶는다
-function warningChecks({ op, warnings }: TurningSimulation): Check[] {
+export function warningChecks({ op, warnings }: TurningSimulation): Check[] {
   const points = warnings.filter((w) => w.kind === 'point'),
     one = (w: NcWarning): Check => ['warn', `${op}차 ${w.line + 1}행: ${w.msg}`, { op, line: w.line }];
   if (points.length < 2) return warnings.map(one);

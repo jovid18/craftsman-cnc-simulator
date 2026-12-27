@@ -1,0 +1,250 @@
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import milling from '@/app/services/preset-gcode/textbook-milling.json';
+import turning from '@/app/services/preset-gcode/turning.json';
+import { GraderApp } from './GraderApp';
+
+const type = (label: string, text: string) =>
+  fireEvent.change(screen.getByLabelText(label), { target: { value: text } });
+const press = (name: string) =>
+  userEvent.click(screen.getAllByRole('button', { name }).find((b) => !b.closest('[hidden]'))!);
+const visible = (name: string) => screen.getAllByRole('region', { name }).find((r) => !r.closest('[hidden]'))!;
+const ANSWER = '② 모의 정답',
+  STUDENT = '③ 학생 채점';
+const verdict = (name: string) => within(visible(name)).queryByRole('status');
+// 검사한 코드에서 그 줄에 붙은 말과 밑에 끼운 줄
+const shown = (name: string, line: number) =>
+  within(visible(name))
+    .getAllByRole('group', { name: /검사 표시$/ })
+    .find((g) => !g.closest('[hidden]'))!
+    .querySelector(`[data-line="${line - 1}"]`)!;
+const MILL = milling[0].join('\n');
+
+it('밀링: 정답을 검사한 뒤 학생을 채점하고, 고치면 결과를 지운다', async () => {
+  render(<GraderApp />);
+  type('모의 정답 G코드', MILL);
+  type('학생 G코드', MILL);
+  expect(screen.getAllByRole('button', { name: STUDENT })[0]).toBeDisabled();
+  await press(ANSWER);
+  await press('정답 검사');
+  expect(verdict('모의 정답')).toHaveTextContent('정답으로 쓸 수 있습니다');
+  // 통과한 검사는 따로 보여 주지 않는다
+  expect(visible('모의 정답')).not.toHaveTextContent('충돌 없음');
+  await press(STUDENT);
+  await press('채점');
+  expect(verdict('학생')).toHaveTextContent('합격');
+  expect(verdict('학생')).not.toHaveTextContent('불합격');
+
+  type('학생 G코드', MILL.replaceAll('Z-5.0', 'Z-4.5'));
+  expect(verdict('학생')).toBeNull();
+  await press(STUDENT);
+  await press('채점');
+  expect(verdict('학생')).toHaveTextContent('불합격 결과물이 정답과 다릅니다.');
+});
+
+it('정답에 에러가 있으면 학생을 채점하지 않는다', async () => {
+  render(<GraderApp />);
+  type('모의 정답 G코드', MILL.replaceAll('F100.0', ''));
+  type('학생 G코드', MILL);
+  await press(ANSWER);
+  await press('정답 검사');
+  expect(verdict('모의 정답')).toHaveTextContent('정답을 먼저 고쳐 주세요');
+  expect(within(visible('모의 정답')).getByRole('button', { name: /^\d+행: .*F/ })).toBeInTheDocument();
+  expect(shown('모의 정답', 8)).toHaveTextContent('이송 속도(F)가 없습니다');
+  expect(screen.getAllByRole('button', { name: STUDENT })[0]).toBeDisabled();
+});
+
+it('소재를 바꾸면 앞의 결과를 지운다', async () => {
+  render(<GraderApp />);
+  type('모의 정답 G코드', MILL);
+  await press(ANSWER);
+  await press('정답 검사');
+  await press('① 소재와 도면');
+  const width = screen.getByLabelText(/가로 X/);
+  await userEvent.clear(width);
+  await userEvent.type(width, '80{Enter}');
+  await press(ANSWER);
+  expect(verdict('모의 정답')).toBeNull();
+});
+
+it('선반: 1차와 2차를 채점하고, 틀린 줄이 있는 단계를 바로 보여 준다', async () => {
+  render(<GraderApp />);
+  await press('선반');
+  const { op1, op2 } = turning[0];
+  type('모의 정답 G코드 1차', op1.join('\n'));
+  type('모의 정답 G코드 2차', op2.join('\n'));
+  type('학생 G코드 1차', op1.join('\n'));
+  type('학생 G코드 2차', op2.join('\n').replace('G01 X20.', 'G01 X19.'));
+  await press(ANSWER);
+  await press('정답 검사');
+  await press(STUDENT);
+  await press('채점');
+  expect(verdict('학생')).toHaveTextContent('불합격');
+  expect(screen.getByRole('button', { name: /더 깎음 – 2차/ })).toBeInTheDocument();
+  expect(within(visible('학생')).getByRole('button', { name: '2차' })).toHaveAttribute('aria-pressed', 'true');
+  expect(visible('학생').querySelector('.bad')).toHaveTextContent('더 깎음');
+});
+
+it('시간을 줄이는 추천을 코드 옆에 적고 하나씩 넘겨 본다', async () => {
+  render(<GraderApp />);
+  type('모의 정답 G코드', MILL);
+  type('학생 G코드', MILL.replaceAll('F100.0', 'F60.0'));
+  await press(ANSWER);
+  await press('정답 검사');
+  const answer = within(visible('모의 정답'));
+  expect(shown('모의 정답', 28)).toHaveTextContent(
+    /^깎는 것이 없는 길 · 2줄 함께 바꾸기 · .*28−G1 Z-4\.0 F100\.0\+G0 Z-4\.0$/,
+  );
+  expect(answer.getByRole('button', { name: '‹ 이전' })).toBeDisabled();
+  await press('다음 ›');
+  await press('다음 ›');
+  expect(answer.getByRole('button', { name: /28~30행: 깎는 것이 없는 길.*G00/ })).toBeInTheDocument();
+  const area = screen.getByLabelText<HTMLTextAreaElement>('모의 정답 G코드');
+  // 줄을 누르면 입력 칸에서 그 줄을 고칠 수 있고, 다시 표시로 돌아온다
+  expect(area.closest('[hidden]')).not.toBeNull();
+  await userEvent.click(shown('모의 정답', 28).querySelector('code')!);
+  expect(area.closest('[hidden]')).toBeNull();
+  expect(area.value.slice(area.selectionStart, area.selectionEnd)).toBe('G1 Z-4.0 F100.0');
+  await press('표시 보기');
+  expect(area.closest('[hidden]')).not.toBeNull();
+  expect(answer.queryByText(/이송을 정답만큼/)).toBeNull();
+  await press(STUDENT);
+  await press('채점');
+  const student = within(visible('학생'));
+  expect(shown('학생', 28)).toHaveTextContent('정답만큼 빠르게');
+  expect(student.queryByText(/이송이 느립니다/)).toBeNull();
+  expect(verdict('학생')).toHaveTextContent('합격');
+});
+
+it.each([
+  ['밀링', 29],
+  ['선반', 30],
+])(
+  '%s: 공개도면을 고르면 정답을 넣고 검사까지 한다',
+  async (machine, count) => {
+    render(<GraderApp />);
+    await press(machine);
+    await press('공개도면 고르기');
+    expect(within(visible('도면으로 정답 만들기')).getAllByRole('button', { name: /^\d+번$/ })).toHaveLength(count);
+    await press('3번');
+    await waitFor(() => expect(verdict('모의 정답')).toHaveTextContent('정답으로 쓸 수 있습니다'), {
+      timeout: 20_000,
+    });
+    // 도면에서 만든 정답에는 추천할 것도, 되돌릴 것도 없다
+    expect(visible('모의 정답')).not.toHaveTextContent('추천');
+    // 만든 그대로면 묻지 않고 다음 도면으로 바꾼다
+    await press('① 소재와 도면');
+    await press('공개도면 고르기');
+    await press('1번');
+    expect(screen.queryByRole('dialog')).toBeNull();
+  },
+  30_000,
+);
+
+it('추천을 정답에 모두 넣고, 되돌릴 수 있다', async () => {
+  render(<GraderApp />);
+  type('모의 정답 G코드', MILL);
+  type('학생 G코드', MILL);
+  await press(ANSWER);
+  await press('정답 검사');
+  const answer = screen.getByLabelText<HTMLTextAreaElement>('모의 정답 G코드');
+  await press('추천 모두 적용');
+  expect(answer.value).toContain('G98 G81 Z-3.0 R3.0 F100.0');
+  expect(verdict('모의 정답')).toHaveTextContent('정답으로 쓸 수 있습니다');
+  expect(screen.queryByRole('button', { name: '추천 모두 적용' })).toBeNull();
+  // 교재 방식으로 쓴 학생도 결과물이 같으니 합격이다
+  await press(STUDENT);
+  await press('채점');
+  expect(verdict('학생')).toHaveTextContent(/^합격/);
+  // 학생 G코드는 대신 고치지 않는다
+  expect(screen.queryByRole('button', { name: '추천 모두 적용' })).toBeNull();
+
+  await press(ANSWER);
+  await press('방금 적용한 것 되돌리기');
+  expect(answer.value).toBe(MILL);
+  expect(screen.queryByRole('button', { name: '방금 적용한 것 되돌리기' })).toBeNull();
+  await press(STUDENT);
+  expect(verdict('학생')).toBeNull();
+});
+
+it('추천을 하나씩 적용하거나 무시하고, 무시한 것은 모두 적용에서 뺀다', async () => {
+  render(<GraderApp />);
+  type('모의 정답 G코드', MILL);
+  type('학생 G코드', MILL);
+  await press(ANSWER);
+  await press('정답 검사');
+  const area = screen.getByLabelText<HTMLTextAreaElement>('모의 정답 G코드'),
+    row = (n: number) => area.value.split('\n')[n - 1];
+  const old8 = row(8),
+    old18 = row(18);
+  await press('8행 추천 무시');
+  expect(screen.queryByRole('button', { name: '8행 추천 적용' })).toBeNull();
+  expect(visible('모의 정답')).toHaveTextContent('무시한 추천 1개');
+  // 함께 바꿔야 하는 줄은 한 번에 바뀐다
+  expect(shown('모의 정답', 31)).toHaveTextContent('28행과 함께 바뀝니다');
+  await press('28행 추천 적용');
+  expect(row(28)).toBe('G0 Z-4.0');
+  expect(row(31)).toMatch(/F100\.0$/);
+  expect(row(18)).toBe(old18);
+  // 다시 검사한 뒤에도 무시한 추천은 돌아오지 않는다
+  expect(screen.queryByRole('button', { name: '8행 추천 적용' })).toBeNull();
+  await press('추천 모두 적용');
+  expect(row(8)).toBe(old8);
+  expect(row(18)).toContain('R3.0');
+
+  await press('다시 보기');
+  expect(screen.getByRole('button', { name: '8행 추천 적용' })).toBeInTheDocument();
+  // 적용한 차례의 반대로 하나씩 되돌린다
+  await press('방금 적용한 것 되돌리기');
+  expect(row(18)).toBe(old18);
+  expect(row(28)).toBe('G0 Z-4.0');
+  await press('방금 적용한 것 되돌리기');
+  expect(area.value).toBe(MILL);
+
+  // 학생 G코드는 고치지 않고 무시만 한다
+  await press(STUDENT);
+  await press('채점');
+  const student = within(visible('학생'));
+  expect(student.queryByRole('button', { name: /추천 적용$/ })).toBeNull();
+  await userEvent.click(student.getByRole('button', { name: '8행 추천 무시' }));
+  expect(visible('학생')).toHaveTextContent('무시한 추천 1개');
+  expect(verdict('학생')).toHaveTextContent(/^합격/);
+});
+
+it('고른 도면을 정답과 학생 화면에서도 본다', async () => {
+  render(<GraderApp />);
+  await press('선반');
+  await press(ANSWER);
+  expect(within(visible('모의 정답')).queryByRole('button', { name: '도면' })).toBeNull();
+  await press('① 소재와 도면');
+  await press('공개도면 고르기');
+  await press('1번');
+  await waitFor(() => expect(verdict('모의 정답')).not.toBeNull(), { timeout: 20_000 });
+  const answer = within(visible('모의 정답'));
+  expect(answer.getByRole('button', { name: '3D 모형' })).toHaveAttribute('aria-pressed', 'true');
+  await press('도면');
+  expect(answer.getByRole('img', { name: '연습용 도면' })).toBeVisible();
+  await press(STUDENT);
+  expect(within(visible('학생')).getByRole('img', { name: '연습용 도면' })).toBeVisible();
+}, 30_000);
+
+it('드릴 지름이 도면과 다르면, 정답 화면으로 넘어가도 알림이 보인다', async () => {
+  render(<GraderApp />);
+  const drill = screen.getByLabelText('공구 2 지름');
+  await userEvent.clear(drill);
+  await userEvent.type(drill, '6{Enter}');
+  await press('공개도면 고르기');
+  await press('1번');
+  await waitFor(() => expect(visible('모의 정답')).toHaveTextContent('구멍은 Ø8인데 드릴은 Ø6'), { timeout: 20_000 });
+}, 30_000);
+
+it.each([
+  ['밀링', 'milling', '모의 정답 G코드'],
+  ['선반', 'turning', '모의 정답 G코드 2차'],
+] as const)('%s만 있는 채점기에는 기계를 고르는 단추가 없다', (name, machine, area) => {
+  render(<GraderApp machines={[machine]} />);
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(`${name} G코드 채점기`);
+  expect(screen.queryByRole('group', { name: '기계 선택' })).toBeNull();
+  expect(screen.getByLabelText(area)).toBeInTheDocument();
+  expect(screen.getAllByRole('region', { name: '도면으로 정답 만들기' })).toHaveLength(1);
+});

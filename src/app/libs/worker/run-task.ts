@@ -1,4 +1,5 @@
 import type { Tasks } from '@/app/services/tasks';
+import { createWorker } from './create-worker';
 
 type Name = keyof Tasks;
 interface Reply {
@@ -16,7 +17,7 @@ const lanes = new Map<Name, Lane>();
 let nextId = 0;
 
 function startLane(name: Name): Lane {
-  const worker = new Worker(new URL('./task-worker.ts', import.meta.url), { type: 'module' });
+  const worker = createWorker();
   const lane: Lane = { worker, waiting: new Map() };
   worker.onmessage = ({ data }: MessageEvent<Reply>) => {
     const task = lane.waiting.get(data.id);
